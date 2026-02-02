@@ -1,0 +1,137 @@
+import { supabase } from './supabase';
+import { SessionManager } from './sessionManager';
+import { ChatRoom, Message } from '@/types/database';
+
+export class DatabaseService {
+  static async createChatRoom(
+    messageExpirationHours: number = 24
+  ): Promise<ChatRoom | null> {
+    const sessionId = await SessionManager.getSessionId();
+    const roomCode = await this.generateUniqueRoomCode();
+
+    const { data, error } = await supabase
+      .from('chat_rooms')
+      .insert({
+        room_code: roomCode,
+        message_expiration_hours: messageExpirationHours,
+        creator_session_id: sessionId,
+      } as any)
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error creating chat room:', error);
+      return null;
+    }
+
+    return data;
+  }
+
+  static async getChatRoomByCode(roomCode: string): Promise<ChatRoom | null> {
+    const { data, error } = await supabase
+      .from('chat_rooms')
+      .select('*')
+      .eq('room_code', roomCode.toUpperCase())
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error fetching chat room:', error);
+      return null;
+    }
+
+    return data;
+  }
+
+  static async sendMessage(
+    roomId: string,
+    content: string | null,
+    mediaUrl: string | null = null,
+    mediaType: 'image' | 'video' | null = null
+  ): Promise<Message | null> {
+    const sessionId = await SessionManager.getSessionId();
+
+    const { data: room } = await supabase
+      .from('chat_rooms')
+      .select('message_expiration_hours')
+      .eq('id', roomId)
+      .maybeSingle() as any;
+
+    if (!room) {
+      return null;
+    }
+
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + room.message_expiration_hours);
+
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({
+        room_id: roomId,
+        content,
+        media_url: mediaUrl,
+        media_type: mediaType,
+        session_id: sessionId,
+        expires_at: expiresAt.toISOString(),
+      } as any)
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error sending message:', error);
+      return null;
+    }
+
+    return data;
+  }
+
+  static async getMessages(roomId: string, limit: number = 50): Promise<Message[]> {
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('room_id', roomId)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('Error fetching messages:', error);
+      return [];
+    }
+
+    return data || [];
+  }
+
+  static subscribeToMessages(
+    roomId: string,
+    onMessage: (message: Message) => void
+  ) {
+    return supabase
+      .channel(`room:${roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `room_id=eq.${roomId}`,
+        },
+        (payload) => {
+          onMessage(payload.new as Message);
+        }
+      )
+      .subscribe();
+  }
+
+  private static async generateUniqueRoomCode(): Promise<string> {
+    const { data } = await supabase.rpc('generate_room_code');
+    return data || this.generateRandomCode();
+  }
+
+  private static generateRandomCode(): string {
+    const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let result = '';
+    for (let i = 0; i < 6; i++) {
+      result += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return result;
+  }
+}

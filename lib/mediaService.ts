@@ -1,0 +1,123 @@
+import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
+import { supabase } from './supabase';
+
+const MAX_IMAGE_WIDTH = 1920;
+const MAX_IMAGE_HEIGHT = 1920;
+const IMAGE_QUALITY = 0.7;
+
+export class MediaService {
+  static async pickImage(): Promise<ImagePicker.ImagePickerAsset | null> {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (status !== 'granted') {
+      return null;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (result.canceled) {
+      return null;
+    }
+
+    return result.assets[0];
+  }
+
+  static async pickVideo(): Promise<ImagePicker.ImagePickerAsset | null> {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (status !== 'granted') {
+      return null;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+      allowsEditing: false,
+      quality: 0.5,
+    });
+
+    if (result.canceled) {
+      return null;
+    }
+
+    return result.assets[0];
+  }
+
+  static async takePicture(): Promise<ImagePicker.ImagePickerAsset | null> {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (status !== 'granted') {
+      return null;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (result.canceled) {
+      return null;
+    }
+
+    return result.assets[0];
+  }
+
+  static async compressImage(uri: string): Promise<string> {
+    const manipResult = await ImageManipulator.manipulateAsync(
+      uri,
+      [{ resize: { width: MAX_IMAGE_WIDTH, height: MAX_IMAGE_HEIGHT } }],
+      {
+        compress: IMAGE_QUALITY,
+        format: ImageManipulator.SaveFormat.JPEG,
+      }
+    );
+
+    return manipResult.uri;
+  }
+
+  static async uploadMedia(
+    uri: string,
+    type: 'image' | 'video'
+  ): Promise<string | null> {
+    try {
+      let uploadUri = uri;
+
+      if (type === 'image') {
+        uploadUri = await this.compressImage(uri);
+      }
+
+      const response = await fetch(uploadUri);
+      const blob = await response.blob();
+
+      const fileExt = type === 'image' ? 'jpg' : 'mp4';
+      const fileName = `${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(7)}.${fileExt}`;
+      const filePath = `${type}s/${fileName}`;
+
+      const { data, error } = await supabase.storage
+        .from('chat-media')
+        .upload(filePath, blob, {
+          contentType: type === 'image' ? 'image/jpeg' : 'video/mp4',
+        });
+
+      if (error) {
+        console.error('Upload error:', error);
+        return null;
+      }
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('chat-media').getPublicUrl(data.path);
+
+      return publicUrl;
+    } catch (error) {
+      console.error('Media upload error:', error);
+      return null;
+    }
+  }
+}
