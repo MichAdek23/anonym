@@ -113,13 +113,31 @@ The payment screen currently uses a simulated payment flow. For production:
 
 ## Ad Integration
 
-To integrate real ads:
+Google AdMob is fully integrated and configured:
 
-1. Choose an ad network (Google AdMob recommended)
-2. Install SDK: `npx expo install expo-ads-admob` (or alternative)
-3. Update `lib/adService.ts` to load real ads
-4. Update `app/ad-modal.tsx` to display actual ad units
-5. Configure ad units in your ad network dashboard
+**Current Setup:**
+- Banner Ad Unit: `ca-app-pub-9427942116395472/4625761125`
+- Package: `react-native-google-mobile-ads`
+- Auto-initializes on app start
+- Shows banner ads in the ad modal on mobile devices
+- Web platform shows placeholder (ads only display on mobile)
+
+**Configuration Files:**
+- `app.json`: AdMob plugin configuration with app IDs
+- `lib/admob.ts`: AdMob initialization and ad unit constants
+- `app/ad-modal.tsx`: Banner ad display with fallback
+
+**For Native Build:**
+1. Create an Expo development build: `eas build --profile development`
+2. The AdMob SDK will be included automatically via the plugin
+3. Test with your banner ad unit ID on real devices
+4. Ads will display according to your AdMob dashboard settings
+
+**Important Notes:**
+- AdMob requires a native build - ads won't show in Expo Go or web preview
+- The app uses your production ad unit ID
+- Consider adding test device IDs during development
+- Update the AdMob App ID in `app.json` (replace `~1234567890` with your actual app ID suffix)
 
 ## Screenshot Prevention
 

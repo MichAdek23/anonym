@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Modal,
+  Platform,
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -12,15 +13,20 @@ import { AdService } from '@/lib/adService';
 import { BlurView } from 'expo-blur';
 import { X } from 'lucide-react-native';
 
+const BANNER_AD_UNIT = 'ca-app-pub-9427942116395472/4625761125';
+
 export default function AdModal() {
   const router = useRouter();
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
   const [loading, setLoading] = useState(true);
   const [countdown, setCountdown] = useState(5);
   const [canClose, setCanClose] = useState(false);
+  const [adLoaded, setAdLoaded] = useState(false);
+  const [BannerAd, setBannerAd] = useState<any>(null);
+  const [BannerAdSize, setBannerAdSize] = useState<any>(null);
 
   useEffect(() => {
-    simulateAdLoading();
+    loadAdModule();
   }, []);
 
   useEffect(() => {
@@ -32,8 +38,23 @@ export default function AdModal() {
     }
   }, [countdown]);
 
-  const simulateAdLoading = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+  const loadAdModule = async () => {
+    if (Platform.OS === 'web') {
+      setLoading(false);
+      setAdLoaded(true);
+      return;
+    }
+
+    try {
+      const { BannerAd: Ad, BannerAdSize: Size } = await import(
+        'react-native-google-mobile-ads'
+      );
+      setBannerAd(() => Ad);
+      setBannerAdSize(Size);
+      setAdLoaded(true);
+    } catch (error) {
+      console.log('AdMob not available:', error);
+    }
     setLoading(false);
   };
 
@@ -58,15 +79,32 @@ export default function AdModal() {
           ) : (
             <>
               <View style={styles.adContainer}>
-                <View style={styles.adPlaceholder}>
-                  <Text style={styles.adText}>Advertisement</Text>
-                  <Text style={styles.adSubtext}>
-                    This space displays ads to support the app
-                  </Text>
-                  <Text style={styles.adSubtext}>
-                    Upgrade to Premium for ad-free experience
-                  </Text>
-                </View>
+                {adLoaded && BannerAd && BannerAdSize && Platform.OS !== 'web' ? (
+                  <View style={styles.realAdContainer}>
+                    <BannerAd
+                      unitId={BANNER_AD_UNIT}
+                      size={BannerAdSize.LARGE_BANNER}
+                      requestOptions={{
+                        requestNonPersonalizedAdsOnly: true,
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <View style={styles.adPlaceholder}>
+                    <Text style={styles.adText}>Advertisement</Text>
+                    <Text style={styles.adSubtext}>
+                      This space displays ads to support the app
+                    </Text>
+                    <Text style={styles.adSubtext}>
+                      Upgrade to Premium for ad-free experience
+                    </Text>
+                    {Platform.OS === 'web' && (
+                      <Text style={[styles.adSubtext, { marginTop: 16 }]}>
+                        Ads are only shown on mobile devices
+                      </Text>
+                    )}
+                  </View>
+                )}
               </View>
 
               {canClose ? (
@@ -115,6 +153,15 @@ const styles = StyleSheet.create({
   adContainer: {
     width: '100%',
     marginBottom: 24,
+  },
+  realAdContainer: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#333',
+    overflow: 'hidden',
   },
   adPlaceholder: {
     backgroundColor: '#1a1a1a',

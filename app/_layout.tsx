@@ -8,6 +8,18 @@ export default function RootLayout() {
   useFrameworkReady();
 
   useEffect(() => {
+    if (Platform.OS !== 'web') {
+      const initAdMob = async () => {
+        try {
+          const { initializeAdMob } = await import('@/lib/admob');
+          await initializeAdMob();
+        } catch (error) {
+          console.log('AdMob initialization failed:', error);
+        }
+      };
+      initAdMob();
+    }
+
     if (Platform.OS === 'android') {
       const preventScreenCapture = async () => {
         try {
