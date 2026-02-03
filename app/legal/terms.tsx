@@ -1,0 +1,454 @@
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
+
+export default function TermsOfServiceScreen() {
+  const router = useRouter();
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <ArrowLeft size={24} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Terms of Service</Text>
+      </View>
+
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <View style={styles.content}>
+          <Text style={styles.lastUpdated}>Last Updated: February 3, 2026</Text>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>1. Acceptance of Terms</Text>
+            <Text style={styles.paragraph}>
+              By downloading, installing, or using Anonymous Chat, you agree to be bound
+              by these Terms of Service. If you do not agree to these terms, do not use
+              the application.
+            </Text>
+            <Text style={styles.paragraph}>
+              These terms constitute a legally binding agreement between you and Anonymous
+              Chat. We reserve the right to modify these terms at any time.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>2. Description of Service</Text>
+            <Text style={styles.paragraph}>
+              Anonymous Chat is a privacy-focused messaging application that allows users
+              to communicate anonymously. Key features include:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Anonymous messaging without registration
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Self-destructing messages that automatically expire
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • End-to-end encrypted communication
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Screenshot and screen recording protection (Android)
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Media sharing (images and videos)
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Room-based conversations with shareable codes
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>3. User Responsibilities</Text>
+            <Text style={styles.paragraph}>
+              You agree to use Anonymous Chat responsibly and lawfully. You must NOT:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Use the service for any illegal activities
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Share content that violates laws or regulations
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Harass, threaten, or harm other users
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Share child sexual abuse material (CSAM)
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Distribute malware, viruses, or harmful code
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Attempt to hack, compromise, or disrupt the service
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Impersonate others or misrepresent your identity
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Spam or send unsolicited commercial messages
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Violate intellectual property rights
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Use the service to facilitate crime or terrorism
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>4. Prohibited Content</Text>
+            <Text style={styles.paragraph}>
+              The following types of content are strictly prohibited:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Child sexual abuse material (CSAM)
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Content promoting violence or terrorism
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Non-consensual intimate imagery
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Content that promotes self-harm or suicide
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Hate speech or discriminatory content
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Illegal drugs or controlled substances
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Stolen goods or fraudulent content
+            </Text>
+            <Text style={styles.paragraph}>
+              While we cannot monitor all content due to encryption and automatic deletion,
+              we will cooperate with law enforcement when legally required.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>5. Age Requirements</Text>
+            <Text style={styles.paragraph}>
+              You must be at least 13 years old to use Anonymous Chat. If you are under
+              18, you must have permission from a parent or guardian. We do not knowingly
+              collect information from children under 13.
+            </Text>
+            <Text style={styles.paragraph}>
+              By using the service, you represent and warrant that you meet these age
+              requirements.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>6. Account and Sessions</Text>
+            <Text style={styles.paragraph}>
+              Anonymous Chat does not require account creation. Instead:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Each installation generates a random anonymous session ID
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • You are responsible for maintaining your device security
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Room codes should be shared only with intended participants
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • We cannot recover lost room codes or messages
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>7. Premium Subscription</Text>
+            <Text style={styles.paragraph}>
+              Anonymous Chat offers a Premium subscription:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • One-time payment of ₦5,000 (Nigerian Naira)
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Lifetime ad-free access on the device
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Payments processed through Paystack
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Premium status is tied to your device/session
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Non-transferable between devices
+            </Text>
+            <Text style={styles.paragraph}>
+              All purchases are subject to our Refund Policy. By purchasing Premium,
+              you agree to the terms and the price displayed at the time of purchase.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>8. Message Expiration</Text>
+            <Text style={styles.paragraph}>
+              All messages in Anonymous Chat are temporary:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Messages automatically expire based on room settings (1-72 hours)
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Once expired, messages are permanently deleted
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • We cannot recover expired messages under any circumstances
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • You are responsible for saving important information before expiration
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>9. Service Availability</Text>
+            <Text style={styles.paragraph}>
+              We strive to provide reliable service, but we cannot guarantee:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Uninterrupted or error-free operation
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • That the service will be available at all times
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • That messages will always be delivered
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • That the service will meet your specific requirements
+            </Text>
+            <Text style={styles.paragraph}>
+              We reserve the right to modify, suspend, or discontinue any part of the
+              service at any time without notice.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>10. Intellectual Property</Text>
+            <Text style={styles.paragraph}>
+              All content, features, and functionality of Anonymous Chat are owned by us
+              and are protected by copyright, trademark, and other intellectual property
+              laws.
+            </Text>
+            <Text style={styles.paragraph}>
+              You retain ownership of content you share through the service. By sharing
+              content, you grant us a license to store and transmit it as necessary to
+              provide the service.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>11. Disclaimers</Text>
+            <Text style={styles.paragraph}>
+              ANONYMOUS CHAT IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES
+              OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+            </Text>
+            <Text style={styles.paragraph}>
+              We disclaim all warranties, including:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Merchantability and fitness for a particular purpose
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Non-infringement of third-party rights
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Security or accuracy of the service
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • That the service will be error-free or virus-free
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>12. Limitation of Liability</Text>
+            <Text style={styles.paragraph}>
+              TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Any indirect, incidental, or consequential damages
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Loss of data, profits, or business opportunities
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Damages resulting from unauthorized access to your device
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Content shared by other users
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Service interruptions or data loss
+            </Text>
+            <Text style={styles.paragraph}>
+              Our total liability shall not exceed the amount you paid for Premium
+              subscription (if any) in the past 12 months.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>13. Indemnification</Text>
+            <Text style={styles.paragraph}>
+              You agree to indemnify and hold harmless Anonymous Chat from any claims,
+              damages, losses, and expenses (including legal fees) arising from:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Your use of the service
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Your violation of these terms
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Your violation of any laws or rights of third parties
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Content you share through the service
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>14. Termination</Text>
+            <Text style={styles.paragraph}>
+              We reserve the right to:
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Suspend or terminate your access at any time for any reason
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Remove content that violates these terms
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Block specific devices or sessions
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Report illegal activities to law enforcement
+            </Text>
+            <Text style={styles.paragraph}>
+              You may stop using the service at any time by uninstalling the application.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>15. Governing Law</Text>
+            <Text style={styles.paragraph}>
+              These Terms of Service are governed by the laws of the Federal Republic
+              of Nigeria. Any disputes shall be resolved in Nigerian courts.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>16. Changes to Terms</Text>
+            <Text style={styles.paragraph}>
+              We may update these Terms of Service at any time. Continued use of the
+              service after changes constitutes acceptance of the new terms. Material
+              changes will be communicated through the app.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>17. Severability</Text>
+            <Text style={styles.paragraph}>
+              If any provision of these terms is found to be unenforceable, the remaining
+              provisions will continue in full force and effect.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>18. Entire Agreement</Text>
+            <Text style={styles.paragraph}>
+              These Terms of Service, along with our Privacy Policy and Refund Policy,
+              constitute the entire agreement between you and Anonymous Chat.
+            </Text>
+          </View>
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>
+              By using Anonymous Chat, you acknowledge that you have read, understood,
+              and agree to be bound by these Terms of Service.
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 20,
+    backgroundColor: '#1a1a1a',
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
+  backButton: {
+    marginRight: 16,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    padding: 20,
+  },
+  lastUpdated: {
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 24,
+    fontStyle: 'italic',
+  },
+  section: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#4CAF50',
+    marginBottom: 12,
+  },
+  paragraph: {
+    fontSize: 15,
+    color: '#ccc',
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  bulletPoint: {
+    fontSize: 15,
+    color: '#ccc',
+    lineHeight: 22,
+    marginBottom: 8,
+    paddingLeft: 16,
+  },
+  footer: {
+    marginTop: 24,
+    paddingTop: 24,
+    borderTopWidth: 1,
+    borderTopColor: '#333',
+  },
+  footerText: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
+});

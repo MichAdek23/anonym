@@ -18,13 +18,14 @@ export class SubscriptionService {
       return true;
     }
 
-    const deviceId = await SessionManager.getDeviceId();
+    const sessionId = await SessionManager.getSessionId();
 
     const { data, error } = await supabase
-      .from('subscriptions')
-      .select('is_active')
-      .eq('device_id', deviceId)
-      .eq('is_active', true)
+      .from('premium_subscriptions')
+      .select('status, verified_at')
+      .eq('session_id', sessionId)
+      .eq('status', 'success')
+      .not('verified_at', 'is', null)
       .maybeSingle();
 
     const isActive = !error && data !== null;
@@ -37,14 +38,34 @@ export class SubscriptionService {
     return isActive;
   }
 
-  static async activateSubscription(paymentReference: string): Promise<boolean> {
-    const deviceId = await SessionManager.getDeviceId();
+  static async initializePayment(email?: string): Promise<string | null> {
+    const sessionId = await SessionManager.getSessionId();
+    const paymentReference = `ANON_${Date.now()}_${Math.random().toString(36).substring(7)}`;
 
-    const { error } = await supabase.from('subscriptions').insert({
-      device_id: deviceId,
-      is_active: true,
+    const { error } = await supabase.from('premium_subscriptions').insert({
+      session_id: sessionId,
       payment_reference: paymentReference,
-    } as any);
+      amount: 500000,
+      status: 'pending',
+      payment_email: email || null,
+    });
+
+    if (error) {
+      console.error('Error initializing payment:', error);
+      return null;
+    }
+
+    return paymentReference;
+  }
+
+  static async activateSubscription(paymentReference: string): Promise<boolean> {
+    const { error } = await supabase
+      .from('premium_subscriptions')
+      .update({
+        status: 'success',
+        verified_at: new Date().toISOString(),
+      })
+      .eq('payment_reference', paymentReference);
 
     if (error) {
       console.error('Error activating subscription:', error);

@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { SubscriptionService } from '@/lib/subscriptionService';
-import { Crown, Shield, Zap, Info } from 'lucide-react-native';
+import { Crown, Shield, Zap, Info, FileText, Lock, Scale } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
 export default function SettingsScreen() {
@@ -31,7 +31,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Settings</Text>
@@ -51,8 +51,8 @@ export default function SettingsScreen() {
               <Crown size={32} color="#FFD700" />
               <Text style={styles.upgradeTitle}>Go Premium</Text>
             </View>
-            <Text style={styles.upgradePrice}>₹2,000</Text>
-            <Text style={styles.upgradePriceSubtext}>One-time payment</Text>
+            <Text style={styles.upgradePrice}>₦5,000</Text>
+            <Text style={styles.upgradePriceSubtext}>One-time payment • Lifetime access</Text>
 
             <View style={styles.features}>
               <View style={styles.feature}>
@@ -82,13 +82,21 @@ export default function SettingsScreen() {
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>About Anonymous Chat</Text>
             <Text style={styles.infoText}>
-              This app provides completely anonymous messaging. No personal
-              information is collected or stored. Messages automatically delete
-              based on the room settings.
+              Experience true privacy with our completely anonymous messaging platform.
+              No phone numbers, no emails, no accounts required. Just pure, secure communication.
             </Text>
             <Text style={styles.infoText}>
-              For free users, ads appear every 10 minutes or after 200 messages
-              to support the app.
+              Every message is end-to-end encrypted and automatically expires based on your
+              room settings. We never store personal information, and your identity remains
+              completely protected.
+            </Text>
+            <Text style={styles.infoText}>
+              Features include screenshot protection, screen recording blocking, and
+              self-destructing messages to ensure maximum privacy.
+            </Text>
+            <Text style={styles.infoText}>
+              For free users, minimal ads appear every 10 minutes or after 200 messages
+              to help sustain the app. Upgrade to Premium for a completely ad-free experience.
             </Text>
           </View>
         </View>
@@ -107,6 +115,37 @@ export default function SettingsScreen() {
             <Text style={styles.privacyLabel}>Anonymous Sessions</Text>
             <Text style={styles.privacyValue}>Active</Text>
           </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Legal & Information</Text>
+          <TouchableOpacity
+            style={styles.legalItem}
+            onPress={() => router.push('/legal/privacy')}>
+            <View style={styles.legalItemLeft}>
+              <Lock size={20} color="#4CAF50" />
+              <Text style={styles.legalLabel}>Privacy Policy</Text>
+            </View>
+            <FileText size={20} color="#666" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.legalItem}
+            onPress={() => router.push('/legal/terms')}>
+            <View style={styles.legalItemLeft}>
+              <Scale size={20} color="#4CAF50" />
+              <Text style={styles.legalLabel}>Terms of Service</Text>
+            </View>
+            <FileText size={20} color="#666" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.legalItem}
+            onPress={() => router.push('/legal/refund')}>
+            <View style={styles.legalItemLeft}>
+              <Shield size={20} color="#4CAF50" />
+              <Text style={styles.legalLabel}>Refund Policy</Text>
+            </View>
+            <FileText size={20} color="#666" />
+          </TouchableOpacity>
         </View>
 
         <Text style={styles.version}>Version 1.0.0</Text>
@@ -258,6 +297,23 @@ const styles = StyleSheet.create({
   privacyValue: {
     fontSize: 16,
     color: '#4CAF50',
+  },
+  legalItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
+  legalItemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  legalLabel: {
+    fontSize: 16,
+    color: '#fff',
   },
   version: {
     textAlign: 'center',

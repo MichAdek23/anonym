@@ -6,56 +6,106 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Modal,
+  TextInput,
 } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { WebView } from 'react-native-webview';
 import { SubscriptionService } from '@/lib/subscriptionService';
-import { Crown, Check, ArrowLeft } from 'lucide-react-native';
+import { PaystackService } from '@/lib/paystackService';
+import { Crown, Check, ArrowLeft, X } from 'lucide-react-native';
 
 export default function PaymentScreen() {
   const router = useRouter();
   const [processing, setProcessing] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [email, setEmail] = useState('');
+  const [showWebView, setShowWebView] = useState(false);
+  const [paymentUrl, setPaymentUrl] = useState('');
+  const [paymentReference, setPaymentReference] = useState('');
 
-  const handlePayment = async () => {
-    Alert.alert(
-      'Payment Integration',
-      'In production, this would integrate with a payment provider like Razorpay, Stripe, or in-app purchases. For now, would you like to simulate a successful payment?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Simulate Payment',
-          onPress: async () => {
-            setProcessing(true);
-            await new Promise((resolve) => setTimeout(resolve, 2000));
+  const handlePayment = () => {
+    setShowEmailModal(true);
+  };
 
-            const paymentRef = `SIM_${Date.now()}`;
-            const success = await SubscriptionService.activateSubscription(
-              paymentRef
-            );
+  const startPayment = async () => {
+    if (!email.trim()) {
+      Alert.alert('Email Required', 'Please enter your email address');
+      return;
+    }
 
-            setProcessing(false);
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address');
+      return;
+    }
 
-            if (success) {
-              Alert.alert(
-                'Success',
-                'Your premium subscription has been activated!',
-                [
-                  {
-                    text: 'OK',
-                    onPress: () => router.replace('/(tabs)/settings'),
-                  },
-                ]
-              );
-            } else {
-              Alert.alert('Error', 'Failed to activate subscription');
-            }
-          },
-        },
-      ]
-    );
+    setShowEmailModal(false);
+    setProcessing(true);
+
+    const reference = await SubscriptionService.initializePayment(email);
+
+    if (!reference) {
+      setProcessing(false);
+      Alert.alert('Error', 'Failed to initialize payment. Please try again.');
+      return;
+    }
+
+    const publicKey = process.env.EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY!;
+    const callbackUrl = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/verify-payment`;
+
+    const paystackUrl = PaystackService.getPaymentUrl({
+      publicKey,
+      amount: 500000,
+      email: email.trim(),
+      reference,
+      callbackUrl,
+    });
+
+    setPaymentReference(reference);
+    setPaymentUrl(paystackUrl);
+    setProcessing(false);
+    setShowWebView(true);
+  };
+
+  const handleWebViewNavigationStateChange = async (navState: any) => {
+    const { url } = navState;
+
+    if (url.includes('verify-payment') && url.includes('reference=')) {
+      setShowWebView(false);
+      setProcessing(true);
+
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      const success = await SubscriptionService.activateSubscription(paymentReference);
+
+      setProcessing(false);
+
+      if (success) {
+        Alert.alert(
+          'Payment Successful!',
+          'Your Premium subscription has been activated. Enjoy ad-free messaging!',
+          [
+            {
+              text: 'OK',
+              onPress: () => router.replace('/(tabs)/settings'),
+            },
+          ]
+        );
+      } else {
+        Alert.alert(
+          'Verification Pending',
+          'Your payment is being verified. Premium features will be activated shortly.',
+          [
+            {
+              text: 'OK',
+              onPress: () => router.replace('/(tabs)/settings'),
+            },
+          ]
+        );
+      }
+    }
   };
 
   return (
@@ -77,7 +127,7 @@ export default function PaymentScreen() {
           <Text style={styles.heroSubtitle}>
             One-time payment. Lifetime access.
           </Text>
-          <Text style={styles.price}>₹2,000</Text>
+          <Text style={styles.price}>₦5,000</Text>
         </View>
 
         <View style={styles.featuresSection}>
@@ -154,11 +204,84 @@ export default function PaymentScreen() {
           ) : (
             <>
               <Crown size={24} color="#fff" />
-              <Text style={styles.payButtonText}>Purchase Now - ₹2,000</Text>
+              <Text style={styles.payButtonText}>Purchase Now - ₦5,000</Text>
             </>
           )}
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={showEmailModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowEmailModal(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.emailModal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Enter Email</Text>
+              <TouchableOpacity onPress={() => setShowEmailModal(false)}>
+                <X size={24} color="#fff" />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.modalDescription}>
+              We'll send your payment receipt to this email
+            </Text>
+            <TextInput
+              style={styles.emailInput}
+              placeholder="your@email.com"
+              placeholderTextColor="#666"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={startPayment}>
+              <Text style={styles.modalButtonText}>Continue to Payment</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={showWebView}
+        animationType="slide"
+        onRequestClose={() => setShowWebView(false)}>
+        <View style={styles.webViewContainer}>
+          <View style={styles.webViewHeader}>
+            <Text style={styles.webViewTitle}>Complete Payment</Text>
+            <TouchableOpacity
+              onPress={() => {
+                Alert.alert(
+                  'Cancel Payment?',
+                  'Are you sure you want to cancel this payment?',
+                  [
+                    { text: 'No', style: 'cancel' },
+                    {
+                      text: 'Yes',
+                      onPress: () => setShowWebView(false),
+                      style: 'destructive',
+                    },
+                  ]
+                );
+              }}>
+              <X size={24} color="#fff" />
+            </TouchableOpacity>
+          </View>
+          <WebView
+            source={{ uri: paymentUrl }}
+            onNavigationStateChange={handleWebViewNavigationStateChange}
+            startInLoadingState
+            renderLoading={() => (
+              <View style={styles.webViewLoading}>
+                <ActivityIndicator size="large" color="#4CAF50" />
+              </View>
+            )}
+          />
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -289,5 +412,88 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  emailModal: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    padding: 24,
+    width: '100%',
+    maxWidth: 400,
+    borderWidth: 1,
+    borderColor: '#333',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  modalDescription: {
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 20,
+    lineHeight: 20,
+  },
+  emailInput: {
+    backgroundColor: '#0a0a0a',
+    borderWidth: 1,
+    borderColor: '#333',
+    borderRadius: 8,
+    padding: 16,
+    fontSize: 16,
+    color: '#fff',
+    marginBottom: 20,
+  },
+  modalButton: {
+    backgroundColor: '#4CAF50',
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  modalButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  webViewContainer: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+  },
+  webViewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: '#1a1a1a',
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+    paddingTop: 50,
+  },
+  webViewTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  webViewLoading: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#0a0a0a',
   },
 });

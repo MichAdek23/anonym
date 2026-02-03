@@ -35,6 +35,18 @@ export interface AdTracking {
   updated_at: string;
 }
 
+export interface PremiumSubscription {
+  id: string;
+  session_id: string;
+  payment_reference: string;
+  amount: number;
+  status: string;
+  payment_email: string | null;
+  metadata: Json;
+  created_at: string;
+  verified_at: string | null;
+}
+
 export type Json =
   | string
   | number
@@ -65,6 +77,11 @@ export interface Database {
         Row: AdTracking;
         Insert: Omit<AdTracking, 'id' | 'updated_at'> & Partial<Pick<AdTracking, 'updated_at'>>;
         Update: Partial<Omit<AdTracking, 'id' | 'updated_at'>>;
+      };
+      premium_subscriptions: {
+        Row: PremiumSubscription;
+        Insert: Omit<PremiumSubscription, 'id' | 'created_at' | 'verified_at'> & Partial<Pick<PremiumSubscription, 'created_at' | 'verified_at'>>;
+        Update: Partial<Omit<PremiumSubscription, 'id' | 'created_at'>>;
       };
     };
     Functions: {
