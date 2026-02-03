@@ -105,7 +105,22 @@ export default function ChatScreen() {
 
       channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
         console.log('New message received:', message);
-        setMessages((prev) => [...prev, message]);
+        setMessages((prev) => {
+          const existingIndex = prev.findIndex(
+            (m) => m.id === message.id ||
+            (m.content === message.content &&
+             m.session_id === message.session_id &&
+             Math.abs(new Date(m.created_at).getTime() - new Date(message.created_at).getTime()) < 5000)
+          );
+
+          if (existingIndex >= 0) {
+            const updated = [...prev];
+            updated[existingIndex] = { ...message, pending: false };
+            return updated;
+          }
+
+          return [...prev, message];
+        });
         AdService.incrementMessageCount();
         checkAdDisplay();
       });
@@ -134,6 +149,9 @@ export default function ChatScreen() {
     setSending(true);
     const message = await DatabaseService.sendMessage(room.id, inputText.trim());
     console.log('Message sent, result:', message);
+    if (message) {
+      setMessages((prev) => [...prev, message]);
+    }
     setInputText('');
     setSending(false);
   };
@@ -148,6 +166,9 @@ export default function ChatScreen() {
       if (url) {
         const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
         console.log('Image message sent:', message);
+        if (message) {
+          setMessages((prev) => [...prev, message]);
+        }
       }
       setSending(false);
     }
@@ -163,6 +184,9 @@ export default function ChatScreen() {
       if (url) {
         const message = await DatabaseService.sendMessage(room.id, null, url, 'video');
         console.log('Video message sent:', message);
+        if (message) {
+          setMessages((prev) => [...prev, message]);
+        }
       }
       setSending(false);
     }
@@ -178,6 +202,9 @@ export default function ChatScreen() {
       if (url) {
         const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
         console.log('Photo message sent:', message);
+        if (message) {
+          setMessages((prev) => [...prev, message]);
+        }
       }
       setSending(false);
     }
