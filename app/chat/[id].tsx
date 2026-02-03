@@ -15,6 +15,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
+import { MediaCacheService } from '@/lib/mediaCacheService';
 import { AdService } from '@/lib/adService';
 import { SessionManager } from '@/lib/sessionManager';
 import { supabase } from '@/lib/supabase';
@@ -66,6 +67,7 @@ export default function ChatScreen() {
       setSessionId(sid);
 
       await AdService.initialize();
+      MediaCacheService.clearExpiredCache();
 
       let roomToUse: ChatRoom | null = null;
 

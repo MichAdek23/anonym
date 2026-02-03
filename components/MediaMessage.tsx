@@ -6,9 +6,10 @@ import {
   Image as RNImage,
   Text,
 } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { Play } from 'lucide-react-native';
+import { MediaCacheService } from '@/lib/mediaCacheService';
 
 interface MediaMessageProps {
   mediaUrl: string;
@@ -19,6 +20,47 @@ interface MediaMessageProps {
 export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [cachedUrl, setCachedUrl] = useState<string>(mediaUrl);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadMedia = async () => {
+      try {
+        setLoading(true);
+
+        const cached = await MediaCacheService.getCachedMedia(mediaUrl);
+
+        if (cached && mounted) {
+          setCachedUrl(cached);
+        } else {
+          const expiresAt = new Date();
+          expiresAt.setDate(expiresAt.getDate() + 7);
+
+          const downloadedPath = await MediaCacheService.cacheMedia(
+            mediaUrl,
+            mediaType,
+            expiresAt
+          );
+
+          if (mounted) {
+            setCachedUrl(downloadedPath);
+          }
+        }
+      } catch (err) {
+        console.error('Error loading cached media:', err);
+        if (mounted) {
+          setCachedUrl(mediaUrl);
+        }
+      }
+    };
+
+    loadMedia();
+
+    return () => {
+      mounted = false;
+    };
+  }, [mediaUrl, mediaType]);
 
   if (error) {
     return (
@@ -41,7 +83,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
 
       {mediaType === 'image' ? (
         <RNImage
-          source={{ uri: mediaUrl }}
+          source={{ uri: cachedUrl }}
           style={styles.media}
           resizeMode="cover"
           onLoadStart={() => setLoading(true)}
@@ -54,7 +96,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
       ) : (
         <View style={styles.videoContainer}>
           <Video
-            source={{ uri: mediaUrl }}
+            source={{ uri: cachedUrl }}
             style={styles.media}
             resizeMode={ResizeMode.COVER}
             onLoadStart={() => setLoading(true)}

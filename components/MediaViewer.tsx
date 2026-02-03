@@ -7,9 +7,10 @@ import {
   ActivityIndicator,
   Image as RNImage,
 } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { X } from 'lucide-react-native';
+import { MediaCacheService } from '@/lib/mediaCacheService';
 
 const { width, height } = Dimensions.get('window');
 
@@ -27,6 +28,36 @@ export function MediaViewer({
   onClose,
 }: MediaViewerProps) {
   const [loading, setLoading] = useState(true);
+  const [cachedUrl, setCachedUrl] = useState<string>(mediaUrl);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadMedia = async () => {
+      if (!visible || !mediaUrl) return;
+
+      try {
+        setLoading(true);
+
+        const cached = await MediaCacheService.getMediaUrl(mediaUrl);
+
+        if (cached && mounted) {
+          setCachedUrl(cached);
+        }
+      } catch (err) {
+        console.error('Error loading cached media in viewer:', err);
+        if (mounted) {
+          setCachedUrl(mediaUrl);
+        }
+      }
+    };
+
+    loadMedia();
+
+    return () => {
+      mounted = false;
+    };
+  }, [visible, mediaUrl]);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -45,7 +76,7 @@ export function MediaViewer({
 
         {mediaType === 'image' ? (
           <RNImage
-            source={{ uri: mediaUrl }}
+            source={{ uri: cachedUrl }}
             style={styles.media}
             resizeMode="contain"
             onLoadStart={() => setLoading(true)}
@@ -53,7 +84,7 @@ export function MediaViewer({
           />
         ) : (
           <Video
-            source={{ uri: mediaUrl }}
+            source={{ uri: cachedUrl }}
             style={styles.media}
             useNativeControls
             resizeMode={ResizeMode.CONTAIN}
