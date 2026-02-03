@@ -13,7 +13,7 @@ import { AdService } from '@/lib/adService';
 import { BlurView } from 'expo-blur';
 import { X } from 'lucide-react-native';
 
-const BANNER_AD_UNIT = 'ca-app-pub-9427942116395472/4625761125';
+const BANNER_AD_UNIT = 'ca-app-pub-9427942116395472/3348046898';
 
 export default function AdModal() {
   const router = useRouter();

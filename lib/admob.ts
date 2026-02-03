@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-export const ADMOB_BANNER_AD_UNIT = 'ca-app-pub-9427942116395472/4625761125';
+export const ADMOB_BANNER_AD_UNIT = 'ca-app-pub-9427942116395472/3348046898';
 
 export const AD_UNITS = {
   banner: ADMOB_BANNER_AD_UNIT,

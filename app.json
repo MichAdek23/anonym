@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymouschat.app",
       "config": {
-        "googleMobileAdsAppId": "ca-app-pub-9427942116395472~1234567890"
+        "googleMobileAdsAppId": "ca-app-pub-9427942116395472~4490029758"
       }
     },
     "android": {
@@ -22,7 +22,7 @@
         "backgroundColor": "#0a0a0a"
       },
       "config": {
-        "googleMobileAdsAppId": "ca-app-pub-9427942116395472~1234567890"
+        "googleMobileAdsAppId": "ca-app-pub-9427942116395472~4490029758"
       }
     },
     "web": {
@@ -37,8 +37,8 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-9427942116395472~1234567890",
-          "iosAppId": "ca-app-pub-9427942116395472~1234567890"
+          "androidAppId": "ca-app-pub-9427942116395472~4490029758",
+          "iosAppId": "ca-app-pub-9427942116395472~4490029758"
         }
       ]
     ],

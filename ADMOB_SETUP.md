@@ -6,7 +6,9 @@ Your anonymous chat app now has Google AdMob fully integrated with your banner a
 
 ### Configuration
 
-**Ad Unit ID:** `ca-app-pub-9427942116395472/4625761125`
+**AdMob App ID:** `ca-app-pub-9427942116395472~4490029758`
+
+**Banner Ad Unit ID (After 200 Messages):** `ca-app-pub-9427942116395472/3348046898`
 
 **Files Modified:**
 - `app.json` - AdMob plugin configuration
@@ -53,45 +55,19 @@ eas build --profile development --platform ios
 
 ## AdMob App ID
 
-You need to replace the placeholder App ID in `app.json` with your actual AdMob App ID:
+Your actual AdMob App ID is already configured in `app.json`:
 
-**Current (Placeholder):**
+**Current Configuration:**
 ```json
-"googleMobileAdsAppId": "ca-app-pub-9427942116395472~1234567890"
+"googleMobileAdsAppId": "ca-app-pub-9427942116395472~4490029758"
 ```
 
-**How to find your App ID:**
-1. Go to [AdMob Console](https://apps.admob.com/)
-2. Select your app
-3. Click "App settings"
-4. Copy the App ID (format: `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`)
+This is configured in three places in `app.json`:
+1. iOS config section
+2. Android config section
+3. AdMob plugin configuration
 
-**Update in `app.json`:**
-```json
-{
-  "expo": {
-    "ios": {
-      "config": {
-        "googleMobileAdsAppId": "YOUR_ACTUAL_APP_ID_HERE"
-      }
-    },
-    "android": {
-      "config": {
-        "googleMobileAdsAppId": "YOUR_ACTUAL_APP_ID_HERE"
-      }
-    },
-    "plugins": [
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "YOUR_ACTUAL_APP_ID_HERE",
-          "iosAppId": "YOUR_ACTUAL_APP_ID_HERE"
-        }
-      ]
-    ]
-  }
-}
-```
+All are set to your actual App ID: `ca-app-pub-9427942116395472~4490029758`
 
 ## Additional Ad Units
 

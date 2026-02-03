@@ -116,14 +116,15 @@ The payment screen currently uses a simulated payment flow. For production:
 Google AdMob is fully integrated and configured:
 
 **Current Setup:**
-- Banner Ad Unit: `ca-app-pub-9427942116395472/4625761125`
+- AdMob App ID: `ca-app-pub-9427942116395472~4490029758`
+- Banner Ad Unit (After 200 Messages): `ca-app-pub-9427942116395472/3348046898`
 - Package: `react-native-google-mobile-ads`
 - Auto-initializes on app start
 - Shows banner ads in the ad modal on mobile devices
 - Web platform shows placeholder (ads only display on mobile)
 
 **Configuration Files:**
-- `app.json`: AdMob plugin configuration with app IDs
+- `app.json`: AdMob plugin configuration with app IDs (fully configured)
 - `lib/admob.ts`: AdMob initialization and ad unit constants
 - `app/ad-modal.tsx`: Banner ad display with fallback
 
@@ -135,9 +136,9 @@ Google AdMob is fully integrated and configured:
 
 **Important Notes:**
 - AdMob requires a native build - ads won't show in Expo Go or web preview
-- The app uses your production ad unit ID
+- The app uses your production ad unit ID and App ID (already configured)
 - Consider adding test device IDs during development
-- Update the AdMob App ID in `app.json` (replace `~1234567890` with your actual app ID suffix)
+- All AdMob IDs are properly configured in `app.json`
 
 ## Screenshot Prevention
 
