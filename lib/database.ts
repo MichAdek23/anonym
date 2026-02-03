@@ -69,7 +69,7 @@ export class DatabaseService {
     if (!room) {
       const { data } = await supabase
         .from('chat_rooms')
-        .select('message_expiration_hours')
+        .select('*')
         .eq('id', roomId)
         .maybeSingle() as any;
 
@@ -84,7 +84,13 @@ export class DatabaseService {
       return null;
     }
 
-    const roomExpiresAt = new Date(room.expires_at);
+    let roomExpiresAt: Date;
+    if (room.expires_at) {
+      roomExpiresAt = new Date(room.expires_at);
+    } else {
+      roomExpiresAt = new Date();
+      roomExpiresAt.setHours(roomExpiresAt.getHours() + room.message_expiration_hours);
+    }
 
     if (mediaUrl && mediaType) {
       await MediaCacheService.cacheMedia(mediaUrl, mediaType, roomExpiresAt);
