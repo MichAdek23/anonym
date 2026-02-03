@@ -289,6 +289,7 @@ export default function ChatScreen() {
         renderItem={renderMessage}
         keyExtractor={(item) => item.id}
         contentContainerStyle={messages.length === 0 ? styles.emptyList : styles.messagesList}
+        showsVerticalScrollIndicator={false}
         onContentSizeChange={() => {
           if (messages.length > 0) {
             flatListRef.current?.scrollToEnd({ animated: false });
@@ -323,6 +324,7 @@ export default function ChatScreen() {
             placeholderTextColor="#666"
             multiline
             editable={!sending}
+            showsVerticalScrollIndicator={false}
           />
           <TouchableOpacity
             style={styles.sendButton}
