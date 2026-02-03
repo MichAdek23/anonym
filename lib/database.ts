@@ -92,14 +92,18 @@ export class DatabaseService {
   }
 
   static async getMessages(roomId: string, limit: number = 50): Promise<Message[]> {
-    console.log('Fetching messages for room:', roomId);
+    console.log('Fetching messages for room:', roomId, 'Type:', typeof roomId);
 
-    const { data, error } = await supabase
+    const query = supabase
       .from('messages')
       .select('*')
       .eq('room_id', roomId)
       .order('created_at', { ascending: false })
       .limit(limit);
+
+    console.log('Query built for room_id:', roomId);
+
+    const { data, error } = await query;
 
     if (error) {
       console.error('Error fetching messages:', error);
@@ -107,6 +111,14 @@ export class DatabaseService {
     }
 
     console.log('Messages fetched:', data?.length || 0, data);
+
+    // Also try to fetch all messages to see if any exist
+    const { data: allMessages } = await supabase
+      .from('messages')
+      .select('*')
+      .limit(5);
+    console.log('Sample of all messages in DB:', allMessages);
+
     return data || [];
   }
 
@@ -114,7 +126,9 @@ export class DatabaseService {
     roomId: string,
     onMessage: (message: Message) => void
   ) {
-    return supabase
+    console.log('Setting up realtime subscription for room:', roomId);
+
+    const channel = supabase
       .channel(`room:${roomId}`)
       .on(
         'postgres_changes',
@@ -125,10 +139,15 @@ export class DatabaseService {
           filter: `room_id=eq.${roomId}`,
         },
         (payload) => {
+          console.log('Realtime message received:', payload);
           onMessage(payload.new as Message);
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log('Subscription status:', status);
+      });
+
+    return channel;
   }
 
   private static async generateUniqueRoomCode(): Promise<string> {

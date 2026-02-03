@@ -63,31 +63,47 @@ export default function ChatScreen() {
 
   const initialize = async () => {
     try {
+      console.log('Initializing chat with ID:', id);
       const sid = await SessionManager.getSessionId();
       setSessionId(sid);
 
       await AdService.initialize();
 
+      let roomToUse: ChatRoom | null = null;
+
+      // First try to get room by code (if id looks like a room code)
       const roomData = await DatabaseService.getChatRoomByCode(id);
       if (!roomData) {
+        console.log('Room not found by code, trying by ID:', id);
         const { data } = await supabase
           .from('chat_rooms')
           .select('*')
           .eq('id', id)
           .maybeSingle();
+        console.log('Room fetched by ID:', data);
+        roomToUse = data;
         setRoom(data);
       } else {
+        console.log('Room fetched by code:', roomData);
+        roomToUse = roomData;
         setRoom(roomData);
       }
 
-      const msgs = await DatabaseService.getMessages(id);
+      if (!roomToUse) {
+        console.error('No room found for ID:', id);
+        setLoading(false);
+        return;
+      }
+
+      console.log('Using room ID for messages:', roomToUse.id);
+      const msgs = await DatabaseService.getMessages(roomToUse.id);
       console.log('Fetched messages:', msgs.length, msgs);
       const reversedMessages = msgs.reverse();
       console.log('Setting messages state:', reversedMessages);
       setMessages(reversedMessages);
       setLoading(false);
 
-      channelRef.current = DatabaseService.subscribeToMessages(id, (message) => {
+      channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
         console.log('New message received:', message);
         setMessages((prev) => [...prev, message]);
         AdService.incrementMessageCount();
