@@ -15,6 +15,7 @@ export interface Message {
   session_id: string;
   created_at: string;
   expires_at: string;
+  pending?: boolean;
 }
 
 export interface Subscription {

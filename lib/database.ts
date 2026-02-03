@@ -1,6 +1,10 @@
 import { supabase } from './supabase';
 import { SessionManager } from './sessionManager';
 import { ChatRoom, Message } from '@/types/database';
+import { LocalStorageService } from './localStorageService';
+import { MessageQueue } from './messageQueue';
+import { MediaCacheService } from './mediaCacheService';
+import { OfflineService } from './offlineService';
 
 export class DatabaseService {
   static async createChatRoom(
@@ -39,6 +43,10 @@ export class DatabaseService {
       return null;
     }
 
+    if (data) {
+      await LocalStorageService.saveRoom(data);
+    }
+
     return data;
   }
 
@@ -49,13 +57,21 @@ export class DatabaseService {
     mediaType: 'image' | 'video' | null = null
   ): Promise<Message | null> {
     console.log('Sending message:', { roomId, content, mediaUrl, mediaType });
-    const sessionId = await SessionManager.getSessionId();
 
-    const { data: room } = await supabase
-      .from('chat_rooms')
-      .select('message_expiration_hours')
-      .eq('id', roomId)
-      .maybeSingle() as any;
+    let room = await LocalStorageService.getRoom(roomId);
+
+    if (!room) {
+      const { data } = await supabase
+        .from('chat_rooms')
+        .select('message_expiration_hours')
+        .eq('id', roomId)
+        .maybeSingle() as any;
+
+      room = data;
+      if (room) {
+        await LocalStorageService.saveRoom(room);
+      }
+    }
 
     if (!room) {
       console.error('Room not found:', roomId);
@@ -65,61 +81,62 @@ export class DatabaseService {
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + room.message_expiration_hours);
 
-    const messageData = {
-      room_id: roomId,
-      content,
-      media_url: mediaUrl,
-      media_type: mediaType,
-      session_id: sessionId,
-      expires_at: expiresAt.toISOString(),
-    };
-
-    console.log('Inserting message:', messageData);
-
-    const { data, error } = await supabase
-      .from('messages')
-      .insert(messageData as any)
-      .select()
-      .maybeSingle();
-
-    if (error) {
-      console.error('Error sending message:', error);
-      return null;
+    if (mediaUrl && mediaType) {
+      await MediaCacheService.cacheMedia(mediaUrl, mediaType, expiresAt);
     }
 
-    console.log('Message sent successfully:', data);
-    return data;
+    const message = await MessageQueue.queueMessage(
+      roomId,
+      content,
+      mediaUrl,
+      mediaType,
+      expiresAt
+    );
+
+    console.log('Message queued:', message);
+    return message;
   }
 
   static async getMessages(roomId: string, limit: number = 50): Promise<Message[]> {
-    console.log('Fetching messages for room:', roomId, 'Type:', typeof roomId);
+    console.log('Fetching messages for room:', roomId);
 
-    const query = supabase
-      .from('messages')
-      .select('*')
-      .eq('room_id', roomId)
-      .order('created_at', { ascending: false })
-      .limit(limit);
+    const localMessages = await LocalStorageService.getMessages(roomId);
+    console.log('Local messages:', localMessages.length);
 
-    console.log('Query built for room_id:', roomId);
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('Error fetching messages:', error);
-      return [];
+    if (OfflineService.getIsOnline()) {
+      this.syncMessagesInBackground(roomId, limit);
     }
 
-    console.log('Messages fetched:', data?.length || 0, data);
+    return localMessages;
+  }
 
-    // Also try to fetch all messages to see if any exist
-    const { data: allMessages } = await supabase
-      .from('messages')
-      .select('*')
-      .limit(5);
-    console.log('Sample of all messages in DB:', allMessages);
+  private static async syncMessagesInBackground(roomId: string, limit: number) {
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('room_id', roomId)
+        .order('created_at', { ascending: false })
+        .limit(limit);
 
-    return data || [];
+      if (!error && data) {
+        console.log('Background sync fetched:', data.length, 'messages');
+
+        const messagesWithCache = await Promise.all(
+          data.map(async (msg) => {
+            if (msg.media_url && msg.media_type) {
+              const cachedUrl = await MediaCacheService.getMediaUrl(msg.media_url);
+              return { ...msg, media_url: cachedUrl };
+            }
+            return msg;
+          })
+        );
+
+        await LocalStorageService.saveMessages(roomId, messagesWithCache);
+      }
+    } catch (error) {
+      console.error('Error syncing messages in background:', error);
+    }
   }
 
   static subscribeToMessages(
@@ -138,9 +155,21 @@ export class DatabaseService {
           table: 'messages',
           filter: `room_id=eq.${roomId}`,
         },
-        (payload) => {
+        async (payload) => {
           console.log('Realtime message received:', payload);
-          onMessage(payload.new as Message);
+          const message = payload.new as Message;
+
+          if (message.media_url && message.media_type) {
+            const expiresAt = new Date(message.expires_at);
+            await MediaCacheService.cacheMedia(
+              message.media_url,
+              message.media_type,
+              expiresAt
+            );
+          }
+
+          await LocalStorageService.addMessage(roomId, message);
+          onMessage(message);
         }
       )
       .subscribe((status) => {

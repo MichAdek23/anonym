@@ -3,11 +3,16 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { Platform } from 'react-native';
+import { MediaCacheService } from '@/lib/mediaCacheService';
+import { SyncManager } from '@/lib/syncManager';
 
 export default function RootLayout() {
   useFrameworkReady();
 
   useEffect(() => {
+    MediaCacheService.initialize();
+    SyncManager.initialize();
+
     if (Platform.OS !== 'web') {
       const initAdMob = async () => {
         try {

@@ -19,6 +19,8 @@ import { AdService } from '@/lib/adService';
 import { SessionManager } from '@/lib/sessionManager';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
+import { SyncManager } from '@/lib/syncManager';
+import { useOnlineStatus } from '@/lib/offlineService';
 import {
   Send,
   Image as ImageIcon,
@@ -47,6 +49,7 @@ export default function ChatScreen() {
   } | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     initialize();
@@ -64,6 +67,7 @@ export default function ChatScreen() {
   const initialize = async () => {
     try {
       console.log('Initializing chat with ID:', id);
+
       const sid = await SessionManager.getSessionId();
       setSessionId(sid);
 
@@ -230,9 +234,14 @@ export default function ChatScreen() {
             {item.content}
           </Text>
         )}
-        <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
-          Expires in {hoursLeft}h
-        </Text>
+        <View style={styles.messageFooter}>
+          <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
+            Expires in {hoursLeft}h
+          </Text>
+          {item.pending && (
+            <Text style={styles.pendingText}>Sending...</Text>
+          )}
+        </View>
       </View>
     );
   };
@@ -255,9 +264,16 @@ export default function ChatScreen() {
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
-          <Text style={styles.headerTitle}>
-            Room: {room?.room_code}
-          </Text>
+          <View style={styles.headerTitleRow}>
+            <Text style={styles.headerTitle}>
+              Room: {room?.room_code}
+            </Text>
+            {!isOnline && (
+              <View style={styles.offlineBadge}>
+                <Text style={styles.offlineText}>Offline</Text>
+              </View>
+            )}
+          </View>
           <Text style={styles.headerSubtitle}>
             Messages expire in {room?.message_expiration_hours}h
           </Text>
@@ -359,6 +375,11 @@ const styles = StyleSheet.create({
   headerInfo: {
     flex: 1,
   },
+  headerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
@@ -368,6 +389,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#888',
     marginTop: 2,
+  },
+  offlineBadge: {
+    backgroundColor: '#ff9800',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  offlineText: {
+    fontSize: 10,
+    color: '#fff',
+    fontWeight: '600',
   },
   messagesList: {
     padding: 16,
@@ -416,6 +448,11 @@ const styles = StyleSheet.create({
   otherMessageText: {
     color: '#fff',
   },
+  messageFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   messageTime: {
     fontSize: 10,
     color: '#ccc',
@@ -423,6 +460,12 @@ const styles = StyleSheet.create({
   },
   mediaMessageTime: {
     marginTop: 8,
+  },
+  pendingText: {
+    fontSize: 10,
+    color: '#ff9800',
+    fontStyle: 'italic',
+    marginTop: 4,
   },
   inputContainer: {
     backgroundColor: '#1a1a1a',
