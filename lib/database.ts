@@ -48,6 +48,7 @@ export class DatabaseService {
     mediaUrl: string | null = null,
     mediaType: 'image' | 'video' | null = null
   ): Promise<Message | null> {
+    console.log('Sending message:', { roomId, content, mediaUrl, mediaType });
     const sessionId = await SessionManager.getSessionId();
 
     const { data: room } = await supabase
@@ -57,22 +58,27 @@ export class DatabaseService {
       .maybeSingle() as any;
 
     if (!room) {
+      console.error('Room not found:', roomId);
       return null;
     }
 
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + room.message_expiration_hours);
 
+    const messageData = {
+      room_id: roomId,
+      content,
+      media_url: mediaUrl,
+      media_type: mediaType,
+      session_id: sessionId,
+      expires_at: expiresAt.toISOString(),
+    };
+
+    console.log('Inserting message:', messageData);
+
     const { data, error } = await supabase
       .from('messages')
-      .insert({
-        room_id: roomId,
-        content,
-        media_url: mediaUrl,
-        media_type: mediaType,
-        session_id: sessionId,
-        expires_at: expiresAt.toISOString(),
-      } as any)
+      .insert(messageData as any)
       .select()
       .maybeSingle();
 
@@ -81,10 +87,13 @@ export class DatabaseService {
       return null;
     }
 
+    console.log('Message sent successfully:', data);
     return data;
   }
 
   static async getMessages(roomId: string, limit: number = 50): Promise<Message[]> {
+    console.log('Fetching messages for room:', roomId);
+
     const { data, error } = await supabase
       .from('messages')
       .select('*')
@@ -97,6 +106,7 @@ export class DatabaseService {
       return [];
     }
 
+    console.log('Messages fetched:', data?.length || 0, data);
     return data || [];
   }
 

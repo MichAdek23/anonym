@@ -57,33 +57,46 @@ export default function ChatScreen() {
     };
   }, [id]);
 
+  useEffect(() => {
+    console.log('Messages state updated:', messages.length, messages);
+  }, [messages]);
+
   const initialize = async () => {
-    const sid = await SessionManager.getSessionId();
-    setSessionId(sid);
+    try {
+      const sid = await SessionManager.getSessionId();
+      setSessionId(sid);
 
-    await AdService.initialize();
+      await AdService.initialize();
 
-    const roomData = await DatabaseService.getChatRoomByCode(id);
-    if (!roomData) {
-      const { data } = await supabase
-        .from('chat_rooms')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle();
-      setRoom(data);
-    } else {
-      setRoom(roomData);
+      const roomData = await DatabaseService.getChatRoomByCode(id);
+      if (!roomData) {
+        const { data } = await supabase
+          .from('chat_rooms')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle();
+        setRoom(data);
+      } else {
+        setRoom(roomData);
+      }
+
+      const msgs = await DatabaseService.getMessages(id);
+      console.log('Fetched messages:', msgs.length, msgs);
+      const reversedMessages = msgs.reverse();
+      console.log('Setting messages state:', reversedMessages);
+      setMessages(reversedMessages);
+      setLoading(false);
+
+      channelRef.current = DatabaseService.subscribeToMessages(id, (message) => {
+        console.log('New message received:', message);
+        setMessages((prev) => [...prev, message]);
+        AdService.incrementMessageCount();
+        checkAdDisplay();
+      });
+    } catch (error) {
+      console.error('Error initializing chat:', error);
+      setLoading(false);
     }
-
-    const msgs = await DatabaseService.getMessages(id);
-    setMessages(msgs.reverse());
-    setLoading(false);
-
-    channelRef.current = DatabaseService.subscribeToMessages(id, (message) => {
-      setMessages((prev) => [...prev, message]);
-      AdService.incrementMessageCount();
-      checkAdDisplay();
-    });
   };
 
   const checkAdDisplay = async () => {
@@ -97,7 +110,8 @@ export default function ChatScreen() {
     if (!inputText.trim() || !room) return;
 
     setSending(true);
-    await DatabaseService.sendMessage(room.id, inputText.trim());
+    const message = await DatabaseService.sendMessage(room.id, inputText.trim());
+    console.log('Message sent, result:', message);
     setInputText('');
     setSending(false);
   };
@@ -106,9 +120,12 @@ export default function ChatScreen() {
     const image = await MediaService.pickImage();
     if (image && room) {
       setSending(true);
+      console.log('Uploading image:', image.uri);
       const url = await MediaService.uploadMedia(image.uri, 'image');
+      console.log('Image uploaded:', url);
       if (url) {
-        await DatabaseService.sendMessage(room.id, null, url, 'image');
+        const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
+        console.log('Image message sent:', message);
       }
       setSending(false);
     }
@@ -118,9 +135,12 @@ export default function ChatScreen() {
     const video = await MediaService.pickVideo();
     if (video && room) {
       setSending(true);
+      console.log('Uploading video:', video.uri);
       const url = await MediaService.uploadMedia(video.uri, 'video');
+      console.log('Video uploaded:', url);
       if (url) {
-        await DatabaseService.sendMessage(room.id, null, url, 'video');
+        const message = await DatabaseService.sendMessage(room.id, null, url, 'video');
+        console.log('Video message sent:', message);
       }
       setSending(false);
     }
@@ -130,9 +150,12 @@ export default function ChatScreen() {
     const photo = await MediaService.takePicture();
     if (photo && room) {
       setSending(true);
+      console.log('Uploading photo:', photo.uri);
       const url = await MediaService.uploadMedia(photo.uri, 'image');
+      console.log('Photo uploaded:', url);
       if (url) {
-        await DatabaseService.sendMessage(room.id, null, url, 'image');
+        const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
+        console.log('Photo message sent:', message);
       }
       setSending(false);
     }
@@ -166,6 +189,8 @@ export default function ChatScreen() {
     const isOwn = item.session_id === sessionId;
     const expiresIn = new Date(item.expires_at).getTime() - Date.now();
     const hoursLeft = Math.max(0, Math.floor(expiresIn / (1000 * 60 * 60)));
+
+    console.log('Rendering message:', item.id, item.content, item.media_type);
 
     return (
       <View
@@ -231,9 +256,18 @@ export default function ChatScreen() {
         data={messages}
         renderItem={renderMessage}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.messagesList}
-        onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
-        onLayout={() => flatListRef.current?.scrollToEnd()}
+        contentContainerStyle={messages.length === 0 ? styles.emptyList : styles.messagesList}
+        onContentSizeChange={() => {
+          if (messages.length > 0) {
+            flatListRef.current?.scrollToEnd({ animated: false });
+          }
+        }}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No messages yet</Text>
+            <Text style={styles.emptySubtext}>Send a message to start the conversation</Text>
+          </View>
+        }
       />
 
       <View style={styles.inputContainer}>
@@ -321,6 +355,26 @@ const styles = StyleSheet.create({
   },
   messagesList: {
     padding: 16,
+  },
+  emptyList: {
+    flexGrow: 1,
+    padding: 16,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    color: '#888',
+    fontSize: 14,
   },
   messageContainer: {
     maxWidth: '80%',
