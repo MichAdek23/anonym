@@ -15,12 +15,16 @@ export class DatabaseService {
     const sessionId = await SessionManager.getSessionId();
     const roomCode = await this.generateUniqueRoomCode();
 
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + messageExpirationHours);
+
     const { data, error } = await supabase
       .from('chat_rooms')
       .insert({
         room_code: roomCode,
         message_expiration_hours: messageExpirationHours,
         creator_session_id: sessionId,
+        expires_at: expiresAt.toISOString(),
       } as any)
       .select()
       .maybeSingle();
@@ -80,11 +84,10 @@ export class DatabaseService {
       return null;
     }
 
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + room.message_expiration_hours);
+    const roomExpiresAt = new Date(room.expires_at);
 
     if (mediaUrl && mediaType) {
-      await MediaCacheService.cacheMedia(mediaUrl, mediaType, expiresAt);
+      await MediaCacheService.cacheMedia(mediaUrl, mediaType, roomExpiresAt);
     }
 
     const message = await MessageQueue.queueMessage(
@@ -92,7 +95,7 @@ export class DatabaseService {
       content,
       mediaUrl,
       mediaType,
-      expiresAt
+      roomExpiresAt
     );
 
     console.log('Message queued:', message);
@@ -132,7 +135,7 @@ export class DatabaseService {
         console.log('Background sync fetched:', data.length, 'messages');
 
         const messagesWithCache = await Promise.all(
-          data.map(async (msg) => {
+          (data as Message[]).map(async (msg) => {
             if (msg.media_url && msg.media_type) {
               const cachedUrl = await MediaCacheService.getMediaUrl(msg.media_url);
               return { ...msg, media_url: cachedUrl };

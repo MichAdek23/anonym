@@ -20,29 +20,42 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { data: expiredMessages, error: fetchError } = await supabase
-      .from('messages')
-      .select('id, media_url')
+    const { data: expiredRooms, error: fetchError } = await supabase
+      .from('chat_rooms')
+      .select('id, room_code')
       .lt('expires_at', new Date().toISOString());
 
     if (fetchError) {
       throw fetchError;
     }
 
-    let deletedCount = 0;
+    let roomsDeleted = 0;
     let mediaDeletedCount = 0;
 
-    if (expiredMessages && expiredMessages.length > 0) {
-      for (const message of expiredMessages) {
-        if (message.media_url) {
-          const path = message.media_url.split('/').slice(-2).join('/');
-          await supabase.storage.from('chat-media').remove([path]);
-          mediaDeletedCount++;
+    if (expiredRooms && expiredRooms.length > 0) {
+      for (const room of expiredRooms) {
+        const { data: roomMessages } = await supabase
+          .from('messages')
+          .select('media_url')
+          .eq('room_id', room.id);
+
+        if (roomMessages) {
+          for (const message of roomMessages) {
+            if (message.media_url) {
+              try {
+                const path = message.media_url.split('/').slice(-2).join('/');
+                await supabase.storage.from('chat-media').remove([path]);
+                mediaDeletedCount++;
+              } catch (error) {
+                console.error('Error deleting media:', error);
+              }
+            }
+          }
         }
       }
 
       const { error: deleteError } = await supabase
-        .from('messages')
+        .from('chat_rooms')
         .delete()
         .lt('expires_at', new Date().toISOString());
 
@@ -50,13 +63,13 @@ Deno.serve(async (req: Request) => {
         throw deleteError;
       }
 
-      deletedCount = expiredMessages.length;
+      roomsDeleted = expiredRooms.length;
     }
 
     return new Response(
       JSON.stringify({
         success: true,
-        messagesDeleted: deletedCount,
+        roomsDeleted,
         mediaFilesDeleted: mediaDeletedCount,
         timestamp: new Date().toISOString(),
       }),

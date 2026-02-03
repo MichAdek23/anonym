@@ -4,6 +4,7 @@ export interface ChatRoom {
   message_expiration_hours: number;
   created_at: string;
   creator_session_id: string;
+  expires_at: string;
 }
 
 export interface Message {
