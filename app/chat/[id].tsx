@@ -11,7 +11,7 @@ import {
   Alert,
   Share,
 } from 'react-native';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
@@ -51,20 +51,14 @@ export default function ChatScreen() {
   const channelRef = useRef<RealtimeChannel | null>(null);
   const isOnline = useOnlineStatus();
 
-  useEffect(() => {
-    initialize();
-    return () => {
-      if (channelRef.current) {
-        channelRef.current.unsubscribe();
-      }
-    };
-  }, [id]);
+  const checkAdDisplay = useCallback(async () => {
+    const shouldShow = await AdService.shouldShowAd(id);
+    if (shouldShow) {
+      router.push(`/ad-modal?roomId=${id}`);
+    }
+  }, [id, router]);
 
-  useEffect(() => {
-    console.log('Messages state updated:', messages.length, messages);
-  }, [messages]);
-
-  const initialize = async () => {
+  const initialize = useCallback(async () => {
     try {
       console.log('Initializing chat with ID:', id);
 
@@ -117,14 +111,20 @@ export default function ChatScreen() {
       console.error('Error initializing chat:', error);
       setLoading(false);
     }
-  };
+  }, [id, checkAdDisplay]);
 
-  const checkAdDisplay = async () => {
-    const shouldShow = await AdService.shouldShowAd(id);
-    if (shouldShow) {
-      router.push(`/ad-modal?roomId=${id}`);
-    }
-  };
+  useEffect(() => {
+    initialize();
+    return () => {
+      if (channelRef.current) {
+        channelRef.current.unsubscribe();
+      }
+    };
+  }, [id, initialize]);
+
+  useEffect(() => {
+    console.log('Messages state updated:', messages.length, messages);
+  }, [messages]);
 
   const handleSend = async () => {
     if (!inputText.trim() || !room) return;

@@ -7,6 +7,8 @@ import { MediaCacheService } from './mediaCacheService';
 import { OfflineService } from './offlineService';
 
 export class DatabaseService {
+  private static syncingRooms = new Set<string>();
+
   static async createChatRoom(
     messageExpirationHours: number = 24
   ): Promise<ChatRoom | null> {
@@ -103,7 +105,7 @@ export class DatabaseService {
     const localMessages = await LocalStorageService.getMessages(roomId);
     console.log('Local messages:', localMessages.length);
 
-    if (OfflineService.getIsOnline()) {
+    if (OfflineService.getIsOnline() && !this.syncingRooms.has(roomId)) {
       this.syncMessagesInBackground(roomId, limit);
     }
 
@@ -111,6 +113,13 @@ export class DatabaseService {
   }
 
   private static async syncMessagesInBackground(roomId: string, limit: number) {
+    if (this.syncingRooms.has(roomId)) {
+      console.log('Sync already in progress for room:', roomId);
+      return;
+    }
+
+    this.syncingRooms.add(roomId);
+
     try {
       const { data, error } = await supabase
         .from('messages')
@@ -136,6 +145,8 @@ export class DatabaseService {
       }
     } catch (error) {
       console.error('Error syncing messages in background:', error);
+    } finally {
+      this.syncingRooms.delete(roomId);
     }
   }
 
@@ -158,6 +169,18 @@ export class DatabaseService {
         async (payload) => {
           console.log('Realtime message received:', payload);
           const message = payload.new as Message;
+
+          const existingMessages = await LocalStorageService.getMessages(roomId);
+          const messageExists = existingMessages.some((m) => m.id === message.id);
+
+          if (messageExists) {
+            console.log('Message already exists locally, updating pending status');
+            const updatedMessages = existingMessages.map((m) =>
+              m.id === message.id ? { ...message, pending: false } : m
+            );
+            await LocalStorageService.saveMessages(roomId, updatedMessages);
+            return;
+          }
 
           if (message.media_url && message.media_type) {
             const expiresAt = new Date(message.expires_at);
