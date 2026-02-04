@@ -16,7 +16,18 @@ export interface Message {
   session_id: string;
   created_at: string;
   expires_at: string;
+  reply_to_id?: string | null;
   pending?: boolean;
+  reactions?: MessageReaction[];
+  reply_to?: Message;
+}
+
+export interface MessageReaction {
+  id: string;
+  message_id: string;
+  session_id: string;
+  emoji: string;
+  created_at: string;
 }
 
 export interface Subscription {
@@ -83,6 +94,11 @@ export interface Database {
         Row: PremiumSubscription;
         Insert: Omit<PremiumSubscription, 'id' | 'created_at' | 'verified_at'> & Partial<Pick<PremiumSubscription, 'created_at' | 'verified_at'>>;
         Update: Partial<Omit<PremiumSubscription, 'id' | 'created_at'>>;
+      };
+      message_reactions: {
+        Row: MessageReaction;
+        Insert: Omit<MessageReaction, 'id' | 'created_at'> & Partial<Pick<MessageReaction, 'created_at'>>;
+        Update: Partial<Omit<MessageReaction, 'id' | 'created_at'>>;
       };
     };
     Functions: {
