@@ -60,7 +60,8 @@ export class DatabaseService {
     roomId: string,
     content: string | null,
     mediaUrl: string | null = null,
-    mediaType: 'image' | 'video' | null = null
+    mediaType: 'image' | 'video' | null = null,
+    replyToId: string | null = null
   ): Promise<Message | null> {
     console.log('Sending message:', { roomId, content, mediaUrl, mediaType });
 
@@ -101,7 +102,8 @@ export class DatabaseService {
       content,
       mediaUrl,
       mediaType,
-      roomExpiresAt
+      roomExpiresAt,
+      replyToId
     );
 
     console.log('Message queued:', message);
@@ -223,5 +225,50 @@ export class DatabaseService {
       result += characters.charAt(Math.floor(Math.random() * characters.length));
     }
     return result;
+  }
+
+  static async addReaction(messageId: string, emoji: string): Promise<void> {
+    const sessionId = await SessionManager.getSessionId();
+
+    const { error } = await supabase
+      .from('message_reactions')
+      .insert({
+        message_id: messageId,
+        session_id: sessionId,
+        emoji,
+      } as any);
+
+    if (error) {
+      console.error('Error adding reaction:', error);
+    }
+  }
+
+  static async removeReaction(messageId: string, emoji: string): Promise<void> {
+    const sessionId = await SessionManager.getSessionId();
+
+    const { error } = await supabase
+      .from('message_reactions')
+      .delete()
+      .eq('message_id', messageId)
+      .eq('session_id', sessionId)
+      .eq('emoji', emoji);
+
+    if (error) {
+      console.error('Error removing reaction:', error);
+    }
+  }
+
+  static async getReactions(messageId: string) {
+    const { data, error } = await supabase
+      .from('message_reactions')
+      .select('*')
+      .eq('message_id', messageId);
+
+    if (error) {
+      console.error('Error fetching reactions:', error);
+      return [];
+    }
+
+    return data || [];
   }
 }

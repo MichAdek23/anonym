@@ -33,6 +33,14 @@ import {
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
 import { MediaViewer } from '@/components/MediaViewer';
+import { ReactionPicker } from '@/components/ReactionPicker';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  runOnJS,
+} from 'react-native-reanimated';
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,8 +56,12 @@ export default function ChatScreen() {
     url: string;
     type: 'image' | 'video';
   } | null>(null);
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [reactionPickerVisible, setReactionPickerVisible] = useState(false);
+  const [selectedMessageForReaction, setSelectedMessageForReaction] = useState<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
   const isOnline = useOnlineStatus();
 
   const checkAdDisplay = useCallback(async () => {
@@ -99,8 +111,16 @@ export default function ChatScreen() {
       const msgs = await DatabaseService.getMessages(roomToUse.id);
       console.log('Fetched messages:', msgs.length, msgs);
       const reversedMessages = msgs.reverse();
-      console.log('Setting messages state:', reversedMessages);
-      setMessages(reversedMessages);
+
+      const messagesWithReactions = await Promise.all(
+        reversedMessages.map(async (msg) => ({
+          ...msg,
+          reactions: await DatabaseService.getReactions(msg.id),
+        }))
+      );
+
+      console.log('Setting messages state:', messagesWithReactions);
+      setMessages(messagesWithReactions);
       setLoading(false);
 
       channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
@@ -124,6 +144,31 @@ export default function ChatScreen() {
         AdService.incrementMessageCount();
         checkAdDisplay();
       });
+
+      reactionsChannelRef.current = supabase
+        .channel('reactions')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'message_reactions',
+          },
+          async (payload: any) => {
+            const reactionData = payload.new || payload.old;
+            if (!reactionData?.message_id) return;
+
+            const updatedReactions = await DatabaseService.getReactions(reactionData.message_id);
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === reactionData.message_id
+                  ? { ...msg, reactions: updatedReactions }
+                  : msg
+              )
+            );
+          }
+        )
+        .subscribe();
     } catch (error) {
       console.error('Error initializing chat:', error);
       setLoading(false);
@@ -136,6 +181,9 @@ export default function ChatScreen() {
       if (channelRef.current) {
         channelRef.current.unsubscribe();
       }
+      if (reactionsChannelRef.current) {
+        reactionsChannelRef.current.unsubscribe();
+      }
     };
   }, [id, initialize]);
 
@@ -147,12 +195,22 @@ export default function ChatScreen() {
     if (!inputText.trim() || !room) return;
 
     setSending(true);
-    const message = await DatabaseService.sendMessage(room.id, inputText.trim());
+    const message = await DatabaseService.sendMessage(
+      room.id,
+      inputText.trim(),
+      null,
+      null,
+      replyingTo?.id || null
+    );
     console.log('Message sent, result:', message);
     if (message) {
+      if (replyingTo) {
+        message.reply_to = replyingTo;
+      }
       setMessages((prev) => [...prev, message]);
     }
     setInputText('');
+    setReplyingTo(null);
     setSending(false);
   };
 
@@ -234,44 +292,143 @@ export default function ChatScreen() {
     setSelectedMedia(null);
   };
 
+  const handleReply = (message: Message) => {
+    setReplyingTo(message);
+  };
+
+  const handleReaction = async (emoji: string) => {
+    if (!selectedMessageForReaction) return;
+
+    const message = messages.find((m) => m.id === selectedMessageForReaction);
+    if (!message) return;
+
+    const existingReaction = message.reactions?.find(
+      (r) => r.session_id === sessionId && r.emoji === emoji
+    );
+
+    if (existingReaction) {
+      await DatabaseService.removeReaction(selectedMessageForReaction, emoji);
+    } else {
+      await DatabaseService.addReaction(selectedMessageForReaction, emoji);
+    }
+
+    const updatedReactions = await DatabaseService.getReactions(selectedMessageForReaction);
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === selectedMessageForReaction ? { ...m, reactions: updatedReactions } : m
+      )
+    );
+  };
+
   const renderMessage = ({ item }: { item: Message }) => {
     const isOwn = item.session_id === sessionId;
     const expiresIn = new Date(item.expires_at).getTime() - Date.now();
     const hoursLeft = Math.max(0, Math.floor(expiresIn / (1000 * 60 * 60)));
 
+    const translateX = useSharedValue(0);
+
+    const panGesture = Gesture.Pan()
+      .activeOffsetX([-10, 10])
+      .onUpdate((e) => {
+        if (isOwn) {
+          translateX.value = Math.min(0, e.translationX);
+        } else {
+          translateX.value = Math.max(0, e.translationX);
+        }
+      })
+      .onEnd(() => {
+        if (Math.abs(translateX.value) > 50) {
+          runOnJS(handleReply)(item);
+        }
+        translateX.value = withSpring(0);
+      });
+
+    const longPressGesture = Gesture.LongPress()
+      .minDuration(500)
+      .onStart(() => {
+        runOnJS(setSelectedMessageForReaction)(item.id);
+        runOnJS(setReactionPickerVisible)(true);
+      });
+
+    const combinedGesture = Gesture.Race(panGesture, longPressGesture);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+      transform: [{ translateX: translateX.value }],
+    }));
+
+    const groupedReactions = item.reactions?.reduce((acc, reaction) => {
+      if (!acc[reaction.emoji]) {
+        acc[reaction.emoji] = [];
+      }
+      acc[reaction.emoji].push(reaction);
+      return acc;
+    }, {} as Record<string, typeof item.reactions>);
+
     console.log('Rendering message:', item.id, item.content, item.media_type);
 
     return (
-      <View
-        style={[
-          styles.messageContainer,
-          isOwn ? styles.ownMessage : styles.otherMessage,
-        ]}>
-        {item.media_url && item.media_type && (
-          <MediaMessage
-            mediaUrl={item.media_url}
-            mediaType={item.media_type}
-            onPress={() => openMediaViewer(item.media_url!, item.media_type!)}
-          />
-        )}
-        {item.content && (
-          <Text
+      <GestureDetector gesture={combinedGesture}>
+        <Animated.View
+          style={[
+            styles.messageWrapper,
+            isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
+            animatedStyle,
+          ]}>
+          <View
             style={[
-              styles.messageText,
-              isOwn ? styles.ownMessageText : styles.otherMessageText,
+              styles.messageContainer,
+              isOwn ? styles.ownMessage : styles.otherMessage,
             ]}>
-            {item.content}
-          </Text>
-        )}
-        <View style={styles.messageFooter}>
-          <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
-            Expires in {hoursLeft}h
-          </Text>
-          {item.pending && (
-            <Text style={styles.pendingText}>Sending...</Text>
-          )}
-        </View>
-      </View>
+            {item.reply_to && (
+              <View style={styles.replyPreview}>
+                <Text style={styles.replyText} numberOfLines={1}>
+                  {item.reply_to.content || 'Media message'}
+                </Text>
+              </View>
+            )}
+            {item.media_url && item.media_type && (
+              <MediaMessage
+                mediaUrl={item.media_url}
+                mediaType={item.media_type}
+                onPress={() => openMediaViewer(item.media_url!, item.media_type!)}
+              />
+            )}
+            {item.content && (
+              <Text
+                style={[
+                  styles.messageText,
+                  isOwn ? styles.ownMessageText : styles.otherMessageText,
+                ]}>
+                {item.content}
+              </Text>
+            )}
+            <View style={styles.messageFooter}>
+              <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
+                Expires in {hoursLeft}h
+              </Text>
+              {item.pending && (
+                <Text style={styles.pendingText}>Sending...</Text>
+              )}
+            </View>
+            {groupedReactions && Object.keys(groupedReactions).length > 0 && (
+              <View style={styles.reactionsContainer}>
+                {Object.entries(groupedReactions).map(([emoji, reactions]) => (
+                  <TouchableOpacity
+                    key={emoji}
+                    style={styles.reactionBubble}
+                    onPress={() => {
+                      setSelectedMessageForReaction(item.id);
+                      handleReaction(emoji);
+                    }}>
+                    <Text style={styles.reactionEmoji}>{emoji}</Text>
+                    <Text style={styles.reactionCount}>{reactions.length}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
+        </Animated.View>
+      </GestureDetector>
     );
   };
 
@@ -333,6 +490,19 @@ export default function ChatScreen() {
       />
 
       <View style={styles.inputContainer}>
+        {replyingTo && (
+          <View style={styles.replyingToContainer}>
+            <View style={styles.replyingToContent}>
+              <Text style={styles.replyingToLabel}>Replying to:</Text>
+              <Text style={styles.replyingToText} numberOfLines={1}>
+                {replyingTo.content || 'Media message'}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={() => setReplyingTo(null)}>
+              <Text style={styles.cancelReply}>✕</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         <View style={styles.mediaButtons}>
           <TouchableOpacity onPress={handleCamera} style={styles.mediaButton} disabled={sending}>
             <Camera size={24} color={sending ? "#666" : "#4CAF50"} />
@@ -353,7 +523,6 @@ export default function ChatScreen() {
             placeholderTextColor="#666"
             multiline
             editable={!sending}
-            showsVerticalScrollIndicator={false}
           />
           <TouchableOpacity
             style={styles.sendButton}
@@ -376,6 +545,12 @@ export default function ChatScreen() {
           onClose={closeMediaViewer}
         />
       )}
+
+      <ReactionPicker
+        visible={reactionPickerVisible}
+        onSelectReaction={handleReaction}
+        onClose={() => setReactionPickerVisible(false)}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -455,9 +630,17 @@ const styles = StyleSheet.create({
     color: '#888',
     fontSize: 14,
   },
+  messageWrapper: {
+    marginBottom: 12,
+  },
+  ownMessageWrapper: {
+    alignItems: 'flex-end',
+  },
+  otherMessageWrapper: {
+    alignItems: 'flex-start',
+  },
   messageContainer: {
     maxWidth: '80%',
-    marginBottom: 12,
     padding: 12,
     borderRadius: 12,
   },
@@ -536,5 +719,68 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  replyPreview: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    padding: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#fff',
+    borderRadius: 4,
+    marginBottom: 8,
+  },
+  replyText: {
+    color: '#fff',
+    fontSize: 12,
+    opacity: 0.8,
+  },
+  reactionsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginTop: 8,
+  },
+  reactionBubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 4,
+  },
+  reactionEmoji: {
+    fontSize: 14,
+  },
+  reactionCount: {
+    fontSize: 10,
+    color: '#fff',
+    fontWeight: '600',
+  },
+  replyingToContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#0a0a0a',
+    padding: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#333',
+  },
+  replyingToContent: {
+    flex: 1,
+  },
+  replyingToLabel: {
+    color: '#4CAF50',
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  replyingToText: {
+    color: '#fff',
+    fontSize: 14,
+  },
+  cancelReply: {
+    color: '#fff',
+    fontSize: 20,
+    paddingHorizontal: 12,
   },
 });

@@ -12,7 +12,8 @@ export class MessageQueue {
     content: string | null,
     mediaUrl: string | null,
     mediaType: 'image' | 'video' | null,
-    expiresAt: Date
+    expiresAt: Date,
+    replyToId: string | null = null
   ): Promise<Message> {
     const tempId = Crypto.randomUUID();
     const sessionId = await import('./sessionManager').then((m) =>
@@ -28,6 +29,7 @@ export class MessageQueue {
       session_id: sessionId,
       expires_at: expiresAt.toISOString(),
       created_at: new Date().toISOString(),
+      reply_to_id: replyToId,
       pending: true,
     } as Message;
 
@@ -62,6 +64,7 @@ export class MessageQueue {
               media_type: message.media_type,
               session_id: message.session_id,
               expires_at: message.expires_at,
+              reply_to_id: message.reply_to_id,
             } as any)
             .select()
             .maybeSingle();
@@ -71,7 +74,7 @@ export class MessageQueue {
 
             const localMessages = await LocalStorageService.getMessages(message.room_id);
             const updatedMessages = localMessages.map((msg) =>
-              msg.id === message.id ? { ...data, pending: false } : msg
+              msg.id === message.id ? { ...(data as Message), pending: false } : msg
             );
             await LocalStorageService.saveMessages(message.room_id, updatedMessages);
           }
