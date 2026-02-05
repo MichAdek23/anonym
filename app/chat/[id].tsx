@@ -41,6 +41,128 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 
+interface MessageItemProps {
+  item: Message;
+  sessionId: string;
+  onReply: (message: Message) => void;
+  onReaction: (messageId: string) => void;
+  onMediaPress: (url: string, type: 'image' | 'video') => void;
+  onReactionSelect: (messageId: string, emoji: string) => void;
+}
+
+function MessageItem({
+  item,
+  sessionId,
+  onReply,
+  onReaction,
+  onMediaPress,
+  onReactionSelect,
+}: MessageItemProps) {
+  const isOwn = item.session_id === sessionId;
+  const expiresIn = new Date(item.expires_at).getTime() - Date.now();
+  const hoursLeft = Math.max(0, Math.floor(expiresIn / (1000 * 60 * 60)));
+
+  const translateX = useSharedValue(0);
+
+  const panGesture = Gesture.Pan()
+    .activeOffsetX([-10, 10])
+    .onUpdate((e) => {
+      if (isOwn) {
+        translateX.value = Math.min(0, e.translationX);
+      } else {
+        translateX.value = Math.max(0, e.translationX);
+      }
+    })
+    .onEnd(() => {
+      if (Math.abs(translateX.value) > 50) {
+        runOnJS(onReply)(item);
+      }
+      translateX.value = withSpring(0);
+    });
+
+  const longPressGesture = Gesture.LongPress()
+    .minDuration(500)
+    .onStart(() => {
+      runOnJS(onReaction)(item.id);
+    });
+
+  const combinedGesture = Gesture.Race(panGesture, longPressGesture);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
+
+  const groupedReactions = item.reactions?.reduce((acc, reaction) => {
+    if (!acc[reaction.emoji]) {
+      acc[reaction.emoji] = [];
+    }
+    acc[reaction.emoji].push(reaction);
+    return acc;
+  }, {} as Record<string, typeof item.reactions>);
+
+  return (
+    <GestureDetector gesture={combinedGesture}>
+      <Animated.View
+        style={[
+          styles.messageWrapper,
+          isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
+          animatedStyle,
+        ]}>
+        <View
+          style={[
+            styles.messageContainer,
+            isOwn ? styles.ownMessage : styles.otherMessage,
+          ]}>
+          {item.reply_to && (
+            <View style={styles.replyPreview}>
+              <Text style={styles.replyText} numberOfLines={1}>
+                {item.reply_to.content || 'Media message'}
+              </Text>
+            </View>
+          )}
+          {item.media_url && item.media_type && (
+            <MediaMessage
+              mediaUrl={item.media_url}
+              mediaType={item.media_type}
+              onPress={() => onMediaPress(item.media_url!, item.media_type!)}
+            />
+          )}
+          {item.content && (
+            <Text
+              style={[
+                styles.messageText,
+                isOwn ? styles.ownMessageText : styles.otherMessageText,
+              ]}>
+              {item.content}
+            </Text>
+          )}
+          <View style={styles.messageFooter}>
+            <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
+              Expires in {hoursLeft}h
+            </Text>
+            {item.pending && (
+              <Text style={styles.pendingText}>Sending...</Text>
+            )}
+          </View>
+          {groupedReactions && Object.keys(groupedReactions).length > 0 && (
+            <View style={styles.reactionsContainer}>
+              {Object.entries(groupedReactions).map(([emoji, reactions]) => (
+                <TouchableOpacity
+                  key={emoji}
+                  style={styles.reactionBubble}
+                  onPress={() => onReactionSelect(item.id, emoji)}>
+                  <Text style={styles.reactionEmoji}>{emoji}</Text>
+                  <Text style={styles.reactionCount}>{reactions.length}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </View>
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -271,21 +393,21 @@ export default function ChatScreen() {
     }
   };
 
-  const openMediaViewer = (url: string, type: 'image' | 'video') => {
+  const openMediaViewer = useCallback((url: string, type: 'image' | 'video') => {
     setSelectedMedia({ url, type });
     setViewerVisible(true);
-  };
+  }, []);
 
   const closeMediaViewer = () => {
     setViewerVisible(false);
     setSelectedMedia(null);
   };
 
-  const handleReply = (message: Message) => {
+  const handleReply = useCallback((message: Message) => {
     setReplyingTo(message);
-  };
+  }, []);
 
-  const handleReaction = async (emoji: string) => {
+  const handleReaction = useCallback(async (emoji: string) => {
     if (!selectedMessageForReaction) return;
 
     const message = messages.find((m) => m.id === selectedMessageForReaction);
@@ -307,117 +429,28 @@ export default function ChatScreen() {
         m.id === selectedMessageForReaction ? { ...m, reactions: updatedReactions } : m
       )
     );
-  };
+  }, [selectedMessageForReaction, messages, sessionId]);
+
+  const handleReactionSelect = useCallback((messageId: string, emoji: string) => {
+    setSelectedMessageForReaction(messageId);
+    handleReaction(emoji);
+  }, [handleReaction]);
+
+  const handleMessageReaction = useCallback((messageId: string) => {
+    setSelectedMessageForReaction(messageId);
+    setReactionPickerVisible(true);
+  }, []);
 
   const renderMessage = ({ item }: { item: Message }) => {
-    const isOwn = item.session_id === sessionId;
-    const expiresIn = new Date(item.expires_at).getTime() - Date.now();
-    const hoursLeft = Math.max(0, Math.floor(expiresIn / (1000 * 60 * 60)));
-
-    const translateX = useSharedValue(0);
-
-    const panGesture = Gesture.Pan()
-      .activeOffsetX([-10, 10])
-      .onUpdate((e) => {
-        if (isOwn) {
-          translateX.value = Math.min(0, e.translationX);
-        } else {
-          translateX.value = Math.max(0, e.translationX);
-        }
-      })
-      .onEnd(() => {
-        if (Math.abs(translateX.value) > 50) {
-          runOnJS(handleReply)(item);
-        }
-        translateX.value = withSpring(0);
-      });
-
-    const longPressGesture = Gesture.LongPress()
-      .minDuration(500)
-      .onStart(() => {
-        runOnJS(setSelectedMessageForReaction)(item.id);
-        runOnJS(setReactionPickerVisible)(true);
-      });
-
-    const combinedGesture = Gesture.Race(panGesture, longPressGesture);
-
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ translateX: translateX.value }],
-    }));
-
-    const groupedReactions = item.reactions?.reduce((acc, reaction) => {
-      if (!acc[reaction.emoji]) {
-        acc[reaction.emoji] = [];
-      }
-      acc[reaction.emoji].push(reaction);
-      return acc;
-    }, {} as Record<string, typeof item.reactions>);
-
-    console.log('Rendering message:', item.id, item.content, item.media_type);
-
     return (
-      <GestureDetector gesture={combinedGesture}>
-        <Animated.View
-          style={[
-            styles.messageWrapper,
-            isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
-            animatedStyle,
-          ]}>
-          <View
-            style={[
-              styles.messageContainer,
-              isOwn ? styles.ownMessage : styles.otherMessage,
-            ]}>
-            {item.reply_to && (
-              <View style={styles.replyPreview}>
-                <Text style={styles.replyText} numberOfLines={1}>
-                  {item.reply_to.content || 'Media message'}
-                </Text>
-              </View>
-            )}
-            {item.media_url && item.media_type && (
-              <MediaMessage
-                mediaUrl={item.media_url}
-                mediaType={item.media_type}
-                onPress={() => openMediaViewer(item.media_url!, item.media_type!)}
-              />
-            )}
-            {item.content && (
-              <Text
-                style={[
-                  styles.messageText,
-                  isOwn ? styles.ownMessageText : styles.otherMessageText,
-                ]}>
-                {item.content}
-              </Text>
-            )}
-            <View style={styles.messageFooter}>
-              <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
-                Expires in {hoursLeft}h
-              </Text>
-              {item.pending && (
-                <Text style={styles.pendingText}>Sending...</Text>
-              )}
-            </View>
-            {groupedReactions && Object.keys(groupedReactions).length > 0 && (
-              <View style={styles.reactionsContainer}>
-                {Object.entries(groupedReactions).map(([emoji, reactions]) => (
-                  <TouchableOpacity
-                    key={emoji}
-                    style={styles.reactionBubble}
-                    onPress={() => {
-                      setSelectedMessageForReaction(item.id);
-                      handleReaction(emoji);
-                    }}>
-                    <Text style={styles.reactionEmoji}>{emoji}</Text>
-                    <Text style={styles.reactionCount}>{reactions.length}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-          </View>
-        </Animated.View>
-      </GestureDetector>
+      <MessageItem
+        item={item}
+        sessionId={sessionId}
+        onReply={handleReply}
+        onReaction={handleMessageReaction}
+        onMediaPress={openMediaViewer}
+        onReactionSelect={handleReactionSelect}
+      />
     );
   };
 
