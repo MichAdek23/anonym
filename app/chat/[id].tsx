@@ -16,7 +16,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
 import { MediaCacheService } from '@/lib/mediaCacheService';
-import { AdService } from '@/lib/adService';
 import { SessionManager } from '@/lib/sessionManager';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
@@ -64,13 +63,6 @@ export default function ChatScreen() {
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
   const isOnline = useOnlineStatus();
 
-  const checkAdDisplay = useCallback(async () => {
-    const shouldShow = await AdService.shouldShowAd(id);
-    if (shouldShow) {
-      router.push(`/ad-modal?roomId=${id}`);
-    }
-  }, [id, router]);
-
   const initialize = useCallback(async () => {
     try {
       console.log('Initializing chat with ID:', id);
@@ -78,7 +70,6 @@ export default function ChatScreen() {
       const sid = await SessionManager.getSessionId();
       setSessionId(sid);
 
-      await AdService.initialize();
       MediaCacheService.clearExpiredCache();
 
       let roomToUse: ChatRoom | null = null;
@@ -141,8 +132,6 @@ export default function ChatScreen() {
 
           return [...prev, message];
         });
-        AdService.incrementMessageCount();
-        checkAdDisplay();
       });
 
       reactionsChannelRef.current = supabase

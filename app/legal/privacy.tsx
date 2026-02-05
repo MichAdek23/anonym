@@ -134,26 +134,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>7. Advertising</Text>
-            <Text style={styles.paragraph}>
-              For free users, we display ads using Google AdMob:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • AdMob may collect device information for ad targeting
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • We do not control what AdMob collects
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Premium users do not see ads and AdMob is not loaded
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • See Google's privacy policy for AdMob data practices
-            </Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>8. Security Features</Text>
+            <Text style={styles.sectionTitle}>7. Security Features</Text>
             <Text style={styles.paragraph}>
               We implement several security features to protect your privacy:
             </Text>
@@ -175,7 +156,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>9. Data Retention</Text>
+            <Text style={styles.sectionTitle}>8. Data Retention</Text>
             <Text style={styles.paragraph}>
               We retain data for the minimum time necessary:
             </Text>
@@ -194,7 +175,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>10. Third-Party Services</Text>
+            <Text style={styles.sectionTitle}>9. Third-Party Services</Text>
             <Text style={styles.paragraph}>
               We use the following third-party services:
             </Text>
@@ -204,9 +185,6 @@ export default function PrivacyPolicyScreen() {
             <Text style={styles.bulletPoint}>
               • Paystack: For payment processing
             </Text>
-            <Text style={styles.bulletPoint}>
-              • Google AdMob: For advertising (free users only)
-            </Text>
             <Text style={styles.paragraph}>
               Each service has its own privacy policy governing data collection
               and use. We choose services that respect user privacy.
@@ -214,7 +192,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>11. Your Rights</Text>
+            <Text style={styles.sectionTitle}>10. Your Rights</Text>
             <Text style={styles.paragraph}>
               Since we don't collect personal information, there's nothing to request,
               delete, or modify. However, you can:
@@ -231,7 +209,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>12. Children's Privacy</Text>
+            <Text style={styles.sectionTitle}>11. Children's Privacy</Text>
             <Text style={styles.paragraph}>
               Our service is not intended for users under 13 years of age. We do not
               knowingly collect information from children. Since we don't collect personal
@@ -240,7 +218,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>13. International Data Transfers</Text>
+            <Text style={styles.sectionTitle}>12. International Data Transfers</Text>
             <Text style={styles.paragraph}>
               Our servers are hosted by Supabase and may be located in various countries.
               By using the app, you consent to the transfer of your data (anonymous
@@ -249,7 +227,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>14. Changes to This Policy</Text>
+            <Text style={styles.sectionTitle}>13. Changes to This Policy</Text>
             <Text style={styles.paragraph}>
               We may update this Privacy Policy from time to time. We will notify you of
               any changes by posting the new policy in the app. Changes are effective
@@ -258,7 +236,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>15. Contact Us</Text>
+            <Text style={styles.sectionTitle}>14. Contact Us</Text>
             <Text style={styles.paragraph}>
               If you have questions about this Privacy Policy, please understand that
               we cannot respond to individual inquiries as we have no way to verify
