@@ -162,7 +162,7 @@ export default function ChatScreen() {
       console.error('Error initializing chat:', error);
       setLoading(false);
     }
-  }, [id, checkAdDisplay]);
+  }, [id]);
 
   useEffect(() => {
     initialize();
