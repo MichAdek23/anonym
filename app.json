@@ -1,34 +1,28 @@
 {
   "expo": {
-    "name": "Anonymous Chat",
-    "slug": "anonymous-chat",
+    "name": "anonym",
+    "slug": "anonym",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/m.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymouschat.app",
-      "config": {
-        "googleMobileAdsAppId": "ca-app-pub-9427942116395472~4490029758"
-      }
+      "bundleIdentifier": "com.anonymouschat.app"
     },
     "android": {
       "package": "com.anonymouschat.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
+        "foregroundImage": "./assets/m.png",
         "backgroundColor": "#0a0a0a"
-      },
-      "config": {
-        "googleMobileAdsAppId": "ca-app-pub-9427942116395472~4490029758"
       }
     },
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/m.png"
     },
     "plugins": [
       "expo-router",
