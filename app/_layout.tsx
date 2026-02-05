@@ -13,18 +13,6 @@ export default function RootLayout() {
     MediaCacheService.initialize();
     SyncManager.initialize();
 
-    if (Platform.OS !== 'web') {
-      const initAdMob = async () => {
-        try {
-          const { initializeAdMob } = await import('@/lib/admob');
-          await initializeAdMob();
-        } catch (error) {
-          console.log('AdMob initialization failed:', error);
-        }
-      };
-      initAdMob();
-    }
-
     if (Platform.OS === 'android') {
       const preventScreenCapture = async () => {
         try {
@@ -43,13 +31,6 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="chat/[id]" />
-        <Stack.Screen
-          name="ad-modal"
-          options={{
-            presentation: 'modal',
-            animation: 'fade'
-          }}
-        />
         <Stack.Screen name="payment" />
         <Stack.Screen name="+not-found" />
       </Stack>
