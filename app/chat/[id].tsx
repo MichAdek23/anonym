@@ -241,7 +241,6 @@ export default function ChatScreen() {
         setMessages((prev) => {
           const existingById = prev.findIndex((m) => m.id === message.id);
           if (existingById >= 0) {
-            console.log('Message already exists locally, updating pending status');
             const updated = [...prev];
             updated[existingById] = { ...updated[existingById], ...message, pending: false };
             return updated;
@@ -250,8 +249,9 @@ export default function ChatScreen() {
           const existingByContent = prev.findIndex(
             (m) =>
               m.pending &&
-              m.content === message.content &&
-              m.session_id === message.session_id
+              m.session_id === message.session_id &&
+              ((m.content && m.content === message.content) ||
+                (m.media_url && m.media_type === message.media_type))
           );
 
           if (existingByContent >= 0) {

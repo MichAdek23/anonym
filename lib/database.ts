@@ -218,6 +218,7 @@ export class DatabaseService {
               m.id === message.id ? { ...message, pending: false } : m
             );
             await LocalStorageService.saveMessages(roomId, updatedMessages);
+            onMessage({ ...message, pending: false });
             return;
           }
 
