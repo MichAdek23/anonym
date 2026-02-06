@@ -237,18 +237,26 @@ export default function ChatScreen() {
       setLoading(false);
 
       channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
-        console.log('New message received:', message);
+        console.log('Realtime message received:', message);
         setMessages((prev) => {
-          const existingIndex = prev.findIndex(
-            (m) => m.id === message.id ||
-            (m.content === message.content &&
-             m.session_id === message.session_id &&
-             Math.abs(new Date(m.created_at).getTime() - new Date(message.created_at).getTime()) < 5000)
+          const existingById = prev.findIndex((m) => m.id === message.id);
+          if (existingById >= 0) {
+            console.log('Message already exists locally, updating pending status');
+            const updated = [...prev];
+            updated[existingById] = { ...updated[existingById], ...message, pending: false };
+            return updated;
+          }
+
+          const existingByContent = prev.findIndex(
+            (m) =>
+              m.pending &&
+              m.content === message.content &&
+              m.session_id === message.session_id
           );
 
-          if (existingIndex >= 0) {
+          if (existingByContent >= 0) {
             const updated = [...prev];
-            updated[existingIndex] = { ...message, pending: false };
+            updated[existingByContent] = { ...message, pending: false };
             return updated;
           }
 
@@ -318,7 +326,10 @@ export default function ChatScreen() {
       if (replyingTo) {
         message.reply_to = replyingTo;
       }
-      setMessages((prev) => [...prev, message]);
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === message.id)) return prev;
+        return [...prev, message];
+      });
     }
     setInputText('');
     setReplyingTo(null);
@@ -336,7 +347,10 @@ export default function ChatScreen() {
         const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
         console.log('Image message sent:', message);
         if (message) {
-          setMessages((prev) => [...prev, message]);
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === message.id)) return prev;
+            return [...prev, message];
+          });
         }
       }
       setSending(false);
@@ -354,7 +368,10 @@ export default function ChatScreen() {
         const message = await DatabaseService.sendMessage(room.id, null, url, 'video');
         console.log('Video message sent:', message);
         if (message) {
-          setMessages((prev) => [...prev, message]);
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === message.id)) return prev;
+            return [...prev, message];
+          });
         }
       }
       setSending(false);
@@ -372,7 +389,10 @@ export default function ChatScreen() {
         const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
         console.log('Photo message sent:', message);
         if (message) {
-          setMessages((prev) => [...prev, message]);
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === message.id)) return prev;
+            return [...prev, message];
+          });
         }
       }
       setSending(false);
