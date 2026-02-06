@@ -86,7 +86,6 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
           source={{ uri: cachedUrl }}
           style={styles.media}
           resizeMode="cover"
-          onLoadStart={() => setLoading(true)}
           onLoadEnd={() => setLoading(false)}
           onError={() => {
             setLoading(false);
@@ -99,7 +98,6 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
             source={{ uri: cachedUrl }}
             style={styles.media}
             resizeMode={ResizeMode.COVER}
-            onLoadStart={() => setLoading(true)}
             onLoad={() => setLoading(false)}
             onError={() => {
               setLoading(false);
