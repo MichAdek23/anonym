@@ -140,9 +140,6 @@ function MessageItem({
             <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
               Expires in {hoursLeft}h
             </Text>
-            {item.pending && (
-              <Text style={styles.pendingText}>Sending...</Text>
-            )}
           </View>
           {groupedReactions && Object.keys(groupedReactions).length > 0 && (
             <View style={styles.reactionsContainer}>
@@ -717,12 +714,6 @@ const styles = StyleSheet.create({
   },
   mediaMessageTime: {
     marginTop: 8,
-  },
-  pendingText: {
-    fontSize: 10,
-    color: '#ff9800',
-    fontStyle: 'italic',
-    marginTop: 4,
   },
   inputContainer: {
     backgroundColor: '#1a1a1a',
