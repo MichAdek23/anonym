@@ -314,12 +314,13 @@ export default function ChatScreen() {
     if (!inputText.trim() || !room) return;
 
     setSending(true);
+    const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
     const message = await DatabaseService.sendMessage(
       room.id,
       inputText.trim(),
       null,
       null,
-      replyingTo?.id || null
+      replyId
     );
     console.log('Message sent, result:', message);
     if (message) {

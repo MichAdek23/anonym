@@ -55,6 +55,18 @@ export class MessageQueue {
 
       for (const message of pending) {
         try {
+          let replyToId = message.reply_to_id;
+          if (replyToId) {
+            const { data: replyExists } = await supabase
+              .from('messages')
+              .select('id')
+              .eq('id', replyToId)
+              .maybeSingle();
+            if (!replyExists) {
+              replyToId = null;
+            }
+          }
+
           const { data, error } = await supabase
             .from('messages')
             .insert({
@@ -64,7 +76,7 @@ export class MessageQueue {
               media_type: message.media_type,
               session_id: message.session_id,
               expires_at: message.expires_at,
-              reply_to_id: message.reply_to_id,
+              reply_to_id: replyToId,
             } as any)
             .select()
             .maybeSingle();
