@@ -116,11 +116,28 @@ export class DatabaseService {
     const localMessages = await LocalStorageService.getMessages(roomId);
     console.log('Local messages:', localMessages.length);
 
+    this.populateReplyTo(localMessages);
+
     if (OfflineService.getIsOnline() && !this.syncingRooms.has(roomId)) {
       this.syncMessagesInBackground(roomId, limit);
     }
 
     return localMessages;
+  }
+
+  private static populateReplyTo(messages: Message[]) {
+    const messageMap = new Map<string, Message>();
+    for (const msg of messages) {
+      messageMap.set(msg.id, msg);
+    }
+    for (const msg of messages) {
+      if (msg.reply_to_id && !msg.reply_to) {
+        const parent = messageMap.get(msg.reply_to_id);
+        if (parent) {
+          msg.reply_to = { id: parent.id, content: parent.content, media_url: parent.media_url, media_type: parent.media_type } as Message;
+        }
+      }
+    }
   }
 
   private static async syncMessagesInBackground(roomId: string, limit: number) {
@@ -134,7 +151,7 @@ export class DatabaseService {
     try {
       const { data, error } = await supabase
         .from('messages')
-        .select('*')
+        .select('*, reply_to:messages!reply_to_id(id, content, media_url, media_type)')
         .eq('room_id', roomId)
         .order('created_at', { ascending: false })
         .limit(limit);
@@ -180,6 +197,17 @@ export class DatabaseService {
         async (payload) => {
           console.log('Realtime message received:', payload);
           const message = payload.new as Message;
+
+          if (message.reply_to_id) {
+            const { data: parentMsg } = await supabase
+              .from('messages')
+              .select('id, content, media_url, media_type')
+              .eq('id', message.reply_to_id)
+              .maybeSingle();
+            if (parentMsg) {
+              message.reply_to = parentMsg as Message;
+            }
+          }
 
           const existingMessages = await LocalStorageService.getMessages(roomId);
           const messageExists = existingMessages.some((m) => m.id === message.id);
