@@ -1,8 +1,9 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
+import { Platform } from 'react-native';
 
-const CACHE_DIR = `${FileSystem.cacheDirectory}media/`;
+const CACHE_DIR = Platform.OS !== 'web' ? `${FileSystem.cacheDirectory}media/` : '';
 const CACHE_INDEX_KEY = 'media_cache_index';
 
 interface CacheEntry {
@@ -14,6 +15,7 @@ interface CacheEntry {
 
 export class MediaCacheService {
   static async initialize() {
+    if (Platform.OS === 'web') return;
     try {
       const dirInfo = await FileSystem.getInfoAsync(CACHE_DIR);
       if (!dirInfo.exists) {
@@ -29,6 +31,7 @@ export class MediaCacheService {
     type: 'image' | 'video',
     expiresAt: Date
   ): Promise<string> {
+    if (Platform.OS === 'web') return url;
     try {
       await this.initialize();
 
@@ -63,6 +66,7 @@ export class MediaCacheService {
   }
 
   static async getCachedMedia(url: string): Promise<string | null> {
+    if (Platform.OS === 'web') return null;
     try {
       const index = await this.getIndex();
       const entry = index.find((e) => e.url === url);
@@ -139,6 +143,7 @@ export class MediaCacheService {
   }
 
   static async clearExpiredCache(): Promise<void> {
+    if (Platform.OS === 'web') return;
     try {
       const index = await this.getIndex();
       const now = new Date();
@@ -153,6 +158,7 @@ export class MediaCacheService {
   }
 
   static async clearAllCache(): Promise<void> {
+    if (Platform.OS === 'web') return;
     try {
       await FileSystem.deleteAsync(CACHE_DIR, { idempotent: true });
       await AsyncStorage.removeItem(CACHE_INDEX_KEY);
