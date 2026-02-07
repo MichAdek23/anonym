@@ -3,11 +3,9 @@ import { SessionManager } from './sessionManager';
 import { ChatRoom, Message } from '@/types/database';
 import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
-import { MediaCacheService } from './mediaCacheService';
 import { OfflineService } from './offlineService';
 
 export class DatabaseService {
-  private static syncingRooms = new Set<string>();
 
   static async createChatRoom(
     messageExpirationHours: number = 24
@@ -111,18 +109,38 @@ export class DatabaseService {
   }
 
   static async getMessages(roomId: string, limit: number = 50): Promise<Message[]> {
-    console.log('Fetching messages for room:', roomId);
-
-    const localMessages = await LocalStorageService.getMessages(roomId);
-    console.log('Local messages:', localMessages.length);
-
-    this.populateReplyTo(localMessages);
-
-    if (OfflineService.getIsOnline() && !this.syncingRooms.has(roomId)) {
-      this.syncMessagesInBackground(roomId, limit);
+    if (OfflineService.getIsOnline()) {
+      return this.fetchMessagesFromServer(roomId, limit);
     }
 
+    const localMessages = await LocalStorageService.getMessages(roomId);
+    this.populateReplyTo(localMessages);
     return localMessages;
+  }
+
+  static async fetchMessagesFromServer(roomId: string, limit: number = 50): Promise<Message[]> {
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*, reply_to:messages!reply_to_id(id, content, media_url, media_type)')
+        .eq('room_id', roomId)
+        .order('created_at', { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        const localMessages = await LocalStorageService.getMessages(roomId);
+        this.populateReplyTo(localMessages);
+        return localMessages;
+      }
+
+      const messages = (data as Message[]) || [];
+      await LocalStorageService.saveMessages(roomId, messages);
+      return messages;
+    } catch {
+      const localMessages = await LocalStorageService.getMessages(roomId);
+      this.populateReplyTo(localMessages);
+      return localMessages;
+    }
   }
 
   private static populateReplyTo(messages: Message[]) {
@@ -140,50 +158,10 @@ export class DatabaseService {
     }
   }
 
-  private static async syncMessagesInBackground(roomId: string, limit: number) {
-    if (this.syncingRooms.has(roomId)) {
-      console.log('Sync already in progress for room:', roomId);
-      return;
-    }
-
-    this.syncingRooms.add(roomId);
-
-    try {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*, reply_to:messages!reply_to_id(id, content, media_url, media_type)')
-        .eq('room_id', roomId)
-        .order('created_at', { ascending: false })
-        .limit(limit);
-
-      if (!error && data) {
-        console.log('Background sync fetched:', data.length, 'messages');
-
-        const messagesWithCache = await Promise.all(
-          (data as Message[]).map(async (msg) => {
-            if (msg.media_url && msg.media_type) {
-              const cachedUrl = await MediaCacheService.getMediaUrl(msg.media_url);
-              return { ...msg, media_url: cachedUrl };
-            }
-            return msg;
-          })
-        );
-
-        await LocalStorageService.saveMessages(roomId, messagesWithCache);
-      }
-    } catch (error) {
-      console.error('Error syncing messages in background:', error);
-    } finally {
-      this.syncingRooms.delete(roomId);
-    }
-  }
-
   static subscribeToMessages(
     roomId: string,
     onMessage: (message: Message) => void
   ) {
-    console.log('Setting up realtime subscription for room:', roomId);
-
     const channel = supabase
       .channel(`room:${roomId}`)
       .on(
@@ -194,50 +172,29 @@ export class DatabaseService {
           table: 'messages',
           filter: `room_id=eq.${roomId}`,
         },
-        async (payload) => {
-          console.log('Realtime message received:', payload);
+        (payload) => {
           const message = payload.new as Message;
 
           if (message.reply_to_id) {
-            const { data: parentMsg } = await supabase
+            supabase
               .from('messages')
               .select('id, content, media_url, media_type')
               .eq('id', message.reply_to_id)
-              .maybeSingle();
-            if (parentMsg) {
-              message.reply_to = parentMsg as Message;
-            }
-          }
-
-          const existingMessages = await LocalStorageService.getMessages(roomId);
-          const messageExists = existingMessages.some((m) => m.id === message.id);
-
-          if (messageExists) {
-            console.log('Message already exists locally, updating pending status');
-            const updatedMessages = existingMessages.map((m) =>
-              m.id === message.id ? { ...message, pending: false } : m
-            );
-            await LocalStorageService.saveMessages(roomId, updatedMessages);
+              .maybeSingle()
+              .then(({ data: parentMsg }) => {
+                if (parentMsg) {
+                  message.reply_to = parentMsg as Message;
+                }
+                onMessage({ ...message, pending: false });
+              });
+          } else {
             onMessage({ ...message, pending: false });
-            return;
           }
 
-          if (message.media_url && message.media_type) {
-            const expiresAt = new Date(message.expires_at);
-            await MediaCacheService.cacheMedia(
-              message.media_url,
-              message.media_type,
-              expiresAt
-            );
-          }
-
-          await LocalStorageService.addMessage(roomId, message);
-          onMessage(message);
+          LocalStorageService.addMessage(roomId, message);
         }
       )
-      .subscribe((status) => {
-        console.log('Subscription status:', status);
-      });
+      .subscribe();
 
     return channel;
   }

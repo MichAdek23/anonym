@@ -18,11 +18,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
-import { MediaCacheService } from '@/lib/mediaCacheService';
 import { SessionManager } from '@/lib/sessionManager';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
-import { SyncManager } from '@/lib/syncManager';
 import { useOnlineStatus } from '@/lib/offlineService';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
@@ -186,58 +184,48 @@ export default function ChatScreen() {
 
   const initialize = useCallback(async () => {
     try {
-      console.log('Initializing chat with ID:', id);
-
       const sid = await SessionManager.getSessionId();
       setSessionId(sid);
-
-      MediaCacheService.clearExpiredCache();
 
       let roomToUse: ChatRoom | null = null;
 
       const roomData = await DatabaseService.getChatRoomByCode(id);
       if (!roomData) {
-        console.log('Room not found by code, trying by ID:', id);
         const { data } = await supabase
           .from('chat_rooms')
           .select('*')
           .eq('id', id)
           .maybeSingle();
-        console.log('Room fetched by ID:', data);
         roomToUse = data;
         setRoom(data);
       } else {
-        console.log('Room fetched by code:', roomData);
         roomToUse = roomData;
         setRoom(roomData);
       }
 
       if (!roomToUse) {
-        console.error('No room found for ID:', id);
         setLoading(false);
         return;
       }
 
       await SessionManager.saveLastVisitedRoom(roomToUse.id, roomToUse.room_code);
 
-      console.log('Using room ID for messages:', roomToUse.id);
       const msgs = await DatabaseService.getMessages(roomToUse.id);
-      console.log('Fetched messages:', msgs.length, msgs);
-      const reversedMessages = msgs.reverse();
+      const chronological = [...msgs].sort(
+        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
 
       const messagesWithReactions = await Promise.all(
-        reversedMessages.map(async (msg) => ({
+        chronological.map(async (msg) => ({
           ...msg,
           reactions: await DatabaseService.getReactions(msg.id),
         }))
       );
 
-      console.log('Setting messages state:', messagesWithReactions);
       setMessages(messagesWithReactions);
       setLoading(false);
 
       channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
-        console.log('Realtime message received:', message);
         setMessages((prev) => {
           const existingById = prev.findIndex((m) => m.id === message.id);
           if (existingById >= 0) {
@@ -246,17 +234,17 @@ export default function ChatScreen() {
             return updated;
           }
 
-          const existingByContent = prev.findIndex(
+          const existingByPending = prev.findIndex(
             (m) =>
               m.pending &&
               m.session_id === message.session_id &&
-              ((m.content && m.content === message.content) ||
-                (m.media_url && m.media_type === message.media_type))
+              m.content === message.content &&
+              m.media_url === message.media_url
           );
 
-          if (existingByContent >= 0) {
+          if (existingByPending >= 0) {
             const updated = [...prev];
-            updated[existingByContent] = { ...message, pending: false };
+            updated[existingByPending] = { ...message, pending: false };
             return updated;
           }
 
@@ -265,7 +253,7 @@ export default function ChatScreen() {
       });
 
       reactionsChannelRef.current = supabase
-        .channel('reactions')
+        .channel(`reactions:${roomToUse.id}`)
         .on(
           'postgres_changes',
           {
@@ -273,18 +261,19 @@ export default function ChatScreen() {
             schema: 'public',
             table: 'message_reactions',
           },
-          async (payload: any) => {
+          (payload: any) => {
             const reactionData = payload.new || payload.old;
             if (!reactionData?.message_id) return;
 
-            const updatedReactions = await DatabaseService.getReactions(reactionData.message_id);
-            setMessages((prev) =>
-              prev.map((msg) =>
-                msg.id === reactionData.message_id
-                  ? { ...msg, reactions: updatedReactions }
-                  : msg
-              )
-            );
+            DatabaseService.getReactions(reactionData.message_id).then((updatedReactions) => {
+              setMessages((prev) =>
+                prev.map((msg) =>
+                  msg.id === reactionData.message_id
+                    ? { ...msg, reactions: updatedReactions }
+                    : msg
+                )
+              );
+            });
           }
         )
         .subscribe();
@@ -306,10 +295,6 @@ export default function ChatScreen() {
     };
   }, [id, initialize]);
 
-  useEffect(() => {
-    console.log('Messages state updated:', messages.length, messages);
-  }, [messages]);
-
   const handleSend = async () => {
     if (!inputText.trim() || !room) return;
 
@@ -322,7 +307,6 @@ export default function ChatScreen() {
       null,
       replyId
     );
-    console.log('Message sent, result:', message);
     if (message) {
       if (replyingTo) {
         message.reply_to = replyingTo;
@@ -337,67 +321,38 @@ export default function ChatScreen() {
     setSending(false);
   };
 
+  const handleMediaSend = async (
+    uri: string,
+    type: 'image' | 'video'
+  ) => {
+    if (!room) return;
+    setSending(true);
+    const url = await MediaService.uploadMedia(uri, type);
+    if (url) {
+      const message = await DatabaseService.sendMessage(room.id, null, url, type);
+      if (message) {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === message.id)) return prev;
+          return [...prev, message];
+        });
+      }
+    }
+    setSending(false);
+  };
+
   const handleImagePick = async () => {
     const image = await MediaService.pickImage();
-    if (image && room) {
-      setSending(true);
-      console.log('Uploading image:', image.uri);
-      const url = await MediaService.uploadMedia(image.uri, 'image');
-      console.log('Image uploaded:', url);
-      if (url) {
-        const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
-        console.log('Image message sent:', message);
-        if (message) {
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === message.id)) return prev;
-            return [...prev, message];
-          });
-        }
-      }
-      setSending(false);
-    }
+    if (image) await handleMediaSend(image.uri, 'image');
   };
 
   const handleVideoPick = async () => {
     const video = await MediaService.pickVideo();
-    if (video && room) {
-      setSending(true);
-      console.log('Uploading video:', video.uri);
-      const url = await MediaService.uploadMedia(video.uri, 'video');
-      console.log('Video uploaded:', url);
-      if (url) {
-        const message = await DatabaseService.sendMessage(room.id, null, url, 'video');
-        console.log('Video message sent:', message);
-        if (message) {
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === message.id)) return prev;
-            return [...prev, message];
-          });
-        }
-      }
-      setSending(false);
-    }
+    if (video) await handleMediaSend(video.uri, 'video');
   };
 
   const handleCamera = async () => {
     const photo = await MediaService.takePicture();
-    if (photo && room) {
-      setSending(true);
-      console.log('Uploading photo:', photo.uri);
-      const url = await MediaService.uploadMedia(photo.uri, 'image');
-      console.log('Photo uploaded:', url);
-      if (url) {
-        const message = await DatabaseService.sendMessage(room.id, null, url, 'image');
-        console.log('Photo message sent:', message);
-        if (message) {
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === message.id)) return prev;
-            return [...prev, message];
-          });
-        }
-      }
-      setSending(false);
-    }
+    if (photo) await handleMediaSend(photo.uri, 'image');
   };
 
   const handleShareRoom = async () => {
