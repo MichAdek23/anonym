@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
+import { View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as ExpoSplash from 'expo-splash-screen';
+
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
-import { Platform } from 'react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import { SyncManager } from '@/lib/syncManager';
 import { SplashScreen } from '@/components/SplashScreen';
+
+// 🔒 VERY IMPORTANT: lock native splash immediately
+ExpoSplash.preventAutoHideAsync();
 
 export default function RootLayout() {
   useFrameworkReady();
@@ -19,23 +24,38 @@ export default function RootLayout() {
       try {
         const { ScreenCaptureModule } = await import('@/lib/screenCapture');
         ScreenCaptureModule?.preventScreenCapture?.();
-      } catch (error) {
-        // Screen capture prevention not available
+      } catch {
+        // optional feature
       }
     };
+
     preventScreenCapture();
   }, []);
 
+  const handleSplashFinish = async () => {
+    // hide native splash FIRST
+    await ExpoSplash.hideAsync();
+    setShowSplash(false);
+  };
+
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="chat/[id]" />
-        <Stack.Screen name="payment" />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
+    <View style={{ flex: 1 }}>
+      {/* App only renders AFTER splash */}
+      {!showSplash && (
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="chat/[id]" />
+          <Stack.Screen name="payment" />
+          <Stack.Screen name="+not-found" />
+        </Stack>
+      )}
+
+      {/* Animated splash */}
+      {showSplash && (
+        <SplashScreen onFinish={handleSplashFinish} />
+      )}
+
       <StatusBar style="light" />
-    </>
+    </View>
   );
 }
