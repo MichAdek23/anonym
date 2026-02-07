@@ -91,10 +91,6 @@ export class DatabaseService {
       roomExpiresAt.setHours(roomExpiresAt.getHours() + room.message_expiration_hours);
     }
 
-    if (mediaUrl && mediaType) {
-      await MediaCacheService.cacheMedia(mediaUrl, mediaType, roomExpiresAt);
-    }
-
     const message = await MessageQueue.queueMessage(
       roomId,
       content,
@@ -122,7 +118,7 @@ export class DatabaseService {
     try {
       const { data, error } = await supabase
         .from('messages')
-        .select('*, reply_to:messages!reply_to_id(id, content, media_url, media_type)')
+        .select('*')
         .eq('room_id', roomId)
         .order('created_at', { ascending: false })
         .limit(limit);
@@ -134,6 +130,7 @@ export class DatabaseService {
       }
 
       const messages = (data as Message[]) || [];
+      this.populateReplyTo(messages);
       await LocalStorageService.saveMessages(roomId, messages);
       return messages;
     } catch {
