@@ -15,17 +15,15 @@ export default function RootLayout() {
     MediaCacheService.initialize();
     SyncManager.initialize();
 
-    if (Platform.OS === 'android') {
-      const preventScreenCapture = async () => {
-        try {
-          const { ScreenCaptureModule } = await import('@/lib/screenCapture');
-          ScreenCaptureModule?.preventScreenCapture?.();
-        } catch (error) {
-          console.log('Screen capture prevention not available on web');
-        }
-      };
-      preventScreenCapture();
-    }
+    const preventScreenCapture = async () => {
+      try {
+        const { ScreenCaptureModule } = await import('@/lib/screenCapture');
+        ScreenCaptureModule?.preventScreenCapture?.();
+      } catch (error) {
+        // Screen capture prevention not available
+      }
+    };
+    preventScreenCapture();
   }, []);
 
   return (
