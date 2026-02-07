@@ -1,5 +1,11 @@
 import { Platform } from 'react-native';
-import * as ScreenCapture from 'expo-screen-capture';
+
+let ScreenCapture: typeof import('expo-screen-capture') | null = null;
+if (Platform.OS !== 'web') {
+  try {
+    ScreenCapture = require('expo-screen-capture');
+  } catch {}
+}
 
 function isScreenshotCombo(e: KeyboardEvent): boolean {
   if (e.key === 'PrintScreen') return true;
@@ -107,10 +113,8 @@ function preventWeb() {
 
 async function preventNative() {
   try {
-    await ScreenCapture.preventScreenCaptureAsync();
-  } catch {
-    // expo-screen-capture not available in this environment
-  }
+    await ScreenCapture?.preventScreenCaptureAsync();
+  } catch {}
 }
 
 export const ScreenCaptureModule = {
@@ -130,15 +134,13 @@ export const ScreenCaptureModule = {
       }
     } else {
       try {
-        await ScreenCapture.allowScreenCaptureAsync();
-      } catch {
-        // expo-screen-capture not available in this environment
-      }
+        await ScreenCapture?.allowScreenCaptureAsync();
+      } catch {}
     }
   },
 
   addScreenshotListener: (callback: () => void) => {
-    if (Platform.OS === 'web') return { remove: () => {} };
+    if (Platform.OS === 'web' || !ScreenCapture) return { remove: () => {} };
     return ScreenCapture.addScreenshotListener(callback);
   },
 };
