@@ -39,22 +39,26 @@ export default function RootLayout() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      {/* App only renders AFTER splash */}
-      {!showSplash && (
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="payment" />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-      )}
+    <View style={{ flex: 1, backgroundColor: '#0a0a0a' }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="payment" />
+        <Stack.Screen name="legal/privacy" />
+        <Stack.Screen name="legal/refund" />
+        <Stack.Screen name="legal/terms" />
+        <Stack.Screen name="+not-found" />
+      </Stack>
 
-      {/* Animated splash */}
       {showSplash && (
         <SplashScreen onFinish={handleSplashFinish} />
       )}
 
-      <StatusBar style="dark" />
+      <StatusBar
+        style="light"
+        hidden={Platform.OS === 'android'}
+        translucent={Platform.OS === 'android'}
+      />
     </View>
   );
 }

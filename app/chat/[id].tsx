@@ -10,9 +10,12 @@ import {
   ActivityIndicator,
   Alert,
   Share,
+  Animated,
+  PanResponder,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
 import { MediaCacheService } from '@/lib/mediaCacheService';
@@ -36,13 +39,6 @@ import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
 import { MediaViewer } from '@/components/MediaViewer';
 import { ReactionPicker } from '@/components/ReactionPicker';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  runOnJS,
-} from 'react-native-reanimated';
 
 interface MessageItemProps {
   item: Message;
@@ -65,35 +61,33 @@ function MessageItem({
   const expiresIn = new Date(item.expires_at).getTime() - Date.now();
   const hoursLeft = Math.max(0, Math.floor(expiresIn / (1000 * 60 * 60)));
 
-  const translateX = useSharedValue(0);
+  const translateX = useRef(new Animated.Value(0)).current;
 
-  const panGesture = Gesture.Pan()
-    .activeOffsetX([-10, 10])
-    .onUpdate((e) => {
-      if (isOwn) {
-        translateX.value = Math.min(0, e.translationX);
-      } else {
-        translateX.value = Math.max(0, e.translationX);
-      }
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 10,
+      onPanResponderMove: (_, gs) => {
+        const dx = isOwn ? Math.min(0, gs.dx) : Math.max(0, gs.dx);
+        translateX.setValue(dx);
+      },
+      onPanResponderRelease: (_, gs) => {
+        if (Math.abs(gs.dx) > 50) {
+          onReply(item);
+        }
+        Animated.spring(translateX, {
+          toValue: 0,
+          useNativeDriver: true,
+        }).start();
+      },
+      onPanResponderTerminate: () => {
+        Animated.spring(translateX, {
+          toValue: 0,
+          useNativeDriver: true,
+        }).start();
+      },
     })
-    .onEnd(() => {
-      if (Math.abs(translateX.value) > 50) {
-        runOnJS(onReply)(item);
-      }
-      translateX.value = withSpring(0);
-    });
-
-  const longPressGesture = Gesture.LongPress()
-    .minDuration(500)
-    .onStart(() => {
-      runOnJS(onReaction)(item.id);
-    });
-
-  const combinedGesture = Gesture.Race(panGesture, longPressGesture);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
-  }));
+  ).current;
 
   const groupedReactions = item.reactions?.reduce((acc, reaction) => {
     if (!acc[reaction.emoji]) {
@@ -104,12 +98,16 @@ function MessageItem({
   }, {} as Record<string, typeof item.reactions>);
 
   return (
-    <GestureDetector gesture={combinedGesture}>
+    <TouchableOpacity
+      activeOpacity={1}
+      onLongPress={() => onReaction(item.id)}
+      delayLongPress={500}>
       <Animated.View
+        {...panResponder.panHandlers}
         style={[
           styles.messageWrapper,
           isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
-          animatedStyle,
+          { transform: [{ translateX }] },
         ]}>
         <View
           style={[
@@ -159,13 +157,14 @@ function MessageItem({
           )}
         </View>
       </Animated.View>
-    </GestureDetector>
+    </TouchableOpacity>
   );
 }
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<Message[]>([]);
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [inputText, setInputText] = useState('');
@@ -500,7 +499,7 @@ export default function ChatScreen() {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={0}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
@@ -549,7 +548,7 @@ export default function ChatScreen() {
         }
       />
 
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         {replyingTo && (
           <View style={styles.replyingToContainer}>
             <View style={styles.replyingToContent}>
@@ -633,7 +632,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     borderBottomWidth: 1,
     borderBottomColor: '#333',
-    paddingTop: 50,
   },
   backButton: {
     marginRight: 12,
