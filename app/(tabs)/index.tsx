@@ -10,38 +10,141 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'expo-router';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
-import { Plus, LogIn, Clock } from 'lucide-react-native';
+import { supabase } from '@/lib/supabase';
+import { Plus, LogIn, Clock, MessageCircle, Users } from 'lucide-react-native';
+import { RealtimeChannel } from '@supabase/supabase-js';
+
+interface RecentRoomInfo {
+  roomId: string;
+  roomCode: string;
+  timestamp: number;
+  messageCount: number;
+  lastActivity: string | null;
+  isExpired: boolean;
+  expiresAt: string | null;
+}
 
 export default function HomeScreen() {
   const router = useRouter();
   const [roomCode, setRoomCode] = useState('');
   const [expirationHours, setExpirationHours] = useState('24');
   const [loading, setLoading] = useState(false);
-  const [lastRoom, setLastRoom] = useState<{ roomId: string; roomCode: string; timestamp: number } | null>(null);
+  const [recentRoom, setRecentRoom] = useState<RecentRoomInfo | null>(null);
+  const channelRef = useRef<RealtimeChannel | null>(null);
 
-  useEffect(() => {
-    const loadLastRoom = async () => {
-      const room = await SessionManager.getLastVisitedRoom();
-      if (room) {
-        const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
-        if (room.timestamp > oneDayAgo) {
-          setLastRoom(room);
-        }
-      }
-    };
-    loadLastRoom();
+  const loadRecentRoom = useCallback(async () => {
+    const room = await SessionManager.getLastVisitedRoom();
+    if (!room) {
+      setRecentRoom(null);
+      return;
+    }
+
+    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+    if (room.timestamp <= oneDayAgo) {
+      setRecentRoom(null);
+      return;
+    }
+
+    const { data: roomData } = await supabase
+      .from('chat_rooms')
+      .select('id, expires_at')
+      .eq('id', room.roomId)
+      .maybeSingle();
+
+    const isExpired = roomData?.expires_at
+      ? new Date(roomData.expires_at) < new Date()
+      : false;
+
+    const { count } = await supabase
+      .from('messages')
+      .select('*', { count: 'exact', head: true })
+      .eq('room_id', room.roomId);
+
+    const { data: lastMsg } = await supabase
+      .from('messages')
+      .select('created_at')
+      .eq('room_id', room.roomId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    setRecentRoom({
+      roomId: room.roomId,
+      roomCode: room.roomCode,
+      timestamp: room.timestamp,
+      messageCount: count ?? 0,
+      lastActivity: lastMsg?.created_at ?? null,
+      isExpired,
+      expiresAt: roomData?.expires_at ?? null,
+    });
   }, []);
 
-  const handleRejoinLastRoom = () => {
-    if (lastRoom) {
-      router.push(`/chat/${lastRoom.roomCode}`);
+  useFocusEffect(
+    useCallback(() => {
+      loadRecentRoom();
+    }, [loadRecentRoom])
+  );
+
+  useEffect(() => {
+    if (!recentRoom?.roomId || recentRoom.isExpired) return;
+
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current);
     }
+
+    const channel = supabase
+      .channel(`home:${recentRoom.roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `room_id=eq.${recentRoom.roomId}`,
+        },
+        (payload) => {
+          const msg = payload.new as { created_at: string };
+          setRecentRoom((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              messageCount: prev.messageCount + 1,
+              lastActivity: msg.created_at,
+            };
+          });
+        }
+      )
+      .subscribe();
+
+    channelRef.current = channel;
+
+    return () => {
+      supabase.removeChannel(channel);
+      channelRef.current = null;
+    };
+  }, [recentRoom?.roomId, recentRoom?.isExpired]);
+
+  const handleRejoinLastRoom = () => {
+    if (recentRoom) {
+      router.push(`/chat/${recentRoom.roomCode}`);
+    }
+  };
+
+  const formatTimeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
   };
 
   const handleCreateRoom = async () => {
@@ -92,16 +195,71 @@ export default function HomeScreen() {
             </Text>
           </View>
 
-          {lastRoom && (
+          {recentRoom && (
             <TouchableOpacity
-              style={styles.lastRoomCard}
-              onPress={handleRejoinLastRoom}>
+              style={[
+                styles.lastRoomCard,
+                recentRoom.isExpired && styles.lastRoomCardExpired,
+              ]}
+              onPress={handleRejoinLastRoom}
+              disabled={recentRoom.isExpired}>
               <View style={styles.lastRoomHeader}>
-                <Clock size={20} color="#4CAF50" />
-                <Text style={styles.lastRoomTitle}>Recent Room</Text>
+                <View style={styles.lastRoomHeaderLeft}>
+                  <Clock size={20} color={recentRoom.isExpired ? '#666' : '#4CAF50'} />
+                  <Text
+                    style={[
+                      styles.lastRoomTitle,
+                      recentRoom.isExpired && styles.lastRoomTitleExpired,
+                    ]}>
+                    Recent Room
+                  </Text>
+                </View>
+                {!recentRoom.isExpired && recentRoom.lastActivity && (
+                  <View style={styles.liveBadge}>
+                    <View style={styles.liveDot} />
+                    <Text style={styles.liveText}>Live</Text>
+                  </View>
+                )}
+                {recentRoom.isExpired && (
+                  <View style={styles.expiredBadge}>
+                    <Text style={styles.expiredBadgeText}>Expired</Text>
+                  </View>
+                )}
               </View>
-              <Text style={styles.lastRoomCode}>{lastRoom.roomCode}</Text>
-              <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
+              <Text
+                style={[
+                  styles.lastRoomCode,
+                  recentRoom.isExpired && styles.lastRoomCodeExpired,
+                ]}>
+                {recentRoom.roomCode}
+              </Text>
+              <View style={styles.lastRoomStats}>
+                <View style={styles.statItem}>
+                  <MessageCircle size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
+                  <Text
+                    style={[
+                      styles.statText,
+                      recentRoom.isExpired && styles.statTextExpired,
+                    ]}>
+                    {recentRoom.messageCount} messages
+                  </Text>
+                </View>
+                {recentRoom.lastActivity && (
+                  <View style={styles.statItem}>
+                    <Clock size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
+                    <Text
+                      style={[
+                        styles.statText,
+                        recentRoom.isExpired && styles.statTextExpired,
+                      ]}>
+                      {formatTimeAgo(recentRoom.lastActivity)}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              {!recentRoom.isExpired && (
+                <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
+              )}
             </TouchableOpacity>
           )}
 
@@ -276,26 +434,91 @@ const styles = StyleSheet.create({
     borderColor: '#4CAF50',
     marginBottom: 24,
   },
+  lastRoomCardExpired: {
+    borderColor: '#333',
+    opacity: 0.7,
+  },
   lastRoomHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
     marginBottom: 12,
+  },
+  lastRoomHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   lastRoomTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#4CAF50',
   },
+  lastRoomTitleExpired: {
+    color: '#666',
+  },
+  liveBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(76, 175, 80, 0.15)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  liveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#4CAF50',
+  },
+  liveText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4CAF50',
+  },
+  expiredBadge: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  expiredBadgeText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#666',
+  },
   lastRoomCode: {
     fontSize: 28,
     fontWeight: 'bold',
     color: '#fff',
     letterSpacing: 4,
-    marginBottom: 4,
+    marginBottom: 8,
+  },
+  lastRoomCodeExpired: {
+    color: '#555',
+  },
+  lastRoomStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    marginBottom: 8,
+  },
+  statItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statText: {
+    fontSize: 13,
+    color: '#888',
+  },
+  statTextExpired: {
+    color: '#555',
   },
   lastRoomSubtitle: {
     fontSize: 12,
     color: '#888',
+    marginTop: 4,
   },
 });
