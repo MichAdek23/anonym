@@ -8,6 +8,7 @@ import {
   Platform,
   ActivityIndicator,
   Alert,
+  ScrollView,
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
@@ -74,93 +75,97 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar style="light" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Anonymous Chat</Text>
-          <Text style={styles.subtitle}>
-            Chat freely without identity. Messages disappear automatically.
-          </Text>
-        </View>
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.header}>
+            <Text style={styles.title}>Anonymous Chat</Text>
+            <Text style={styles.subtitle}>
+              Chat freely without identity. Messages disappear automatically.
+            </Text>
+          </View>
 
-        {lastRoom && (
-          <TouchableOpacity
-            style={styles.lastRoomCard}
-            onPress={handleRejoinLastRoom}>
-            <View style={styles.lastRoomHeader}>
-              <Clock size={20} color="#4CAF50" />
-              <Text style={styles.lastRoomTitle}>Recent Room</Text>
-            </View>
-            <Text style={styles.lastRoomCode}>{lastRoom.roomCode}</Text>
-            <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
-          </TouchableOpacity>
-        )}
+          {lastRoom && (
+            <TouchableOpacity
+              style={styles.lastRoomCard}
+              onPress={handleRejoinLastRoom}>
+              <View style={styles.lastRoomHeader}>
+                <Clock size={20} color="#4CAF50" />
+                <Text style={styles.lastRoomTitle}>Recent Room</Text>
+              </View>
+              <Text style={styles.lastRoomCode}>{lastRoom.roomCode}</Text>
+              <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
+            </TouchableOpacity>
+          )}
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Create New Room</Text>
-          <Text style={styles.label}>Message expiration (hours)</Text>
-          <TextInput
-            style={styles.input}
-            value={expirationHours}
-            onChangeText={setExpirationHours}
-            keyboardType="numeric"
-            placeholder="24"
-            placeholderTextColor="#666"
-          />
-          <TouchableOpacity
-            style={[styles.button, styles.primaryButton]}
-            onPress={handleCreateRoom}
-            disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <>
-                <Plus size={20} color="#fff" />
-                <Text style={styles.buttonText}>Create Room</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Create New Room</Text>
+            <Text style={styles.label}>Message expiration (hours)</Text>
+            <TextInput
+              style={styles.input}
+              value={expirationHours}
+              onChangeText={setExpirationHours}
+              keyboardType="numeric"
+              placeholder="24"
+              placeholderTextColor="#666"
+            />
+            <TouchableOpacity
+              style={[styles.button, styles.primaryButton]}
+              onPress={handleCreateRoom}
+              disabled={loading}>
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Plus size={20} color="#fff" />
+                  <Text style={styles.buttonText}>Create Room</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
 
-        <View style={styles.divider}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>OR</Text>
-          <View style={styles.dividerLine} />
-        </View>
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>OR</Text>
+            <View style={styles.dividerLine} />
+          </View>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Join Existing Room</Text>
-          <Text style={styles.label}>Room Code</Text>
-          <TextInput
-            style={styles.input}
-            value={roomCode}
-            onChangeText={setRoomCode}
-            placeholder="Enter 6-digit code"
-            placeholderTextColor="#666"
-            autoCapitalize="characters"
-            maxLength={6}
-          />
-          <TouchableOpacity
-            style={[styles.button, styles.secondaryButton]}
-            onPress={handleJoinRoom}
-            disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color="#4CAF50" />
-            ) : (
-              <>
-                <LogIn size={20} color="#4CAF50" />
-                <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-                  Join Room
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-        </View>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Join Existing Room</Text>
+            <Text style={styles.label}>Room Code</Text>
+            <TextInput
+              style={styles.input}
+              value={roomCode}
+              onChangeText={setRoomCode}
+              placeholder="Enter 6-digit code"
+              placeholderTextColor="#666"
+              autoCapitalize="characters"
+              maxLength={6}
+            />
+            <TouchableOpacity
+              style={[styles.button, styles.secondaryButton]}
+              onPress={handleJoinRoom}
+              disabled={loading}>
+              {loading ? (
+                <ActivityIndicator color="#4CAF50" />
+              ) : (
+                <>
+                  <LogIn size={20} color="#4CAF50" />
+                  <Text style={[styles.buttonText, styles.secondaryButtonText]}>
+                    Join Room
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -174,9 +179,10 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  content: {
-    flex: 1,
+  scrollContent: {
+    flexGrow: 1,
     padding: 20,
+    paddingBottom: 40,
     justifyContent: 'center',
   },
   header: {
