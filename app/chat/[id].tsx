@@ -404,10 +404,18 @@ export default function ChatScreen() {
   const handleShareRoom = async () => {
     if (room) {
       const deepLink = Linking.createURL(`/chat/${room.room_code}`);
-      await Share.share({
-        message: `Join my anonymous chat!\n\nRoom Code: ${room.room_code}\n\nOr tap this link: ${deepLink}`,
-        url: deepLink,
-      });
+      const shareText = `Join my anonymous chat!\n\nRoom Code: ${room.room_code}\n\nOr tap this link: ${deepLink}`;
+      try {
+        await Share.share({
+          message: shareText,
+          url: deepLink,
+        });
+      } catch {
+        try {
+          await Clipboard.setStringAsync(shareText);
+          Alert.alert('Copied!', 'Share link copied to clipboard');
+        } catch {}
+      }
     }
   };
 
