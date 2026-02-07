@@ -1,9 +1,9 @@
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 
-const CACHE_DIR = Platform.OS !== 'web' ? `${FileSystem.cacheDirectory}media/` : '';
+const CACHE_DIR = Platform.OS !== 'web' && FileSystem.cacheDirectory ? `${FileSystem.cacheDirectory}media/` : '';
 const CACHE_INDEX_KEY = 'media_cache_index';
 
 interface CacheEntry {

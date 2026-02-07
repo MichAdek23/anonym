@@ -9,18 +9,39 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { DatabaseService } from '@/lib/database';
-import { Plus, LogIn } from 'lucide-react-native';
+import { SessionManager } from '@/lib/sessionManager';
+import { Plus, LogIn, Clock } from 'lucide-react-native';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [roomCode, setRoomCode] = useState('');
   const [expirationHours, setExpirationHours] = useState('24');
   const [loading, setLoading] = useState(false);
+  const [lastRoom, setLastRoom] = useState<{ roomId: string; roomCode: string; timestamp: number } | null>(null);
+
+  useEffect(() => {
+    const loadLastRoom = async () => {
+      const room = await SessionManager.getLastVisitedRoom();
+      if (room) {
+        const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+        if (room.timestamp > oneDayAgo) {
+          setLastRoom(room);
+        }
+      }
+    };
+    loadLastRoom();
+  }, []);
+
+  const handleRejoinLastRoom = () => {
+    if (lastRoom) {
+      router.push(`/chat/${lastRoom.roomCode}`);
+    }
+  };
 
   const handleCreateRoom = async () => {
     setLoading(true);
@@ -65,6 +86,19 @@ export default function HomeScreen() {
             Chat freely without identity. Messages disappear automatically.
           </Text>
         </View>
+
+        {lastRoom && (
+          <TouchableOpacity
+            style={styles.lastRoomCard}
+            onPress={handleRejoinLastRoom}>
+            <View style={styles.lastRoomHeader}>
+              <Clock size={20} color="#4CAF50" />
+              <Text style={styles.lastRoomTitle}>Recent Room</Text>
+            </View>
+            <Text style={styles.lastRoomCode}>{lastRoom.roomCode}</Text>
+            <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
+          </TouchableOpacity>
+        )}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Create New Room</Text>
@@ -227,5 +261,35 @@ const styles = StyleSheet.create({
     color: '#666',
     marginHorizontal: 16,
     fontSize: 14,
+  },
+  lastRoomCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 2,
+    borderColor: '#4CAF50',
+    marginBottom: 24,
+  },
+  lastRoomHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  lastRoomTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#4CAF50',
+  },
+  lastRoomCode: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+    letterSpacing: 4,
+    marginBottom: 4,
+  },
+  lastRoomSubtitle: {
+    fontSize: 12,
+    color: '#888',
   },
 });

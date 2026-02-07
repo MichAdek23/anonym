@@ -21,6 +21,8 @@ import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
 import { SyncManager } from '@/lib/syncManager';
 import { useOnlineStatus } from '@/lib/offlineService';
+import * as Clipboard from 'expo-clipboard';
+import * as Linking from 'expo-linking';
 import {
   Send,
   Image as ImageIcon,
@@ -28,6 +30,7 @@ import {
   Camera,
   Copy,
   ArrowLeft,
+  Share2,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
@@ -193,7 +196,6 @@ export default function ChatScreen() {
 
       let roomToUse: ChatRoom | null = null;
 
-      // First try to get room by code (if id looks like a room code)
       const roomData = await DatabaseService.getChatRoomByCode(id);
       if (!roomData) {
         console.log('Room not found by code, trying by ID:', id);
@@ -216,6 +218,8 @@ export default function ChatScreen() {
         setLoading(false);
         return;
       }
+
+      await SessionManager.saveLastVisitedRoom(roomToUse.id, roomToUse.room_code);
 
       console.log('Using room ID for messages:', roomToUse.id);
       const msgs = await DatabaseService.getMessages(roomToUse.id);
@@ -399,15 +403,18 @@ export default function ChatScreen() {
 
   const handleShareRoom = async () => {
     if (room) {
+      const deepLink = Linking.createURL(`/chat/${room.room_code}`);
       await Share.share({
-        message: `Join my anonymous chat! Room Code: ${room.room_code}`,
+        message: `Join my anonymous chat!\n\nRoom Code: ${room.room_code}\n\nOr tap this link: ${deepLink}`,
+        url: deepLink,
       });
     }
   };
 
-  const copyRoomCode = () => {
+  const copyRoomCode = async () => {
     if (room) {
-      Alert.alert('Copied', `Room code: ${room.room_code}`);
+      await Clipboard.setStringAsync(room.room_code);
+      Alert.alert('Copied!', `Room code ${room.room_code} copied to clipboard`);
     }
   };
 
@@ -483,8 +490,8 @@ export default function ChatScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={0}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color="#fff" />
@@ -504,9 +511,14 @@ export default function ChatScreen() {
             Messages expire in {room?.message_expiration_hours}h
           </Text>
         </View>
-        <TouchableOpacity onPress={copyRoomCode}>
-          <Copy size={24} color="#4CAF50" />
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity onPress={copyRoomCode} style={styles.headerButton}>
+            <Copy size={22} color="#4CAF50" />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleShareRoom} style={styles.headerButton}>
+            <Share2 size={22} color="#4CAF50" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <FlatList
@@ -620,6 +632,13 @@ const styles = StyleSheet.create({
   },
   headerInfo: {
     flex: 1,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  headerButton: {
+    padding: 4,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -784,6 +803,8 @@ const styles = StyleSheet.create({
   },
   reactionEmoji: {
     fontSize: 14,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   reactionCount: {
     fontSize: 10,

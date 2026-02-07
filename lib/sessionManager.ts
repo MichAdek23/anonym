@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 
 const SESSION_KEY = 'anonymous_session_id';
 const DEVICE_KEY = 'device_id';
+const LAST_ROOM_KEY = 'last_visited_room';
 
 export class SessionManager {
   private static sessionId: string | null = null;
@@ -50,5 +51,24 @@ export class SessionManager {
   static async clearSession(): Promise<void> {
     this.sessionId = null;
     await AsyncStorage.removeItem(SESSION_KEY);
+  }
+
+  static async saveLastVisitedRoom(roomId: string, roomCode: string): Promise<void> {
+    const roomData = JSON.stringify({ roomId, roomCode, timestamp: Date.now() });
+    await AsyncStorage.setItem(LAST_ROOM_KEY, roomData);
+  }
+
+  static async getLastVisitedRoom(): Promise<{ roomId: string; roomCode: string; timestamp: number } | null> {
+    const roomData = await AsyncStorage.getItem(LAST_ROOM_KEY);
+    if (!roomData) return null;
+    try {
+      return JSON.parse(roomData);
+    } catch {
+      return null;
+    }
+  }
+
+  static async clearLastVisitedRoom(): Promise<void> {
+    await AsyncStorage.removeItem(LAST_ROOM_KEY);
   }
 }

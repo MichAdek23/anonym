@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from 'react-native';
 
 interface ReactionPickerProps {
   visible: boolean;
@@ -6,7 +6,7 @@ interface ReactionPickerProps {
   onClose: () => void;
 }
 
-const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏', '🎉', '💯', '✅', '⭐'];
 
 export function ReactionPicker({ visible, onSelectReaction, onClose }: ReactionPickerProps) {
   return (
@@ -20,17 +20,24 @@ export function ReactionPicker({ visible, onSelectReaction, onClose }: ReactionP
         activeOpacity={1}
         onPress={onClose}>
         <View style={styles.container}>
-          {REACTIONS.map((emoji) => (
-            <TouchableOpacity
-              key={emoji}
-              style={styles.emojiButton}
-              onPress={() => {
-                onSelectReaction(emoji);
-                onClose();
-              }}>
-              <Text style={styles.emoji}>{emoji}</Text>
-            </TouchableOpacity>
-          ))}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}>
+            {REACTIONS.map((emoji) => (
+              <TouchableOpacity
+                key={emoji}
+                style={styles.emojiButton}
+                onPress={() => {
+                  onSelectReaction(emoji);
+                  onClose();
+                }}>
+                <Text style={styles.emoji} allowFontScaling={false}>
+                  {emoji}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
       </TouchableOpacity>
     </Modal>
@@ -45,13 +52,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
-    flexDirection: 'row',
     backgroundColor: '#1a1a1a',
     borderRadius: 30,
     padding: 8,
-    gap: 4,
     borderWidth: 1,
     borderColor: '#333',
+    maxWidth: '90%',
+  },
+  scrollContent: {
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: 4,
   },
   emojiButton: {
     width: 50,
@@ -62,5 +73,7 @@ const styles = StyleSheet.create({
   },
   emoji: {
     fontSize: 28,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
 });

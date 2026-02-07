@@ -28,12 +28,17 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
     const loadMedia = async () => {
       try {
         setLoading(true);
+        setError(false);
+        console.log('Loading media:', mediaUrl);
 
         const cached = await MediaCacheService.getCachedMedia(mediaUrl);
 
         if (cached && mounted) {
+          console.log('Using cached media:', cached);
           setCachedUrl(cached);
+          setLoading(false);
         } else {
+          console.log('Caching media from URL:', mediaUrl);
           const expiresAt = new Date();
           expiresAt.setDate(expiresAt.getDate() + 7);
 
@@ -44,13 +49,17 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
           );
 
           if (mounted) {
+            console.log('Downloaded path:', downloadedPath);
             setCachedUrl(downloadedPath);
+            setLoading(false);
           }
         }
       } catch (err) {
         console.error('Error loading cached media:', err);
         if (mounted) {
+          console.log('Falling back to direct URL');
           setCachedUrl(mediaUrl);
+          setLoading(false);
         }
       }
     };
