@@ -1,9 +1,5 @@
 import { Platform } from 'react-native';
-
-const BLOCKED_KEYS = new Set([
-  'PrintScreen',
-  'F12',
-]);
+import * as ScreenCapture from 'expo-screen-capture';
 
 function isScreenshotCombo(e: KeyboardEvent): boolean {
   if (e.key === 'PrintScreen') return true;
@@ -81,40 +77,68 @@ function applyProtectionStyles() {
   document.head.appendChild(style);
 }
 
-let cleanupFn: (() => void) | null = null;
+let webCleanupFn: (() => void) | null = null;
+
+function preventWeb() {
+  if (typeof document === 'undefined') return;
+  if (webCleanupFn) return;
+
+  applyProtectionStyles();
+  createOverlay();
+
+  document.addEventListener('keydown', blockScreenshotKeys, true);
+  document.addEventListener('keyup', blockScreenshotKeys, true);
+  document.addEventListener('contextmenu', blockContextMenu, true);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+
+  webCleanupFn = () => {
+    document.removeEventListener('keydown', blockScreenshotKeys, true);
+    document.removeEventListener('keyup', blockScreenshotKeys, true);
+    document.removeEventListener('contextmenu', blockContextMenu, true);
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+
+    const overlay = document.getElementById('sc-overlay');
+    if (overlay) overlay.remove();
+
+    const style = document.getElementById('sc-protection-styles');
+    if (style) style.remove();
+  };
+}
+
+async function preventNative() {
+  try {
+    await ScreenCapture.preventScreenCaptureAsync();
+  } catch {
+    // expo-screen-capture not available in this environment
+  }
+}
 
 export const ScreenCaptureModule = {
-  preventScreenCapture: () => {
-    if (Platform.OS !== 'web') return;
-    if (typeof document === 'undefined') return;
-    if (cleanupFn) return;
-
-    applyProtectionStyles();
-    createOverlay();
-
-    document.addEventListener('keydown', blockScreenshotKeys, true);
-    document.addEventListener('keyup', blockScreenshotKeys, true);
-    document.addEventListener('contextmenu', blockContextMenu, true);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    cleanupFn = () => {
-      document.removeEventListener('keydown', blockScreenshotKeys, true);
-      document.removeEventListener('keyup', blockScreenshotKeys, true);
-      document.removeEventListener('contextmenu', blockContextMenu, true);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-
-      const overlay = document.getElementById('sc-overlay');
-      if (overlay) overlay.remove();
-
-      const style = document.getElementById('sc-protection-styles');
-      if (style) style.remove();
-    };
+  preventScreenCapture: async () => {
+    if (Platform.OS === 'web') {
+      preventWeb();
+    } else {
+      await preventNative();
+    }
   },
 
-  allowScreenCapture: () => {
-    if (cleanupFn) {
-      cleanupFn();
-      cleanupFn = null;
+  allowScreenCapture: async () => {
+    if (Platform.OS === 'web') {
+      if (webCleanupFn) {
+        webCleanupFn();
+        webCleanupFn = null;
+      }
+    } else {
+      try {
+        await ScreenCapture.allowScreenCaptureAsync();
+      } catch {
+        // expo-screen-capture not available in this environment
+      }
     }
+  },
+
+  addScreenshotListener: (callback: () => void) => {
+    if (Platform.OS === 'web') return { remove: () => {} };
+    return ScreenCapture.addScreenshotListener(callback);
   },
 };
