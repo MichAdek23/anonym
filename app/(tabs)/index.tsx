@@ -189,7 +189,7 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <Text style={styles.title}>Anonymous Chat</Text>
+            <Text style={styles.title}>Anonym</Text>
             <Text style={styles.subtitle}>
               Chat freely without identity. Messages disappear automatically.
             </Text>
