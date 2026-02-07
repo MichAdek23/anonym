@@ -44,7 +44,6 @@ export default function RootLayout() {
       {!showSplash && (
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="payment" />
           <Stack.Screen name="+not-found" />
         </Stack>

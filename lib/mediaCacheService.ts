@@ -3,8 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 
-const CACHE_DIR = Platform.OS !== 'web' && FileSystem.cacheDirectory ? `${FileSystem.cacheDirectory}media/` : '';
 const CACHE_INDEX_KEY = 'media_cache_index';
+
+function getCacheDir(): string {
+  if (Platform.OS === 'web') return '';
+  return FileSystem.cacheDirectory ? `${FileSystem.cacheDirectory}media/` : '';
+}
 
 interface CacheEntry {
   url: string;
@@ -16,10 +20,12 @@ interface CacheEntry {
 export class MediaCacheService {
   static async initialize() {
     if (Platform.OS === 'web') return;
+    const cacheDir = getCacheDir();
+    if (!cacheDir) return;
     try {
-      const dirInfo = await FileSystem.getInfoAsync(CACHE_DIR);
+      const dirInfo = await FileSystem.getInfoAsync(cacheDir);
       if (!dirInfo.exists) {
-        await FileSystem.makeDirectoryAsync(CACHE_DIR, { intermediates: true });
+        await FileSystem.makeDirectoryAsync(cacheDir, { intermediates: true });
       }
     } catch (error) {
       console.error('Error initializing media cache:', error);
@@ -38,13 +44,16 @@ export class MediaCacheService {
       const cached = await this.getCachedMedia(url);
       if (cached) return cached;
 
+      const cacheDir = getCacheDir();
+      if (!cacheDir) return url;
+
       const extension = type === 'image' ? 'jpg' : 'mp4';
       const hash = await Crypto.digestStringAsync(
         Crypto.CryptoDigestAlgorithm.SHA256,
         url
       );
       const filename = `${hash}.${extension}`;
-      const localPath = `${CACHE_DIR}${filename}`;
+      const localPath = `${cacheDir}${filename}`;
 
       const downloadResult = await FileSystem.downloadAsync(url, localPath);
 
@@ -160,7 +169,9 @@ export class MediaCacheService {
   static async clearAllCache(): Promise<void> {
     if (Platform.OS === 'web') return;
     try {
-      await FileSystem.deleteAsync(CACHE_DIR, { idempotent: true });
+      const cacheDir = getCacheDir();
+      if (!cacheDir) return;
+      await FileSystem.deleteAsync(cacheDir, { idempotent: true });
       await AsyncStorage.removeItem(CACHE_INDEX_KEY);
       await this.initialize();
     } catch (error) {
