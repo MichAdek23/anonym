@@ -55,7 +55,7 @@ export default function RootLayout() {
         <SplashScreen onFinish={handleSplashFinish} />
       )}
 
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </View>
   );
 }
