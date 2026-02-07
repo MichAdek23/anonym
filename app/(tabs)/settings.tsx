@@ -37,46 +37,6 @@ export default function SettingsScreen() {
           <Text style={styles.title}>Settings</Text>
         </View>
 
-        {hasSubscription ? (
-          <View style={styles.premiumCard}>
-            <Crown size={48} color="#FFD700" />
-            <Text style={styles.premiumTitle}>Premium Active</Text>
-            <Text style={styles.premiumSubtitle}>
-              You have lifetime ad-free access
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.upgradeCard}>
-            <View style={styles.upgradeHeader}>
-              <Crown size={32} color="#FFD700" />
-              <Text style={styles.upgradeTitle}>Go Premium</Text>
-            </View>
-            <Text style={styles.upgradePrice}>₦5,000</Text>
-            <Text style={styles.upgradePriceSubtext}>One-time payment • Lifetime access</Text>
-
-            <View style={styles.features}>
-              <View style={styles.feature}>
-                <Zap size={20} color="#4CAF50" />
-                <Text style={styles.featureText}>No ads, ever</Text>
-              </View>
-              <View style={styles.feature}>
-                <Shield size={20} color="#4CAF50" />
-                <Text style={styles.featureText}>Lifetime access</Text>
-              </View>
-              <View style={styles.feature}>
-                <Crown size={20} color="#4CAF50" />
-                <Text style={styles.featureText}>Support development</Text>
-              </View>
-            </View>
-
-            <TouchableOpacity
-              style={styles.upgradeButton}
-              onPress={handleUpgrade}>
-              <Text style={styles.upgradeButtonText}>Upgrade Now</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
         <View style={styles.infoCard}>
           <Info size={24} color="#4CAF50" />
           <View style={styles.infoContent}>
@@ -95,8 +55,7 @@ export default function SettingsScreen() {
               self-destructing messages to ensure maximum privacy.
             </Text>
             <Text style={styles.infoText}>
-              For free users, minimal ads appear every 10 minutes or after 200 messages
-              to help sustain the app. Upgrade to Premium for a completely ad-free experience.
+              Built with care to provide you the most private messaging experience possible.
             </Text>
           </View>
         </View>
