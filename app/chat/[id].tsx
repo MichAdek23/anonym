@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
 import { SessionManager } from '@/lib/sessionManager';
+import { LocalStorageService } from '@/lib/localStorageService';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
 import { useOnlineStatus } from '@/lib/offlineService';
@@ -258,6 +259,16 @@ export default function ChatScreen() {
       }
 
       await SessionManager.saveLastVisitedRoom(roomToUse.id, roomToUse.room_code);
+      await SessionManager.addActiveRoom(roomToUse.id);
+
+      const cachedMessages = await LocalStorageService.getMessages(roomToUse.id);
+      if (cachedMessages.length > 0) {
+        const chronological = [...cachedMessages].sort(
+          (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        );
+        setMessages(chronological);
+        setLoading(false);
+      }
 
       const [msgs, allReactions] = await Promise.all([
         DatabaseService.getMessages(roomToUse.id),
