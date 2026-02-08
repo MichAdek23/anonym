@@ -253,17 +253,19 @@ export default function ChatScreen() {
 
       await SessionManager.saveLastVisitedRoom(roomToUse.id, roomToUse.room_code);
 
-      const msgs = await DatabaseService.getMessages(roomToUse.id);
+      const [msgs, allReactions] = await Promise.all([
+        DatabaseService.getMessages(roomToUse.id),
+        DatabaseService.getAllReactionsForRoom(roomToUse.id),
+      ]);
+
       const chronological = [...msgs].sort(
         (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
       );
 
-      const messagesWithReactions = await Promise.all(
-        chronological.map(async (msg) => ({
-          ...msg,
-          reactions: await DatabaseService.getReactions(msg.id),
-        }))
-      );
+      const messagesWithReactions = chronological.map((msg) => ({
+        ...msg,
+        reactions: allReactions[msg.id] || [],
+      }));
 
       setMessages(messagesWithReactions);
       setLoading(false);

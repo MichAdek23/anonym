@@ -254,4 +254,37 @@ export class DatabaseService {
 
     return data || [];
   }
+
+  static async getAllReactionsForRoom(roomId: string) {
+    const { data: messages } = await supabase
+      .from('messages')
+      .select('id')
+      .eq('room_id', roomId);
+
+    if (!messages || messages.length === 0) {
+      return {};
+    }
+
+    const messageIds = messages.map(m => m.id);
+
+    const { data, error } = await supabase
+      .from('message_reactions')
+      .select('*')
+      .in('message_id', messageIds);
+
+    if (error) {
+      console.error('Error fetching reactions:', error);
+      return {};
+    }
+
+    const reactionsByMessage: Record<string, any[]> = {};
+    data?.forEach(reaction => {
+      if (!reactionsByMessage[reaction.message_id]) {
+        reactionsByMessage[reaction.message_id] = [];
+      }
+      reactionsByMessage[reaction.message_id].push(reaction);
+    });
+
+    return reactionsByMessage;
+  }
 }
