@@ -622,14 +622,14 @@ export default function ChatScreen() {
           </View>
         )}
         <View style={styles.mediaButtons}>
-          <TouchableOpacity onPress={handleCamera} style={styles.mediaButton} disabled={sending}>
-            <Camera size={24} color={sending ? "#666" : "#4CAF50"} />
+          <TouchableOpacity onPress={handleCamera} style={styles.mediaButton}>
+            <Camera size={24} color="#4CAF50" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleImagePick} style={styles.mediaButton} disabled={sending}>
-            <ImageIcon size={24} color={sending ? "#666" : "#4CAF50"} />
+          <TouchableOpacity onPress={handleImagePick} style={styles.mediaButton}>
+            <ImageIcon size={24} color="#4CAF50" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleVideoPick} style={styles.mediaButton} disabled={sending}>
-            <Video size={24} color={sending ? "#666" : "#4CAF50"} />
+          <TouchableOpacity onPress={handleVideoPick} style={styles.mediaButton}>
+            <Video size={24} color="#4CAF50" />
           </TouchableOpacity>
         </View>
         <View style={styles.inputRow}>
@@ -640,17 +640,12 @@ export default function ChatScreen() {
             placeholder="Type a message..."
             placeholderTextColor="#666"
             multiline
-            editable={!sending}
           />
           <TouchableOpacity
             style={styles.sendButton}
             onPress={handleSend}
-            disabled={sending || !inputText.trim()}>
-            {sending ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Send size={20} color="#fff" />
-            )}
+            disabled={!inputText.trim()}>
+            <Send size={20} color="#fff" />
           </TouchableOpacity>
         </View>
       </View>
