@@ -287,4 +287,31 @@ export class DatabaseService {
 
     return reactionsByMessage;
   }
+
+  static async syncRoomInBackground(roomId: string): Promise<void> {
+    try {
+      const { data: room } = await supabase
+        .from('chat_rooms')
+        .select('*')
+        .eq('id', roomId)
+        .maybeSingle();
+
+      if (room) {
+        await LocalStorageService.saveRoom(room);
+      }
+
+      const messages = await this.fetchMessagesFromServer(roomId, 100);
+
+      const reactionsByMessage = await this.getAllReactionsForRoom(roomId);
+      for (const msg of messages) {
+        if (reactionsByMessage[msg.id]) {
+          msg.reactions = reactionsByMessage[msg.id];
+        }
+      }
+
+      await LocalStorageService.saveMessages(roomId, messages);
+    } catch (error) {
+      console.error(`Error syncing room ${roomId}:`, error);
+    }
+  }
 }

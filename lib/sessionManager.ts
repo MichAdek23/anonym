@@ -4,6 +4,7 @@ import * as Crypto from 'expo-crypto';
 const SESSION_KEY = 'anonymous_session_id';
 const DEVICE_KEY = 'device_id';
 const LAST_ROOM_KEY = 'last_visited_room';
+const ACTIVE_ROOMS_KEY = 'active_rooms';
 
 export class SessionManager {
   private static sessionId: string | null = null;
@@ -70,5 +71,41 @@ export class SessionManager {
 
   static async clearLastVisitedRoom(): Promise<void> {
     await AsyncStorage.removeItem(LAST_ROOM_KEY);
+  }
+
+  static async addActiveRoom(roomId: string): Promise<void> {
+    try {
+      const activeRooms = await this.getActiveRooms();
+      if (!activeRooms.includes(roomId)) {
+        activeRooms.push(roomId);
+        await AsyncStorage.setItem(ACTIVE_ROOMS_KEY, JSON.stringify(activeRooms));
+      }
+    } catch (error) {
+      console.error('Error adding active room:', error);
+    }
+  }
+
+  static async getActiveRooms(): Promise<string[]> {
+    try {
+      const data = await AsyncStorage.getItem(ACTIVE_ROOMS_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error('Error getting active rooms:', error);
+      return [];
+    }
+  }
+
+  static async removeActiveRoom(roomId: string): Promise<void> {
+    try {
+      const activeRooms = await this.getActiveRooms();
+      const filtered = activeRooms.filter(id => id !== roomId);
+      await AsyncStorage.setItem(ACTIVE_ROOMS_KEY, JSON.stringify(filtered));
+    } catch (error) {
+      console.error('Error removing active room:', error);
+    }
+  }
+
+  static async clearActiveRooms(): Promise<void> {
+    await AsyncStorage.removeItem(ACTIVE_ROOMS_KEY);
   }
 }
