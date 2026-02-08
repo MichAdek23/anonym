@@ -64,18 +64,33 @@ function MessageItem({
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 10,
+      onMoveShouldSetPanResponder: (_, gs) => {
+        const isHorizontal = Math.abs(gs.dx) > Math.abs(gs.dy) && Math.abs(gs.dx) > 5;
+        return isHorizontal;
+      },
+      onPanResponderGrant: () => {
+        translateX.setOffset(0);
+      },
       onPanResponderMove: (_, gs) => {
-        const dx = isOwn ? Math.min(0, gs.dx) : Math.max(0, gs.dx);
-        translateX.setValue(dx);
+        if (isOwn && gs.dx < 0) {
+          translateX.setValue(Math.max(gs.dx, -100));
+        } else if (!isOwn && gs.dx > 0) {
+          translateX.setValue(Math.min(gs.dx, 100));
+        }
       },
       onPanResponderRelease: (_, gs) => {
-        if (Math.abs(gs.dx) > 50) {
+        const threshold = 40;
+        const shouldReply = Math.abs(gs.dx) > threshold;
+
+        if (shouldReply) {
           onReply(item);
         }
+
         Animated.spring(translateX, {
           toValue: 0,
           useNativeDriver: true,
+          tension: 100,
+          friction: 10,
         }).start();
       },
       onPanResponderTerminate: () => {
@@ -95,67 +110,95 @@ function MessageItem({
     return acc;
   }, {} as Record<string, typeof item.reactions>);
 
+  const replyIconOpacity = translateX.interpolate({
+    inputRange: isOwn ? [-100, -40, 0] : [0, 40, 100],
+    outputRange: [1, 0.3, 0],
+    extrapolate: 'clamp',
+  });
+
   return (
-    <TouchableOpacity
-      activeOpacity={1}
-      onLongPress={() => onReaction(item.id)}
-      delayLongPress={500}>
-      <Animated.View
-        {...panResponder.panHandlers}
-        style={[
-          styles.messageWrapper,
-          isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
-          { transform: [{ translateX }] },
-        ]}>
-        <View
-          style={[
-            styles.messageContainer,
-            isOwn ? styles.ownMessage : styles.otherMessage,
-          ]}>
-          {item.reply_to && (
-            <View style={styles.replyPreview}>
-              <Text style={styles.replyText} numberOfLines={1}>
-                {item.reply_to.content || 'Media message'}
-              </Text>
-            </View>
-          )}
-          {item.media_url && item.media_type && (
-            <MediaMessage
-              mediaUrl={item.media_url}
-              mediaType={item.media_type}
-              onPress={() => onMediaPress(item.media_url!, item.media_type!)}
-            />
-          )}
-          {item.content && (
-            <Text
+    <View style={styles.messageRowContainer}>
+      <TouchableOpacity
+        activeOpacity={1}
+        onLongPress={() => onReaction(item.id)}
+        delayLongPress={500}>
+        <View style={styles.messageWrapper}>
+          {!isOwn && (
+            <Animated.View
               style={[
-                styles.messageText,
-                isOwn ? styles.ownMessageText : styles.otherMessageText,
+                styles.replyIconLeft,
+                { opacity: replyIconOpacity },
               ]}>
-              {item.content}
-            </Text>
+              <ArrowLeft size={20} color="#4CAF50" />
+            </Animated.View>
           )}
-          <View style={styles.messageFooter}>
-            <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
-              Expires in {hoursLeft}h
-            </Text>
-          </View>
-          {groupedReactions && Object.keys(groupedReactions).length > 0 && (
-            <View style={styles.reactionsContainer}>
-              {Object.entries(groupedReactions).map(([emoji, reactions]) => (
-                <TouchableOpacity
-                  key={emoji}
-                  style={styles.reactionBubble}
-                  onPress={() => onReactionSelect(item.id, emoji)}>
-                  <Text style={styles.reactionEmoji}>{emoji}</Text>
-                  <Text style={styles.reactionCount}>{reactions.length}</Text>
-                </TouchableOpacity>
-              ))}
+          <Animated.View
+            {...panResponder.panHandlers}
+            style={[
+              styles.messageContent,
+              isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
+              { transform: [{ translateX }] },
+            ]}>
+            <View
+              style={[
+                styles.messageContainer,
+                isOwn ? styles.ownMessage : styles.otherMessage,
+              ]}>
+              {item.reply_to && (
+                <View style={styles.replyPreview}>
+                  <Text style={styles.replyText} numberOfLines={1}>
+                    {item.reply_to.content || 'Media message'}
+                  </Text>
+                </View>
+              )}
+              {item.media_url && item.media_type && (
+                <MediaMessage
+                  mediaUrl={item.media_url}
+                  mediaType={item.media_type}
+                  onPress={() => onMediaPress(item.media_url!, item.media_type!)}
+                />
+              )}
+              {item.content && (
+                <Text
+                  style={[
+                    styles.messageText,
+                    isOwn ? styles.ownMessageText : styles.otherMessageText,
+                  ]}>
+                  {item.content}
+                </Text>
+              )}
+              <View style={styles.messageFooter}>
+                <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
+                  Expires in {hoursLeft}h
+                </Text>
+              </View>
+              {groupedReactions && Object.keys(groupedReactions).length > 0 && (
+                <View style={styles.reactionsContainer}>
+                  {Object.entries(groupedReactions).map(([emoji, reactions]) => (
+                    <TouchableOpacity
+                      key={emoji}
+                      style={styles.reactionBubble}
+                      onPress={() => onReactionSelect(item.id, emoji)}>
+                      <Text style={styles.reactionEmoji}>{emoji}</Text>
+                      <Text style={styles.reactionCount}>{reactions.length}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
             </View>
+          </Animated.View>
+          {isOwn && (
+            <Animated.View
+              style={[
+                styles.replyIconRight,
+                { opacity: replyIconOpacity },
+              ]}>
+              <ArrowLeft size={20} color="#4CAF50" style={{ transform: [{ rotate: '180deg' }] }} />
+            </Animated.View>
           )}
         </View>
-      </Animated.View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </View>
   );
 }
 
@@ -650,14 +693,36 @@ const styles = StyleSheet.create({
     color: '#888',
     fontSize: 14,
   },
-  messageWrapper: {
+  messageRowContainer: {
     marginBottom: 12,
+  },
+  messageWrapper: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  messageContent: {
+    flex: 1,
   },
   ownMessageWrapper: {
     alignItems: 'flex-end',
   },
   otherMessageWrapper: {
     alignItems: 'flex-start',
+  },
+  replyIconLeft: {
+    position: 'absolute',
+    left: 0,
+    top: '50%',
+    marginTop: -10,
+    zIndex: -1,
+  },
+  replyIconRight: {
+    position: 'absolute',
+    right: 0,
+    top: '50%',
+    marginTop: -10,
+    zIndex: -1,
   },
   messageContainer: {
     maxWidth: '80%',

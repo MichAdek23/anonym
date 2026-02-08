@@ -1,6 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
+import * as FileSystem from 'expo-file-system';
+import { Platform, Alert } from 'react-native';
 import { supabase } from './supabase';
+import { decode } from 'base64-arraybuffer';
 
 const MAX_IMAGE_WIDTH = 1920;
 const MAX_IMAGE_HEIGHT = 1920;
@@ -11,6 +14,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow access to your photo library');
       return null;
     }
 
@@ -31,6 +35,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow access to your photo library');
       return null;
     }
 
@@ -51,6 +56,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
     if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow camera access');
       return null;
     }
 
@@ -90,31 +96,56 @@ export class MediaService {
         uploadUri = await this.compressImage(uri);
       }
 
-      const response = await fetch(uploadUri);
-      const blob = await response.blob();
-
       const fileExt = type === 'image' ? 'jpg' : 'mp4';
       const fileName = `${Date.now()}-${Math.random()
         .toString(36)
         .substring(7)}.${fileExt}`;
       const filePath = `${type}s/${fileName}`;
 
-      const { data, error } = await supabase.storage
-        .from('chat-media')
-        .upload(filePath, blob, {
-          contentType: type === 'image' ? 'image/jpeg' : 'video/mp4',
+      if (Platform.OS === 'web') {
+        const response = await fetch(uploadUri);
+        const blob = await response.blob();
+
+        const { data, error } = await supabase.storage
+          .from('chat-media')
+          .upload(filePath, blob, {
+            contentType: type === 'image' ? 'image/jpeg' : 'video/mp4',
+          });
+
+        if (error) {
+          console.error('Upload error:', error);
+          return null;
+        }
+
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from('chat-media').getPublicUrl(data.path);
+
+        return publicUrl;
+      } else {
+        const base64 = await FileSystem.readAsStringAsync(uploadUri, {
+          encoding: FileSystem.EncodingType.Base64,
         });
 
-      if (error) {
-        console.error('Upload error:', error);
-        return null;
+        const arrayBuffer = decode(base64);
+
+        const { data, error } = await supabase.storage
+          .from('chat-media')
+          .upload(filePath, arrayBuffer, {
+            contentType: type === 'image' ? 'image/jpeg' : 'video/mp4',
+          });
+
+        if (error) {
+          console.error('Upload error:', error);
+          return null;
+        }
+
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from('chat-media').getPublicUrl(data.path);
+
+        return publicUrl;
       }
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('chat-media').getPublicUrl(data.path);
-
-      return publicUrl;
     } catch (error) {
       console.error('Media upload error:', error);
       return null;

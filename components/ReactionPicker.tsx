@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Animated, Dimensions } from 'react-native';
+import { useEffect, useRef } from 'react';
 
 interface ReactionPickerProps {
   visible: boolean;
@@ -7,23 +8,48 @@ interface ReactionPickerProps {
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏', '🎉', '💯', '✅', '⭐'];
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export function ReactionPicker({ visible, onSelectReaction, onClose }: ReactionPickerProps) {
+  const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 8,
+      }).start();
+    } else {
+      Animated.timing(slideAnim, {
+        toValue: SCREEN_HEIGHT,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [visible]);
+
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="none"
       onRequestClose={onClose}>
       <TouchableOpacity
         style={styles.backdrop}
         activeOpacity={1}
         onPress={onClose}>
-        <View style={styles.container}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}>
+        <Animated.View
+          style={[
+            styles.container,
+            {
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}>
+          <View style={styles.handle} />
+          <Text style={styles.title}>React to message</Text>
+          <View style={styles.reactionsGrid}>
             {REACTIONS.map((emoji) => (
               <TouchableOpacity
                 key={emoji}
@@ -37,8 +63,8 @@ export function ReactionPicker({ visible, onSelectReaction, onClose }: ReactionP
                 </Text>
               </TouchableOpacity>
             ))}
-          </ScrollView>
-        </View>
+          </View>
+        </Animated.View>
       </TouchableOpacity>
     </Modal>
   );
@@ -48,31 +74,49 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   container: {
     backgroundColor: '#1a1a1a',
-    borderRadius: 30,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: '#333',
-    maxWidth: '90%',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingBottom: 40,
+    paddingTop: 12,
+    paddingHorizontal: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333',
   },
-  scrollContent: {
+  handle: {
+    width: 40,
+    height: 4,
+    backgroundColor: '#666',
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 16,
+  },
+  title: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  reactionsGrid: {
     flexDirection: 'row',
-    gap: 4,
-    paddingHorizontal: 4,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
   },
   emojiButton: {
-    width: 50,
-    height: 50,
+    width: 60,
+    height: 60,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 25,
+    borderRadius: 30,
+    backgroundColor: '#0a0a0a',
   },
   emoji: {
-    fontSize: 28,
+    fontSize: 32,
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
