@@ -31,6 +31,30 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const [editedUri, setEditedUri] = useState(uri);
   const [showCaptionInput, setShowCaptionInput] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [initialCompression, setInitialCompression] = useState(false);
+
+  React.useEffect(() => {
+    if (visible && type === 'image' && !initialCompression) {
+      compressInitial();
+    }
+  }, [visible, type]);
+
+  const compressInitial = async () => {
+    setProcessing(true);
+    setInitialCompression(true);
+    try {
+      const result = await ImageManipulator.manipulateAsync(
+        uri,
+        [{ resize: { width: 1280 } }],
+        { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG }
+      );
+      setEditedUri(result.uri);
+    } catch (error) {
+      console.error('Error compressing image:', error);
+      setEditedUri(uri);
+    }
+    setProcessing(false);
+  };
 
   const handleCrop = async () => {
     if (type !== 'image') return;
@@ -39,8 +63,8 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     try {
       const result = await ImageManipulator.manipulateAsync(
         editedUri,
-        [{ resize: { width: 1024 } }],
-        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
+        [{ resize: { width: 1280 } }],
+        { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG }
       );
       setEditedUri(result.uri);
     } catch (error) {
@@ -54,12 +78,14 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     setCaption('');
     setEditedUri(uri);
     setShowCaptionInput(false);
+    setInitialCompression(false);
   };
 
   const handleCancel = () => {
     setCaption('');
     setEditedUri(uri);
     setShowCaptionInput(false);
+    setInitialCompression(false);
     onCancel();
   };
 
@@ -76,7 +102,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
           {processing && (
             <View style={styles.processingOverlay}>
               <ActivityIndicator size="large" color="#fff" />
-              <Text style={styles.processingText}>Processing...</Text>
+              <Text style={styles.processingText}>Optimizing media...</Text>
             </View>
           )}
 

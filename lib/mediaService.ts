@@ -5,9 +5,9 @@ import { Platform, Alert } from 'react-native';
 import { supabase } from './supabase';
 import { decode } from 'base64-arraybuffer';
 
-const MAX_IMAGE_WIDTH = 1920;
-const MAX_IMAGE_HEIGHT = 1920;
-const IMAGE_QUALITY = 0.7;
+const MAX_IMAGE_WIDTH = 1280;
+const MAX_IMAGE_HEIGHT = 1280;
+const IMAGE_QUALITY = 0.6;
 
 export class MediaService {
   static async pickImage(): Promise<ImagePicker.ImagePickerAsset | null> {

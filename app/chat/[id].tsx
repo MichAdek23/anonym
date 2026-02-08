@@ -420,7 +420,7 @@ export default function ChatScreen() {
     setPreviewVisible(false);
     setSending(true);
 
-    const mediaUrl = await MediaService.uploadMedia(uri, previewMedia.type, room.id);
+    const mediaUrl = await MediaService.uploadMedia(uri, previewMedia.type);
     if (mediaUrl) {
       await DatabaseService.sendMessage(
         room.id,
@@ -590,6 +590,13 @@ export default function ChatScreen() {
           </View>
         }
       />
+
+      {sending && (
+        <View style={styles.uploadingContainer}>
+          <ActivityIndicator size="small" color="#4CAF50" />
+          <Text style={styles.uploadingText}>Uploading media...</Text>
+        </View>
+      )}
 
       <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         {replyingTo && (
@@ -814,6 +821,21 @@ const styles = StyleSheet.create({
   },
   mediaMessageTime: {
     marginTop: 8,
+  },
+  uploadingContainer: {
+    backgroundColor: '#1a1a1a',
+    borderTopWidth: 1,
+    borderTopColor: '#333',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  uploadingText: {
+    color: '#4CAF50',
+    fontSize: 14,
+    fontWeight: '500',
   },
   inputContainer: {
     backgroundColor: '#1a1a1a',
