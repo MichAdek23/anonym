@@ -213,6 +213,7 @@ export default function ChatScreen() {
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [sessionId, setSessionId] = useState<string>('');
   const [viewerVisible, setViewerVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{
@@ -389,6 +390,7 @@ export default function ChatScreen() {
   ) => {
     if (!room) return;
     setSending(true);
+    setUploadingMedia(true);
     const url = await MediaService.uploadMedia(uri, type);
     if (url) {
       const message = await DatabaseService.sendMessage(room.id, null, url, type);
@@ -400,6 +402,7 @@ export default function ChatScreen() {
       }
     }
     setSending(false);
+    setUploadingMedia(false);
   };
 
   const handleImagePick = async () => {
@@ -430,6 +433,7 @@ export default function ChatScreen() {
     if (!room || !previewMedia) return;
     setPreviewVisible(false);
     setSending(true);
+    setUploadingMedia(true);
 
     const mediaUrl = await MediaService.uploadMedia(uri, previewMedia.type);
     if (mediaUrl) {
@@ -447,6 +451,7 @@ export default function ChatScreen() {
 
     setPreviewMedia(null);
     setSending(false);
+    setUploadingMedia(false);
   };
 
   const handlePreviewCancel = () => {
@@ -605,7 +610,9 @@ export default function ChatScreen() {
       {sending && (
         <View style={styles.uploadingContainer}>
           <ActivityIndicator size="small" color="#4CAF50" />
-          <Text style={styles.uploadingText}>Uploading media...</Text>
+          <Text style={styles.uploadingText}>
+            {uploadingMedia ? 'Uploading media...' : 'Sending...'}
+          </Text>
         </View>
       )}
 
