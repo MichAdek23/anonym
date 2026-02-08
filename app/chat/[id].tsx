@@ -37,6 +37,7 @@ import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
 import { MediaViewer } from '@/components/MediaViewer';
 import { ReactionPicker } from '@/components/ReactionPicker';
+import { MediaPreview } from '@/components/MediaPreview';
 
 interface MessageItemProps {
   item: Message;
@@ -220,6 +221,11 @@ export default function ChatScreen() {
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [reactionPickerVisible, setReactionPickerVisible] = useState(false);
   const [selectedMessageForReaction, setSelectedMessageForReaction] = useState<string | null>(null);
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewMedia, setPreviewMedia] = useState<{
+    uri: string;
+    type: 'image' | 'video';
+  } | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -387,17 +393,54 @@ export default function ChatScreen() {
 
   const handleImagePick = async () => {
     const image = await MediaService.pickImage();
-    if (image) await handleMediaSend(image.uri, 'image');
+    if (image) {
+      setPreviewMedia({ uri: image.uri, type: 'image' });
+      setPreviewVisible(true);
+    }
   };
 
   const handleVideoPick = async () => {
     const video = await MediaService.pickVideo();
-    if (video) await handleMediaSend(video.uri, 'video');
+    if (video) {
+      setPreviewMedia({ uri: video.uri, type: 'video' });
+      setPreviewVisible(true);
+    }
   };
 
   const handleCamera = async () => {
     const photo = await MediaService.takePicture();
-    if (photo) await handleMediaSend(photo.uri, 'image');
+    if (photo) {
+      setPreviewMedia({ uri: photo.uri, type: 'image' });
+      setPreviewVisible(true);
+    }
+  };
+
+  const handlePreviewSend = async (uri: string, caption?: string) => {
+    if (!room || !previewMedia) return;
+    setPreviewVisible(false);
+    setSending(true);
+
+    const mediaUrl = await MediaService.uploadMedia(uri, previewMedia.type, room.id);
+    if (mediaUrl) {
+      await DatabaseService.sendMessage(
+        room.id,
+        caption || null,
+        mediaUrl,
+        previewMedia.type,
+        replyingTo && !replyingTo.pending ? replyingTo.id : null
+      );
+      if (replyingTo) {
+        setReplyingTo(null);
+      }
+    }
+
+    setPreviewMedia(null);
+    setSending(false);
+  };
+
+  const handlePreviewCancel = () => {
+    setPreviewVisible(false);
+    setPreviewMedia(null);
   };
 
   const handleShareRoom = async () => {
@@ -610,6 +653,16 @@ export default function ChatScreen() {
         onSelectReaction={handleReaction}
         onClose={() => setReactionPickerVisible(false)}
       />
+
+      {previewMedia && (
+        <MediaPreview
+          visible={previewVisible}
+          uri={previewMedia.uri}
+          type={previewMedia.type}
+          onSend={handlePreviewSend}
+          onCancel={handlePreviewCancel}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }
