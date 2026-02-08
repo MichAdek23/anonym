@@ -212,8 +212,6 @@ export default function ChatScreen() {
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [sessionId, setSessionId] = useState<string>('');
   const [viewerVisible, setViewerVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{
@@ -361,27 +359,29 @@ export default function ChatScreen() {
   const handleSend = async () => {
     if (!inputText.trim() || !room) return;
 
-    setSending(true);
+    const messageText = inputText.trim();
     const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
+    const replyToMessage = replyingTo;
+
+    setInputText('');
+    setReplyingTo(null);
+
     const message = await DatabaseService.sendMessage(
       room.id,
-      inputText.trim(),
+      messageText,
       null,
       null,
       replyId
     );
     if (message) {
-      if (replyingTo) {
-        message.reply_to = replyingTo;
+      if (replyToMessage) {
+        message.reply_to = replyToMessage;
       }
       setMessages((prev) => {
         if (prev.some((m) => m.id === message.id)) return prev;
         return [...prev, message];
       });
     }
-    setInputText('');
-    setReplyingTo(null);
-    setSending(false);
   };
 
   const handleMediaSend = async (
@@ -389,8 +389,7 @@ export default function ChatScreen() {
     type: 'image' | 'video'
   ) => {
     if (!room) return;
-    setSending(true);
-    setUploadingMedia(true);
+
     const url = await MediaService.uploadMedia(uri, type);
     if (url) {
       const message = await DatabaseService.sendMessage(room.id, null, url, type);
@@ -401,8 +400,6 @@ export default function ChatScreen() {
         });
       }
     }
-    setSending(false);
-    setUploadingMedia(false);
   };
 
   const handleImagePick = async () => {
@@ -431,27 +428,30 @@ export default function ChatScreen() {
 
   const handlePreviewSend = async (uri: string, caption?: string) => {
     if (!room || !previewMedia) return;
-    setPreviewVisible(false);
-    setSending(true);
-    setUploadingMedia(true);
 
-    const mediaUrl = await MediaService.uploadMedia(uri, previewMedia.type);
+    const type = previewMedia.type;
+    const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
+
+    setPreviewVisible(false);
+    setPreviewMedia(null);
+    setReplyingTo(null);
+
+    const mediaUrl = await MediaService.uploadMedia(uri, type);
     if (mediaUrl) {
-      await DatabaseService.sendMessage(
+      const message = await DatabaseService.sendMessage(
         room.id,
         caption || null,
         mediaUrl,
-        previewMedia.type,
-        replyingTo && !replyingTo.pending ? replyingTo.id : null
+        type,
+        replyId
       );
-      if (replyingTo) {
-        setReplyingTo(null);
+      if (message) {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === message.id)) return prev;
+          return [...prev, message];
+        });
       }
     }
-
-    setPreviewMedia(null);
-    setSending(false);
-    setUploadingMedia(false);
   };
 
   const handlePreviewCancel = () => {
@@ -606,15 +606,6 @@ export default function ChatScreen() {
           </View>
         }
       />
-
-      {sending && (
-        <View style={styles.uploadingContainer}>
-          <ActivityIndicator size="small" color="#4CAF50" />
-          <Text style={styles.uploadingText}>
-            {uploadingMedia ? 'Uploading media...' : 'Sending...'}
-          </Text>
-        </View>
-      )}
 
       <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         {replyingTo && (
@@ -839,21 +830,6 @@ const styles = StyleSheet.create({
   },
   mediaMessageTime: {
     marginTop: 8,
-  },
-  uploadingContainer: {
-    backgroundColor: '#1a1a1a',
-    borderTopWidth: 1,
-    borderTopColor: '#333',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  uploadingText: {
-    color: '#4CAF50',
-    fontSize: 14,
-    fontWeight: '500',
   },
   inputContainer: {
     backgroundColor: '#1a1a1a',
