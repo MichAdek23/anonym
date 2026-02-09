@@ -47,10 +47,15 @@ export class DatabaseService {
       return null;
     }
 
-    if (data) {
-      await LocalStorageService.saveRoom(data);
+    if (!data) {
+      return null;
     }
 
+    if (data.expires_at && new Date(data.expires_at) < new Date()) {
+      return null;
+    }
+
+    await LocalStorageService.saveRoom(data);
     return data;
   }
 

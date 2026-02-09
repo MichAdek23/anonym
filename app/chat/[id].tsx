@@ -245,6 +245,14 @@ export default function ChatScreen() {
           .select('*')
           .eq('id', id)
           .maybeSingle();
+
+        if (data && data.expires_at && new Date(data.expires_at) < new Date()) {
+          setLoading(false);
+          Alert.alert('Room Expired', 'This room has expired and is no longer available.');
+          router.back();
+          return;
+        }
+
         roomToUse = data;
         setRoom(data);
       } else {
@@ -254,6 +262,8 @@ export default function ChatScreen() {
 
       if (!roomToUse) {
         setLoading(false);
+        Alert.alert('Room Not Found', 'This room does not exist.');
+        router.back();
         return;
       }
 
