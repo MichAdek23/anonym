@@ -230,6 +230,7 @@ export default function ChatScreen() {
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
   const isOnline = useOnlineStatus();
+  const [timeRemaining, setTimeRemaining] = useState<string>('');
 
   const initialize = useCallback(async () => {
     try {
@@ -365,6 +366,38 @@ export default function ChatScreen() {
       }
     };
   }, [id, initialize]);
+
+  useEffect(() => {
+    const calculateTimeRemaining = () => {
+      if (!room?.expires_at) {
+        setTimeRemaining('');
+        return;
+      }
+
+      const now = new Date().getTime();
+      const expiresAt = new Date(room.expires_at).getTime();
+      const diff = expiresAt - now;
+
+      if (diff <= 0) {
+        setTimeRemaining('Expired');
+        return;
+      }
+
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+      if (hours > 0) {
+        setTimeRemaining(`${hours}h ${minutes}m`);
+      } else {
+        setTimeRemaining(`${minutes}m`);
+      }
+    };
+
+    calculateTimeRemaining();
+    const interval = setInterval(calculateTimeRemaining, 60000);
+
+    return () => clearInterval(interval);
+  }, [room?.expires_at]);
 
   const handleSend = async () => {
     if (!inputText.trim() || !room) return;
@@ -583,9 +616,15 @@ export default function ChatScreen() {
               </View>
             )}
           </View>
-          <Text style={styles.headerSubtitle}>
-            Messages expire in {room?.message_expiration_hours}h
-          </Text>
+          {timeRemaining && (
+            <Text
+              style={[
+                styles.headerSubtitle,
+                timeRemaining.includes('h') ? {} : styles.headerSubtitleWarning,
+              ]}>
+              Expires in {timeRemaining}
+            </Text>
+          )}
         </View>
         <View style={styles.headerActions}>
           <TouchableOpacity onPress={copyRoomCode} style={styles.headerButton}>
@@ -734,6 +773,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#888',
     marginTop: 2,
+  },
+  headerSubtitleWarning: {
+    color: '#ff9800',
+    fontWeight: '600',
   },
   offlineBadge: {
     backgroundColor: '#ff9800',
