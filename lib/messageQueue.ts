@@ -43,6 +43,30 @@ export class MessageQueue {
     return message;
   }
 
+  static async updatePendingMessageMedia(
+    messageId: string,
+    roomId: string,
+    mediaUrl: string
+  ): Promise<void> {
+    const pending = await LocalStorageService.getPendingMessages();
+    const message = pending.find((m) => m.id === messageId);
+
+    if (message) {
+      message.media_url = mediaUrl;
+      await LocalStorageService.addPendingMessage(message);
+
+      const localMessages = await LocalStorageService.getMessages(roomId);
+      const updatedMessages = localMessages.map((m) =>
+        m.id === messageId ? { ...m, media_url: mediaUrl } : m
+      );
+      await LocalStorageService.saveMessages(roomId, updatedMessages);
+
+      if (OfflineService.getIsOnline()) {
+        this.syncPendingMessages();
+      }
+    }
+  }
+
   static async syncPendingMessages() {
     if (this.syncInProgress || !OfflineService.getIsOnline()) {
       return;

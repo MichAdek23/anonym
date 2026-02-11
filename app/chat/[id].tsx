@@ -383,32 +383,20 @@ export default function ChatScreen() {
       null,
       replyId
     );
+
     if (message) {
       if (replyToMessage) {
         message.reply_to = replyToMessage;
       }
+
       setMessages((prev) => {
         if (prev.some((m) => m.id === message.id)) return prev;
         return [...prev, message];
       });
-    }
-  };
 
-  const handleMediaSend = async (
-    uri: string,
-    type: 'image' | 'video'
-  ) => {
-    if (!room) return;
-
-    const url = await MediaService.uploadMedia(uri, type);
-    if (url) {
-      const message = await DatabaseService.sendMessage(room.id, null, url, type);
-      if (message) {
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === message.id)) return prev;
-          return [...prev, message];
-        });
-      }
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
     }
   };
 
@@ -441,26 +429,53 @@ export default function ChatScreen() {
 
     const type = previewMedia.type;
     const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
+    const replyToMessage = replyingTo;
 
     setPreviewVisible(false);
     setPreviewMedia(null);
     setReplyingTo(null);
 
-    const mediaUrl = await MediaService.uploadMedia(uri, type);
-    if (mediaUrl) {
-      const message = await DatabaseService.sendMessage(
-        room.id,
-        caption || null,
-        mediaUrl,
-        type,
-        replyId
-      );
-      if (message) {
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === message.id)) return prev;
-          return [...prev, message];
-        });
+    const tempMessage = await DatabaseService.sendMessage(
+      room.id,
+      caption || null,
+      uri,
+      type,
+      replyId
+    );
+
+    if (tempMessage) {
+      if (replyToMessage) {
+        tempMessage.reply_to = replyToMessage;
       }
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === tempMessage.id)) return prev;
+        return [...prev, tempMessage];
+      });
+
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+
+      MediaService.uploadMedia(uri, type).then(async (mediaUrl) => {
+        if (mediaUrl) {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === tempMessage.id ? { ...m, media_url: mediaUrl, uploading: false } : m
+            )
+          );
+
+          const { MessageQueue } = await import('@/lib/messageQueue');
+          await MessageQueue.updatePendingMessageMedia(tempMessage.id, room.id, mediaUrl);
+        }
+      }).catch((error) => {
+        console.error('Media upload failed:', error);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempMessage.id ? { ...m, uploadFailed: true } : m
+          )
+        );
+      });
     }
   };
 

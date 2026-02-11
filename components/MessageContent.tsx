@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { Message } from '@/types/database';
 import { MediaMessage } from './MediaMessage';
 
@@ -27,8 +27,15 @@ export function MessageContent({
     ? styles.ownMessage
     : styles.otherMessage;
 
+  const isPending = message.pending;
+  const isUploading = message.media_url && message.media_url.startsWith('file://');
+
   return (
-    <View style={[styles.messageContainer, messageStyle]}>
+    <View style={[
+      styles.messageContainer,
+      messageStyle,
+      isPending && styles.pendingMessage
+    ]}>
       {message.reply_to && (
         <View style={styles.replyPreview}>
           <Text style={styles.replyText} numberOfLines={1}>
@@ -37,11 +44,19 @@ export function MessageContent({
         </View>
       )}
       {message.media_url && message.media_type && (
-        <MediaMessage
-          mediaUrl={message.media_url}
-          mediaType={message.media_type}
-          onPress={onMediaPress || (() => {})}
-        />
+        <View>
+          <MediaMessage
+            mediaUrl={message.media_url}
+            mediaType={message.media_type}
+            onPress={onMediaPress || (() => {})}
+          />
+          {isUploading && (
+            <View style={styles.uploadingOverlay}>
+              <ActivityIndicator size="large" color="#fff" />
+              <Text style={styles.uploadingText}>Uploading...</Text>
+            </View>
+          )}
+        </View>
       )}
       {message.content && (
         <Text
@@ -54,7 +69,7 @@ export function MessageContent({
       )}
       <View style={styles.messageFooter}>
         <Text style={[styles.messageTime, message.media_url && styles.mediaMessageTime]}>
-          Expires in {hoursLeft}h
+          {isPending ? 'Sending...' : `Expires in ${hoursLeft}h`}
         </Text>
       </View>
       {groupedReactions && Object.keys(groupedReactions).length > 0 && (
@@ -92,6 +107,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: '#2a2a2a',
     maxWidth: '100%',
+  },
+  pendingMessage: {
+    opacity: 0.7,
   },
   messageText: {
     fontSize: 16,
@@ -155,6 +173,23 @@ const styles = StyleSheet.create({
   reactionCount: {
     fontSize: 10,
     color: '#fff',
+    fontWeight: '600',
+  },
+  uploadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  uploadingText: {
+    color: '#fff',
+    fontSize: 14,
+    marginTop: 8,
     fontWeight: '600',
   },
 });
