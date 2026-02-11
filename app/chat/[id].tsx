@@ -39,6 +39,7 @@ import { MediaMessage } from '@/components/MediaMessage';
 import { MediaViewer } from '@/components/MediaViewer';
 import { ReactionPicker } from '@/components/ReactionPicker';
 import { MediaPreview } from '@/components/MediaPreview';
+import { ShareableMessage } from '@/components/ShareableMessage';
 
 interface MessageItemProps {
   item: Message;
@@ -120,10 +121,7 @@ function MessageItem({
 
   return (
     <View style={styles.messageRowContainer}>
-      <TouchableOpacity
-        activeOpacity={1}
-        onLongPress={() => onReaction(item.id)}
-        delayLongPress={500}>
+      <ShareableMessage message={item} isOwn={isOwn} onReaction={onReaction}>
         <View style={styles.messageWrapper}>
           {!isOwn && (
             <Animated.View
@@ -199,7 +197,7 @@ function MessageItem({
             </Animated.View>
           )}
         </View>
-      </TouchableOpacity>
+      </ShareableMessage>
     </View>
   );
 }
