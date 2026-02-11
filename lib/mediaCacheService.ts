@@ -35,6 +35,11 @@ export class MediaCacheService {
     expiresAt: Date
   ): Promise<string> {
     if (Platform.OS === 'web') return url;
+
+    if (url.startsWith('file://')) {
+      return url;
+    }
+
     try {
       await this.initialize();
 

@@ -581,7 +581,7 @@ export default function ChatScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior="padding"
       keyboardVerticalOffset={0}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -625,6 +625,7 @@ export default function ChatScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={messages.length === 0 ? styles.emptyList : styles.messagesList}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => {
           if (messages.length > 0) {
             flatListRef.current?.scrollToEnd({ animated: false });
@@ -638,7 +639,10 @@ export default function ChatScreen() {
         }
       />
 
-      <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[
+        styles.inputContainer,
+        { paddingBottom: Platform.OS === 'android' ? 12 : Math.max(insets.bottom, 12) }
+      ]}>
         {replyingTo && (
           <View style={styles.replyingToContainer}>
             <View style={styles.replyingToContent}>
