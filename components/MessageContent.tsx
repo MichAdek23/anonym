@@ -5,17 +5,26 @@ import { MediaMessage } from './MediaMessage';
 interface MessageContentProps {
   message: Message;
   isOwn: boolean;
-  hoursLeft: number;
   groupedReactions?: Record<string, any[]>;
   onReactionSelect?: (messageId: string, emoji: string) => void;
   onMediaPress?: () => void;
   neutral?: boolean;
 }
 
+function formatTime(dateString: string): string {
+  const date = new Date(dateString);
+  let hours = date.getHours();
+  const minutes = date.getMinutes();
+  const ampm = hours >= 12 ? 'pm' : 'am';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  const minutesStr = minutes < 10 ? '0' + minutes : minutes;
+  return `${hours}:${minutesStr}${ampm}`;
+}
+
 export function MessageContent({
   message,
   isOwn,
-  hoursLeft,
   groupedReactions,
   onReactionSelect,
   onMediaPress,
@@ -69,7 +78,7 @@ export function MessageContent({
       )}
       <View style={styles.messageFooter}>
         <Text style={[styles.messageTime, message.media_url && styles.mediaMessageTime]}>
-          {isPending ? 'Sending...' : `Expires in ${hoursLeft}h`}
+          {isPending ? 'Sending...' : formatTime(message.created_at)}
         </Text>
       </View>
       {groupedReactions && Object.keys(groupedReactions).length > 0 && (

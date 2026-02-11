@@ -67,8 +67,6 @@ function MessageItem({
   onReactionSelect,
 }: MessageItemProps) {
   const isOwn = item.session_id === sessionId;
-  const expiresIn = new Date(item.expires_at).getTime() - Date.now();
-  const hoursLeft = Math.max(0, Math.floor(expiresIn / (1000 * 60 * 60)));
 
   const translateX = useRef(new Animated.Value(0)).current;
 
@@ -150,14 +148,12 @@ function MessageItem({
             message={item}
             isOwn={isOwn}
             onReaction={onReaction}
-            hoursLeft={hoursLeft}
             groupedReactions={groupedReactions}
             onReactionSelect={onReactionSelect}
             onMediaPress={() => onMediaPress(item.media_url!, item.media_type!)}>
             <MessageContent
               message={item}
               isOwn={isOwn}
-              hoursLeft={hoursLeft}
               groupedReactions={groupedReactions}
               onReactionSelect={onReactionSelect}
               onMediaPress={() => onMediaPress(item.media_url!, item.media_type!)}

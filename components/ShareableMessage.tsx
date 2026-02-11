@@ -20,7 +20,6 @@ interface ShareableMessageProps {
   isOwn: boolean;
   children: React.ReactNode;
   onReaction: (messageId: string) => void;
-  hoursLeft: number;
   groupedReactions?: Record<string, any[]>;
   onReactionSelect?: (messageId: string, emoji: string) => void;
   onMediaPress?: () => void;
@@ -31,7 +30,6 @@ export function ShareableMessage({
   isOwn,
   children,
   onReaction,
-  hoursLeft,
   groupedReactions,
   onReactionSelect,
   onMediaPress,
@@ -110,7 +108,6 @@ export function ShareableMessage({
               <MessageContent
                 message={message}
                 isOwn={isOwn}
-                hoursLeft={hoursLeft}
                 groupedReactions={groupedReactions}
                 onReactionSelect={onReactionSelect}
                 onMediaPress={onMediaPress}
