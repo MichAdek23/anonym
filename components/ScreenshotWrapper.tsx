@@ -7,7 +7,7 @@ interface ScreenshotWrapperProps {
 export function ScreenshotWrapper({ children }: ScreenshotWrapperProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.contentWrapper}>{children}</View>
+      {children}
       <View style={styles.watermarkContainer}>
         <Image
           source={require('@/assets/o.png')}
@@ -23,19 +23,21 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: '#0a0a0a',
     padding: 40,
-  },
-  contentWrapper: {
-    marginBottom: 20,
+    position: 'relative',
   },
   watermarkContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 20,
-    paddingVertical: 16,
+    pointerEvents: 'none',
   },
   watermark: {
-    width: 120,
-    height: 120,
-    opacity: 0.3,
+    width: 150,
+    height: 150,
+    opacity: 0.08,
   },
 });
