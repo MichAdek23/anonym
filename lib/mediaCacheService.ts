@@ -23,12 +23,9 @@ export class MediaCacheService {
     const cacheDir = getCacheDir();
     if (!cacheDir) return;
     try {
-      const dirInfo = await FileSystem.getInfoAsync(cacheDir);
-      if (!dirInfo.exists) {
-        await FileSystem.makeDirectoryAsync(cacheDir, { intermediates: true });
-      }
+      await FileSystem.makeDirectoryAsync(cacheDir, { intermediates: true });
     } catch (error) {
-      console.error('Error initializing media cache:', error);
+      // Directory might already exist, which is fine
     }
   }
 
@@ -83,12 +80,6 @@ export class MediaCacheService {
       if (!entry) return null;
 
       if (new Date(entry.expiresAt) < new Date()) {
-        await this.removeFromCache(url);
-        return null;
-      }
-
-      const fileInfo = await FileSystem.getInfoAsync(entry.localPath);
-      if (!fileInfo.exists) {
         await this.removeFromCache(url);
         return null;
       }

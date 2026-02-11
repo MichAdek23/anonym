@@ -54,11 +54,6 @@ export class MessageScreenshotService {
         require('../assets/m.png')
       ).uri;
 
-      const imageInfo = await FileSystem.getInfoAsync(imageUri);
-      if (!imageInfo.exists) {
-        return imageUri;
-      }
-
       const { width, height } = await this.getImageDimensions(imageUri);
 
       const padding = 40;
