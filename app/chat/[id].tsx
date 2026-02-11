@@ -33,6 +33,7 @@ import {
   Copy,
   ArrowLeft,
   Share2,
+  Paperclip,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
@@ -41,6 +42,9 @@ import { ReactionPicker } from '@/components/ReactionPicker';
 import { MediaPreview } from '@/components/MediaPreview';
 import { ShareableMessage } from '@/components/ShareableMessage';
 import { MessageContent } from '@/components/MessageContent';
+import { MediaPickerModal } from '@/components/MediaPickerModal';
+import { StickerPicker } from '@/components/StickerPicker';
+import { GifPicker } from '@/components/GifPicker';
 
 interface MessageItemProps {
   item: Message;
@@ -193,6 +197,9 @@ export default function ChatScreen() {
     uri: string;
     type: 'image' | 'video';
   } | null>(null);
+  const [mediaPickerVisible, setMediaPickerVisible] = useState(false);
+  const [stickerPickerVisible, setStickerPickerVisible] = useState(false);
+  const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -416,6 +423,7 @@ export default function ChatScreen() {
   };
 
   const handleImagePick = async () => {
+    setMediaPickerVisible(false);
     const image = await MediaService.pickImage();
     if (image) {
       setPreviewMedia({ uri: image.uri, type: 'image' });
@@ -424,6 +432,7 @@ export default function ChatScreen() {
   };
 
   const handleVideoPick = async () => {
+    setMediaPickerVisible(false);
     const video = await MediaService.pickVideo();
     if (video) {
       setPreviewMedia({ uri: video.uri, type: 'video' });
@@ -432,10 +441,82 @@ export default function ChatScreen() {
   };
 
   const handleCamera = async () => {
+    setMediaPickerVisible(false);
     const photo = await MediaService.takePicture();
     if (photo) {
       setPreviewMedia({ uri: photo.uri, type: 'image' });
       setPreviewVisible(true);
+    }
+  };
+
+  const handleVideoRecord = async () => {
+    setMediaPickerVisible(false);
+    const video = await MediaService.recordVideo();
+    if (video) {
+      setPreviewMedia({ uri: video.uri, type: 'video' });
+      setPreviewVisible(true);
+    }
+  };
+
+  const handleStickerSelect = async (sticker: string) => {
+    if (!room) return;
+
+    const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
+    const replyToMessage = replyingTo;
+    setReplyingTo(null);
+
+    const message = await DatabaseService.sendMessage(
+      room.id,
+      sticker,
+      null,
+      null,
+      replyId
+    );
+
+    if (message) {
+      if (replyToMessage) {
+        message.reply_to = replyToMessage;
+      }
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === message.id)) return prev;
+        return [...prev, message];
+      });
+
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  };
+
+  const handleGifSelect = async (gifUrl: string) => {
+    if (!room) return;
+
+    const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
+    const replyToMessage = replyingTo;
+    setReplyingTo(null);
+
+    const message = await DatabaseService.sendMessage(
+      room.id,
+      '',
+      gifUrl,
+      'image',
+      replyId
+    );
+
+    if (message) {
+      if (replyToMessage) {
+        message.reply_to = replyToMessage;
+      }
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === message.id)) return prev;
+        return [...prev, message];
+      });
+
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
     }
   };
 
@@ -679,18 +760,12 @@ export default function ChatScreen() {
             </TouchableOpacity>
           </View>
         )}
-        <View style={styles.mediaButtons}>
-          <TouchableOpacity onPress={handleCamera} style={styles.mediaButton}>
-            <Camera size={24} color="#4CAF50" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleImagePick} style={styles.mediaButton}>
-            <ImageIcon size={24} color="#4CAF50" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleVideoPick} style={styles.mediaButton}>
-            <Video size={24} color="#4CAF50" />
-          </TouchableOpacity>
-        </View>
         <View style={styles.inputRow}>
+          <TouchableOpacity
+            onPress={() => setMediaPickerVisible(true)}
+            style={styles.attachButton}>
+            <Paperclip size={22} color="#4CAF50" />
+          </TouchableOpacity>
           <TextInput
             style={styles.input}
             value={inputText}
@@ -732,6 +807,35 @@ export default function ChatScreen() {
           onCancel={handlePreviewCancel}
         />
       )}
+
+      <MediaPickerModal
+        visible={mediaPickerVisible}
+        onClose={() => setMediaPickerVisible(false)}
+        onCameraPhoto={handleCamera}
+        onCameraVideo={handleVideoRecord}
+        onGalleryImage={handleImagePick}
+        onGalleryVideo={handleVideoPick}
+        onSticker={() => {
+          setMediaPickerVisible(false);
+          setStickerPickerVisible(true);
+        }}
+        onGif={() => {
+          setMediaPickerVisible(false);
+          setGifPickerVisible(true);
+        }}
+      />
+
+      <StickerPicker
+        visible={stickerPickerVisible}
+        onClose={() => setStickerPickerVisible(false)}
+        onSelectSticker={handleStickerSelect}
+      />
+
+      <GifPicker
+        visible={gifPickerVisible}
+        onClose={() => setGifPickerVisible(false)}
+        onSelectGif={handleGifSelect}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -869,13 +973,10 @@ const styles = StyleSheet.create({
     borderTopColor: '#333',
     padding: 12,
   },
-  mediaButtons: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 8,
-  },
-  mediaButton: {
+  attachButton: {
     padding: 8,
+    alignSelf: 'flex-end',
+    marginBottom: 8,
   },
   inputRow: {
     flexDirection: 'row',
