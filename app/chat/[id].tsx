@@ -208,21 +208,31 @@ export default function ChatScreen() {
 
       const roomData = await DatabaseService.getChatRoomByCode(id);
       if (!roomData) {
-        const { data } = await supabase
-          .from('chat_rooms')
-          .select('*')
-          .eq('id', id)
-          .maybeSingle();
+        if (isOnline) {
+          const { data } = await supabase
+            .from('chat_rooms')
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
 
-        if (data && data.expires_at && new Date(data.expires_at) < new Date()) {
+          if (data && data.expires_at && new Date(data.expires_at) < new Date()) {
+            setLoading(false);
+            Alert.alert('Room Expired', 'This room has expired and is no longer available.');
+            router.back();
+            return;
+          }
+
+          roomToUse = data;
+          setRoom(data);
+        } else {
           setLoading(false);
-          Alert.alert('Room Expired', 'This room has expired and is no longer available.');
+          Alert.alert(
+            'Room Not Available Offline',
+            'You need to be online to access this room for the first time.'
+          );
           router.back();
           return;
         }
-
-        roomToUse = data;
-        setRoom(data);
       } else {
         roomToUse = roomData;
         setRoom(roomData);
@@ -247,24 +257,28 @@ export default function ChatScreen() {
         setLoading(false);
       }
 
-      const [msgs, allReactions] = await Promise.all([
-        DatabaseService.getMessages(roomToUse.id),
-        DatabaseService.getAllReactionsForRoom(roomToUse.id),
-      ]);
+      if (isOnline) {
+        const [msgs, allReactions] = await Promise.all([
+          DatabaseService.getMessages(roomToUse.id),
+          DatabaseService.getAllReactionsForRoom(roomToUse.id),
+        ]);
 
-      const chronological = [...msgs].sort(
-        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      );
+        const chronological = [...msgs].sort(
+          (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        );
 
-      const messagesWithReactions = chronological.map((msg) => ({
-        ...msg,
-        reactions: allReactions[msg.id] || [],
-      }));
+        const messagesWithReactions = chronological.map((msg) => ({
+          ...msg,
+          reactions: allReactions[msg.id] || [],
+        }));
 
-      setMessages(messagesWithReactions);
+        setMessages(messagesWithReactions);
+      }
+
       setLoading(false);
 
-      channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
+      if (isOnline) {
+        channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
         setMessages((prev) => {
           const existingById = prev.findIndex((m) => m.id === message.id);
           if (existingById >= 0) {
@@ -316,11 +330,12 @@ export default function ChatScreen() {
           }
         )
         .subscribe();
+      }
     } catch (error) {
       console.error('Error initializing chat:', error);
       setLoading(false);
     }
-  }, [id]);
+  }, [id, isOnline]);
 
   useEffect(() => {
     initialize();
@@ -618,6 +633,14 @@ export default function ChatScreen() {
         </View>
       </View>
 
+      {!isOnline && (
+        <View style={styles.offlineBanner}>
+          <Text style={styles.offlineBannerText}>
+            You're offline. Viewing cached messages. New messages will be sent when you reconnect.
+          </Text>
+        </View>
+      )}
+
       <FlatList
         ref={flatListRef}
         data={messages}
@@ -774,6 +797,17 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#fff',
     fontWeight: '600',
+  },
+  offlineBanner: {
+    backgroundColor: '#ff9800',
+    padding: 8,
+    alignItems: 'center',
+  },
+  offlineBannerText: {
+    fontSize: 12,
+    color: '#fff',
+    fontWeight: '500',
+    textAlign: 'center',
   },
   messagesList: {
     padding: 16,
