@@ -36,6 +36,7 @@ import {
   ArrowLeft,
   Share2,
   Paperclip,
+  ChevronDown,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
@@ -202,6 +203,7 @@ export default function ChatScreen() {
   const [mediaPickerVisible, setMediaPickerVisible] = useState(false);
   const [stickerPickerVisible, setStickerPickerVisible] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -655,6 +657,17 @@ export default function ChatScreen() {
     setReactionPickerVisible(true);
   }, []);
 
+  const handleScroll = useCallback((event: any) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const distanceFromBottom = contentSize.height - layoutMeasurement.height - contentOffset.y;
+    setShowScrollToBottom(distanceFromBottom > 100);
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    flatListRef.current?.scrollToEnd({ animated: true });
+    setShowScrollToBottom(false);
+  }, []);
+
   const renderMessage = ({ item }: { item: Message }) => {
     return (
       <MessageItem
@@ -732,6 +745,8 @@ export default function ChatScreen() {
         contentContainerStyle={messages.length === 0 ? styles.emptyList : styles.messagesList}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         onContentSizeChange={() => {
           if (messages.length > 0) {
             flatListRef.current?.scrollToEnd({ animated: false });
@@ -752,6 +767,15 @@ export default function ChatScreen() {
           </View>
         }
       />
+
+      {showScrollToBottom && (
+        <TouchableOpacity
+          style={styles.scrollToBottomButton}
+          onPress={scrollToBottom}
+          activeOpacity={0.8}>
+          <ChevronDown size={24} color="#fff" />
+        </TouchableOpacity>
+      )}
 
       <View style={[
         styles.inputContainer,
@@ -1069,5 +1093,24 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 20,
     paddingHorizontal: 12,
+  },
+  scrollToBottomButton: {
+    position: 'absolute',
+    right: 20,
+    bottom: 90,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#4CAF50',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
 });
