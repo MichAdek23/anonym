@@ -40,6 +40,7 @@ import { MediaViewer } from '@/components/MediaViewer';
 import { ReactionPicker } from '@/components/ReactionPicker';
 import { MediaPreview } from '@/components/MediaPreview';
 import { ShareableMessage } from '@/components/ShareableMessage';
+import { MessageContent } from '@/components/MessageContent';
 
 interface MessageItemProps {
   item: Message;
@@ -121,83 +122,51 @@ function MessageItem({
 
   return (
     <View style={styles.messageRowContainer}>
-      <ShareableMessage message={item} isOwn={isOwn} onReaction={onReaction}>
-        <View style={styles.messageWrapper}>
-          {!isOwn && (
-            <Animated.View
-              style={[
-                styles.replyIconLeft,
-                { opacity: replyIconOpacity },
-              ]}>
-              <ArrowLeft size={20} color="#4CAF50" />
-            </Animated.View>
-          )}
+      <View style={styles.messageWrapper}>
+        {!isOwn && (
           <Animated.View
-            {...panResponder.panHandlers}
             style={[
-              styles.messageContent,
-              isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
-              { transform: [{ translateX }] },
+              styles.replyIconLeft,
+              { opacity: replyIconOpacity },
             ]}>
-            <View
-              style={[
-                styles.messageContainer,
-                isOwn ? styles.ownMessage : styles.otherMessage,
-              ]}>
-              {item.reply_to && (
-                <View style={styles.replyPreview}>
-                  <Text style={styles.replyText} numberOfLines={1}>
-                    {item.reply_to.content || 'Media message'}
-                  </Text>
-                </View>
-              )}
-              {item.media_url && item.media_type && (
-                <MediaMessage
-                  mediaUrl={item.media_url}
-                  mediaType={item.media_type}
-                  onPress={() => onMediaPress(item.media_url!, item.media_type!)}
-                />
-              )}
-              {item.content && (
-                <Text
-                  style={[
-                    styles.messageText,
-                    isOwn ? styles.ownMessageText : styles.otherMessageText,
-                  ]}>
-                  {item.content}
-                </Text>
-              )}
-              <View style={styles.messageFooter}>
-                <Text style={[styles.messageTime, item.media_url && styles.mediaMessageTime]}>
-                  Expires in {hoursLeft}h
-                </Text>
-              </View>
-              {groupedReactions && Object.keys(groupedReactions).length > 0 && (
-                <View style={styles.reactionsContainer}>
-                  {Object.entries(groupedReactions).map(([emoji, reactions]) => (
-                    <TouchableOpacity
-                      key={emoji}
-                      style={styles.reactionBubble}
-                      onPress={() => onReactionSelect(item.id, emoji)}>
-                      <Text style={styles.reactionEmoji}>{emoji}</Text>
-                      <Text style={styles.reactionCount}>{reactions.length}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </View>
+            <ArrowLeft size={20} color="#4CAF50" />
           </Animated.View>
-          {isOwn && (
-            <Animated.View
-              style={[
-                styles.replyIconRight,
-                { opacity: replyIconOpacity },
-              ]}>
-              <ArrowLeft size={20} color="#4CAF50" style={{ transform: [{ rotate: '180deg' }] }} />
-            </Animated.View>
-          )}
-        </View>
-      </ShareableMessage>
+        )}
+        <Animated.View
+          {...panResponder.panHandlers}
+          style={[
+            styles.messageContent,
+            isOwn ? styles.ownMessageWrapper : styles.otherMessageWrapper,
+            { transform: [{ translateX }] },
+          ]}>
+          <ShareableMessage
+            message={item}
+            isOwn={isOwn}
+            onReaction={onReaction}
+            hoursLeft={hoursLeft}
+            groupedReactions={groupedReactions}
+            onReactionSelect={onReactionSelect}
+            onMediaPress={() => onMediaPress(item.media_url!, item.media_type!)}>
+            <MessageContent
+              message={item}
+              isOwn={isOwn}
+              hoursLeft={hoursLeft}
+              groupedReactions={groupedReactions}
+              onReactionSelect={onReactionSelect}
+              onMediaPress={() => onMediaPress(item.media_url!, item.media_type!)}
+            />
+          </ShareableMessage>
+        </Animated.View>
+        {isOwn && (
+          <Animated.View
+            style={[
+              styles.replyIconRight,
+              { opacity: replyIconOpacity },
+            ]}>
+            <ArrowLeft size={20} color="#4CAF50" style={{ transform: [{ rotate: '180deg' }] }} />
+          </Animated.View>
+        )}
+      </View>
     </View>
   );
 }
@@ -841,42 +810,6 @@ const styles = StyleSheet.create({
     marginTop: -10,
     zIndex: -1,
   },
-  messageContainer: {
-    maxWidth: '80%',
-    padding: 12,
-    borderRadius: 12,
-  },
-  ownMessage: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#4CAF50',
-  },
-  otherMessage: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#1a1a1a',
-  },
-  messageText: {
-    fontSize: 16,
-    lineHeight: 22,
-  },
-  ownMessageText: {
-    color: '#fff',
-  },
-  otherMessageText: {
-    color: '#fff',
-  },
-  messageFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  messageTime: {
-    fontSize: 10,
-    color: '#ccc',
-    marginTop: 4,
-  },
-  mediaMessageTime: {
-    marginTop: 8,
-  },
   inputContainer: {
     backgroundColor: '#1a1a1a',
     borderTopWidth: 1,
@@ -915,44 +848,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  replyPreview: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    padding: 8,
-    borderLeftWidth: 3,
-    borderLeftColor: '#fff',
-    borderRadius: 4,
-    marginBottom: 8,
-  },
-  replyText: {
-    color: '#fff',
-    fontSize: 12,
-    opacity: 0.8,
-  },
-  reactionsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4,
-    marginTop: 8,
-  },
-  reactionBubble: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    gap: 4,
-  },
-  reactionEmoji: {
-    fontSize: 14,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
-  },
-  reactionCount: {
-    fontSize: 10,
-    color: '#fff',
-    fontWeight: '600',
   },
   replyingToContainer: {
     flexDirection: 'row',

@@ -9,14 +9,21 @@ import {
 } from 'react-native';
 import { useState, useRef } from 'react';
 import { Share2, Smile } from 'lucide-react-native';
-import { MessageScreenshotService } from '@/lib/messageScreenshot';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
 import { Message } from '@/types/database';
+import { ScreenshotWrapper } from './ScreenshotWrapper';
+import { MessageContent } from './MessageContent';
 
 interface ShareableMessageProps {
   message: Message;
   isOwn: boolean;
   children: React.ReactNode;
   onReaction: (messageId: string) => void;
+  hoursLeft: number;
+  groupedReactions?: Record<string, any[]>;
+  onReactionSelect?: (messageId: string, emoji: string) => void;
+  onMediaPress?: () => void;
 }
 
 export function ShareableMessage({
@@ -24,10 +31,15 @@ export function ShareableMessage({
   isOwn,
   children,
   onReaction,
+  hoursLeft,
+  groupedReactions,
+  onReactionSelect,
+  onMediaPress,
 }: ShareableMessageProps) {
   const [menuVisible, setMenuVisible] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const messageRef = useRef<View>(null);
+  const screenshotRef = useRef<View>(null);
+  const [captureMode, setCaptureMode] = useState(false);
 
   const handleLongPress = () => {
     setMenuVisible(true);
@@ -46,14 +58,30 @@ export function ShareableMessage({
 
     try {
       setSharing(true);
+      setCaptureMode(true);
 
-      if (messageRef.current) {
-        await MessageScreenshotService.captureAndShareMessage(messageRef.current);
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      if (screenshotRef.current) {
+        const uri = await captureRef(screenshotRef.current, {
+          format: 'png',
+          quality: 1,
+          result: 'tmpfile',
+        });
+
+        const isAvailable = await Sharing.isAvailableAsync();
+        if (isAvailable) {
+          await Sharing.shareAsync(uri, {
+            mimeType: 'image/png',
+            dialogTitle: 'Share Message',
+          });
+        }
       }
     } catch (error) {
       Alert.alert('Error', 'Failed to share message as image');
       console.error('Share error:', error);
     } finally {
+      setCaptureMode(false);
       setSharing(false);
     }
   };
@@ -65,14 +93,33 @@ export function ShareableMessage({
 
   return (
     <>
-      <View ref={messageRef} collapsable={false}>
-        <TouchableOpacity
-          activeOpacity={1}
-          onLongPress={handleLongPress}
-          delayLongPress={500}>
-          {children}
-        </TouchableOpacity>
-      </View>
+      <TouchableOpacity
+        activeOpacity={1}
+        onLongPress={handleLongPress}
+        delayLongPress={500}
+        collapsable={false}>
+        {children}
+      </TouchableOpacity>
+
+      {captureMode && (
+        <View
+          style={styles.offscreenContainer}
+          collapsable={false}>
+          <View ref={screenshotRef} collapsable={false}>
+            <ScreenshotWrapper>
+              <MessageContent
+                message={message}
+                isOwn={isOwn}
+                hoursLeft={hoursLeft}
+                groupedReactions={groupedReactions}
+                onReactionSelect={onReactionSelect}
+                onMediaPress={onMediaPress}
+                neutral={true}
+              />
+            </ScreenshotWrapper>
+          </View>
+        </View>
+      )}
 
       <Modal
         visible={menuVisible}
@@ -110,6 +157,15 @@ export function ShareableMessage({
 }
 
 const styles = StyleSheet.create({
+  offscreenContainer: {
+    position: 'absolute',
+    left: -9999,
+    top: -9999,
+    opacity: 0,
+  },
+  neutralMessage: {
+    backgroundColor: '#2a2a2a',
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
