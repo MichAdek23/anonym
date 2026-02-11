@@ -91,9 +91,10 @@ export function MessageContent({
 
 const styles = StyleSheet.create({
   messageContainer: {
-    maxWidth: '80%',
+    maxWidth: '85%',
     padding: 12,
     borderRadius: 12,
+    minWidth: 100,
   },
   ownMessage: {
     alignSelf: 'flex-end',

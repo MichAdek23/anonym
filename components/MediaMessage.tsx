@@ -94,7 +94,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
         <RNImage
           source={{ uri: cachedUrl }}
           style={styles.media}
-          resizeMode="cover"
+          resizeMode="contain"
           onLoadEnd={() => setLoading(false)}
           onError={() => {
             setLoading(false);
@@ -106,7 +106,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
           <Video
             source={{ uri: cachedUrl }}
             style={styles.media}
-            resizeMode={ResizeMode.COVER}
+            resizeMode={ResizeMode.CONTAIN}
             onLoad={() => setLoading(false)}
             onError={() => {
               setLoading(false);
@@ -129,8 +129,9 @@ export function MediaMessage({ mediaUrl, mediaType, onPress }: MediaMessageProps
 
 const styles = StyleSheet.create({
   container: {
-    width: 250,
-    height: 250,
+    width: '100%',
+    maxWidth: 280,
+    aspectRatio: 1,
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#0a0a0a',
@@ -173,8 +174,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorContainer: {
-    width: 250,
-    height: 250,
+    width: '100%',
+    maxWidth: 280,
+    aspectRatio: 1,
     borderRadius: 12,
     backgroundColor: '#1a1a1a',
     justifyContent: 'center',
