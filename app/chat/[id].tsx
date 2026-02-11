@@ -12,10 +12,12 @@ import {
   Share,
   Animated,
   PanResponder,
+  ImageBackground,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurView } from 'expo-blur';
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
 import { SessionManager } from '@/lib/sessionManager';
@@ -737,8 +739,16 @@ export default function ChatScreen() {
         }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No messages yet</Text>
-            <Text style={styles.emptySubtext}>Send a message to start the conversation</Text>
+            <ImageBackground
+              source={require('@/assets/m.png')}
+              style={styles.brandingBackground}
+              resizeMode="contain"
+              imageStyle={styles.brandingImage}>
+              <BlurView intensity={80} style={styles.blurContainer}>
+                <Text style={styles.watermarkText}>ANONYM</Text>
+                <Text style={styles.watermarkSubtext}>Private. Temporary. Secure.</Text>
+              </BlurView>
+            </ImageBackground>
           </View>
         }
       />
@@ -935,6 +945,36 @@ const styles = StyleSheet.create({
   emptySubtext: {
     color: '#888',
     fontSize: 14,
+  },
+  brandingBackground: {
+    width: 300,
+    height: 300,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  brandingImage: {
+    opacity: 0.15,
+  },
+  blurContainer: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  watermarkText: {
+    fontSize: 48,
+    fontWeight: '700',
+    color: '#4CAF50',
+    letterSpacing: 4,
+    marginBottom: 8,
+  },
+  watermarkSubtext: {
+    fontSize: 14,
+    color: '#888',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
   },
   messageRowContainer: {
     marginBottom: 12,
