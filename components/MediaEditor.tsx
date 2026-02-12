@@ -261,12 +261,22 @@ export function MediaEditor({
         onSave(mediaUri);
         return;
       }
-      if (viewShotRef.current) {
-        const uri = await viewShotRef.current.capture();
+
+      const hasEdits = stickers.length > 0 || textElements.length > 0 || strokes.length > 0;
+
+      if (hasEdits && viewShotRef.current) {
+        const uri = await viewShotRef.current.capture({
+          format: 'png',
+          quality: 0.9,
+          result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile',
+        });
         onSave(uri);
+      } else {
+        onSave(mediaUri);
       }
     } catch (error) {
       console.error('Error saving media:', error);
+      onSave(mediaUri);
     }
   };
 
