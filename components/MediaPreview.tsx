@@ -10,7 +10,6 @@ import {
   Modal,
   ActivityIndicator,
   Platform,
-  KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
 import { Video } from 'expo-av';
@@ -85,10 +84,40 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
     setProcessing(true);
     try {
+      const { width, height } = await new Promise<{ width: number; height: number }>((resolve) => {
+        Image.getSize(editedUri, (w, h) => resolve({ width: w, height: h }));
+      });
+
+      const aspectRatio = width / height;
+      const targetAspect = 1;
+
+      let cropWidth = width;
+      let cropHeight = height;
+      let originX = 0;
+      let originY = 0;
+
+      if (aspectRatio > targetAspect) {
+        cropWidth = height * targetAspect;
+        originX = (width - cropWidth) / 2;
+      } else {
+        cropHeight = width / targetAspect;
+        originY = (height - cropHeight) / 2;
+      }
+
       const result = await ImageManipulator.manipulateAsync(
         editedUri,
-        [{ resize: { width: 1280 } }],
-        { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG }
+        [
+          {
+            crop: {
+              originX,
+              originY,
+              width: cropWidth,
+              height: cropHeight,
+            },
+          },
+          { resize: { width: 1280 } },
+        ],
+        { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG }
       );
       setEditedUri(result.uri);
     } catch (error) {
@@ -115,39 +144,38 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
   return (
     <Modal visible={visible} animationType="fade" transparent={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.container}
-        keyboardVerticalOffset={0}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={handleCancel} style={styles.headerButton}>
-            <X size={28} color="#fff" />
-          </TouchableOpacity>
-        </View>
+      <View style={styles.container}>
+        <TouchableOpacity
+          onPress={handleCancel}
+          style={styles.closeButton}
+          activeOpacity={0.8}
+        >
+          <View style={styles.closeButtonCircle}>
+            <X size={24} color="#fff" />
+          </View>
+        </TouchableOpacity>
 
-        <View style={styles.mediaContainer}>
-          {processing && (
-            <View style={styles.processingOverlay}>
-              <ActivityIndicator size="large" color="#fff" />
-              <Text style={styles.processingText}>Optimizing media...</Text>
-            </View>
-          )}
+        {processing && (
+          <View style={styles.processingOverlay}>
+            <ActivityIndicator size="large" color="#fff" />
+            <Text style={styles.processingText}>Processing...</Text>
+          </View>
+        )}
 
-          {type === 'image' ? (
-            <Image source={{ uri: editedUri }} style={styles.media} resizeMode="contain" />
-          ) : (
-            <Video
-              source={{ uri: editedUri }}
-              style={styles.media}
-              useNativeControls
-              resizeMode="contain"
-              isLooping
-            />
-          )}
-        </View>
+        {type === 'image' ? (
+          <Image source={{ uri: editedUri }} style={styles.media} resizeMode="cover" />
+        ) : (
+          <Video
+            source={{ uri: editedUri }}
+            style={styles.media}
+            useNativeControls
+            resizeMode="cover"
+            isLooping
+          />
+        )}
 
-        <View style={[styles.bottomContainer, keyboardHeight > 0 && { marginBottom: Platform.OS === 'ios' ? 0 : keyboardHeight }]}>
-          <BlurView intensity={80} style={styles.blurContainer}>
+        <View style={[styles.bottomContainer, keyboardHeight > 0 && { marginBottom: keyboardHeight }]}>
+          <BlurView intensity={100} style={styles.blurContainer}>
             {showCaptionInput && (
               <View style={styles.captionInputContainer}>
                 <TextInput
@@ -171,7 +199,8 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                     style={styles.toolButton}
                     disabled={processing}
                   >
-                    <Crop size={24} color="#fff" />
+                    <Crop size={22} color="#fff" />
+                    <Text style={styles.toolButtonText}>1:1</Text>
                   </TouchableOpacity>
                 )}
 
@@ -179,7 +208,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                   onPress={() => setShowCaptionInput(!showCaptionInput)}
                   style={[styles.toolButton, showCaptionInput && styles.toolButtonActive]}
                 >
-                  <Type size={24} color="#fff" />
+                  <Type size={22} color="#fff" />
                 </TouchableOpacity>
               </View>
 
@@ -193,7 +222,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             </View>
           </BlurView>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -203,29 +232,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000',
   },
-  header: {
-    paddingTop: Platform.OS === 'ios' ? 50 : 20,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  closeButton: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 20,
+    left: 20,
+    zIndex: 20,
   },
-  headerButton: {
-    padding: 8,
-  },
-  mediaContainer: {
-    flex: 1,
+  closeButtonCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   media: {
     width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT * 0.7,
+    height: SCREEN_HEIGHT,
   },
   processingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.8)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
@@ -234,6 +261,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginTop: 12,
     fontSize: 16,
+    fontWeight: '500',
   },
   bottomContainer: {
     position: 'absolute',
@@ -243,16 +271,14 @@ const styles = StyleSheet.create({
   },
   blurContainer: {
     overflow: 'hidden',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
   },
   captionInputContainer: {
     paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingTop: 16,
     paddingBottom: 12,
   },
   captionInput: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -265,30 +291,41 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingTop: 16,
     paddingBottom: Platform.OS === 'ios' ? 34 : 20,
   },
   toolButtons: {
     flexDirection: 'row',
-    gap: 16,
+    gap: 12,
   },
   toolButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   toolButtonActive: {
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  toolButtonText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '600',
+    marginTop: 2,
   },
   sendButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: '#25D366',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
