@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,14 +7,9 @@ import {
   Text,
   Modal,
   Platform,
+  PanResponder,
+  Animated,
 } from 'react-native';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  runOnJS,
-} from 'react-native-reanimated';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { X, Check } from 'lucide-react-native';
 
@@ -37,12 +32,16 @@ export function ImageCropEditor({
   const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
   const [processing, setProcessing] = useState(false);
 
-  const scale = useSharedValue(1);
-  const savedScale = useSharedValue(1);
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-  const savedTranslateX = useSharedValue(0);
-  const savedTranslateY = useSharedValue(0);
+  const scale = useRef(new Animated.Value(1)).current;
+  const translateX = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(0)).current;
+
+  const lastScale = useRef(1);
+  const lastTranslateX = useRef(0);
+  const lastTranslateY = useRef(0);
+
+  const distance = useRef(0);
+  const initialDistance = useRef(0);
 
   const onImageLoad = (event: any) => {
     const { width, height } = event.nativeEvent.source;
@@ -51,44 +50,63 @@ export function ImageCropEditor({
     const imageAspect = width / height;
     const cropAspect = 1;
 
+    let initialScale = 1;
     if (imageAspect > cropAspect) {
-      const initialScale = CROP_AREA_SIZE / height;
-      scale.value = initialScale;
-      savedScale.value = initialScale;
+      initialScale = CROP_AREA_SIZE / height;
     } else {
-      const initialScale = CROP_AREA_SIZE / width;
-      scale.value = initialScale;
-      savedScale.value = initialScale;
+      initialScale = CROP_AREA_SIZE / width;
     }
+
+    scale.setValue(initialScale);
+    lastScale.current = initialScale;
   };
 
-  const pinchGesture = Gesture.Pinch()
-    .onUpdate((event) => {
-      scale.value = savedScale.value * event.scale;
+  const getDistance = (touches: any[]) => {
+    const [touch1, touch2] = touches;
+    const dx = touch1.pageX - touch2.pageX;
+    const dy = touch1.pageY - touch2.pageY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (event) => {
+        if (event.nativeEvent.touches.length === 2) {
+          const touches = event.nativeEvent.touches;
+          initialDistance.current = getDistance(touches);
+          distance.current = initialDistance.current;
+        }
+      },
+      onPanResponderMove: (event, gestureState) => {
+        if (event.nativeEvent.touches.length === 2) {
+          const touches = event.nativeEvent.touches;
+          const currentDistance = getDistance(touches);
+          const scaleFactor = currentDistance / initialDistance.current;
+
+          const newScale = lastScale.current * scaleFactor;
+          scale.setValue(newScale);
+        } else if (event.nativeEvent.touches.length === 1) {
+          const newX = lastTranslateX.current + gestureState.dx;
+          const newY = lastTranslateY.current + gestureState.dy;
+          translateX.setValue(newX);
+          translateY.setValue(newY);
+        }
+      },
+      onPanResponderRelease: (event, gestureState) => {
+        if (event.nativeEvent.touches.length === 0) {
+          scale.flattenOffset();
+          translateX.flattenOffset();
+          translateY.flattenOffset();
+
+          lastScale.current = (scale as any)._value;
+          lastTranslateX.current = (translateX as any)._value;
+          lastTranslateY.current = (translateY as any)._value;
+        }
+      },
     })
-    .onEnd(() => {
-      savedScale.value = scale.value;
-    });
-
-  const panGesture = Gesture.Pan()
-    .onUpdate((event) => {
-      translateX.value = savedTranslateX.value + event.translationX;
-      translateY.value = savedTranslateY.value + event.translationY;
-    })
-    .onEnd(() => {
-      savedTranslateX.value = translateX.value;
-      savedTranslateY.value = translateY.value;
-    });
-
-  const composed = Gesture.Simultaneous(pinchGesture, panGesture);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-      { scale: scale.value },
-    ],
-  }));
+  ).current;
 
   const handleCrop = async () => {
     setProcessing(true);
@@ -97,16 +115,17 @@ export function ImageCropEditor({
       const cropAreaX = (SCREEN_WIDTH - CROP_AREA_SIZE) / 2;
       const cropAreaY = (SCREEN_HEIGHT - CROP_AREA_SIZE) / 2;
 
-      const displayWidth = imageSize.width * scale.value;
-      const displayHeight = imageSize.height * scale.value;
+      const currentScale = lastScale.current;
+      const displayWidth = imageSize.width * currentScale;
+      const displayHeight = imageSize.height * currentScale;
 
-      const imageLeft = SCREEN_WIDTH / 2 - displayWidth / 2 + translateX.value;
-      const imageTop = SCREEN_HEIGHT / 2 - displayHeight / 2 + translateY.value;
+      const imageLeft = SCREEN_WIDTH / 2 - displayWidth / 2 + lastTranslateX.current;
+      const imageTop = SCREEN_HEIGHT / 2 - displayHeight / 2 + lastTranslateY.current;
 
-      const cropX = (cropAreaX - imageLeft) / scale.value;
-      const cropY = (cropAreaY - imageTop) / scale.value;
-      const cropWidth = CROP_AREA_SIZE / scale.value;
-      const cropHeight = CROP_AREA_SIZE / scale.value;
+      const cropX = (cropAreaX - imageLeft) / currentScale;
+      const cropY = (cropAreaY - imageTop) / currentScale;
+      const cropWidth = CROP_AREA_SIZE / currentScale;
+      const cropHeight = CROP_AREA_SIZE / currentScale;
 
       const result = await ImageManipulator.manipulateAsync(
         imageUri,
@@ -115,8 +134,8 @@ export function ImageCropEditor({
             crop: {
               originX: Math.max(0, cropX),
               originY: Math.max(0, cropY),
-              width: Math.min(cropWidth, imageSize.width - cropX),
-              height: Math.min(cropHeight, imageSize.height - cropY),
+              width: Math.min(cropWidth, imageSize.width - Math.max(0, cropX)),
+              height: Math.min(cropHeight, imageSize.height - Math.max(0, cropY)),
             },
           },
           { resize: { width: 1080 } },
@@ -130,6 +149,14 @@ export function ImageCropEditor({
     } finally {
       setProcessing(false);
     }
+  };
+
+  const animatedStyle = {
+    transform: [
+      { translateX },
+      { translateY },
+      { scale },
+    ],
   };
 
   return (
@@ -149,7 +176,7 @@ export function ImageCropEditor({
           </TouchableOpacity>
         </View>
 
-        <GestureDetector gesture={composed}>
+        <View style={styles.imageWrapper} {...panResponder.panHandlers}>
           <Animated.View style={[styles.imageContainer, animatedStyle]}>
             <Animated.Image
               source={{ uri: imageUri }}
@@ -164,7 +191,7 @@ export function ImageCropEditor({
               resizeMode="contain"
             />
           </Animated.View>
-        </GestureDetector>
+        </View>
 
         <View style={styles.cropOverlay} pointerEvents="none">
           <View style={styles.dimOverlay}>
@@ -181,7 +208,9 @@ export function ImageCropEditor({
         </View>
 
         <View style={styles.instructions}>
-          <Text style={styles.instructionsText}>Pinch to zoom, drag to reposition</Text>
+          <Text style={styles.instructionsText}>
+            Pinch to zoom, drag to reposition
+          </Text>
         </View>
       </View>
     </Modal>
@@ -212,6 +241,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 18,
     fontWeight: '600',
+  },
+  imageWrapper: {
+    flex: 1,
   },
   imageContainer: {
     flex: 1,
