@@ -27,6 +27,7 @@ import { Message, ChatRoom } from '@/types/database';
 import { useOnlineStatus } from '@/lib/offlineService';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
+import * as ScreenCapture from 'expo-screen-capture';
 import {
   Send,
   Image as ImageIcon,
@@ -355,6 +356,26 @@ export default function ChatScreen() {
       }
     };
   }, [id, initialize]);
+
+  useEffect(() => {
+    const preventScreenshots = async () => {
+      if (Platform.OS !== 'web') {
+        try {
+          await ScreenCapture.preventScreenCaptureAsync();
+        } catch (error) {
+          console.log('Screenshot prevention not available on this device');
+        }
+      }
+    };
+
+    preventScreenshots();
+
+    return () => {
+      if (Platform.OS !== 'web') {
+        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const calculateTimeRemaining = () => {

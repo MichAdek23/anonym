@@ -6,11 +6,13 @@ import {
   Dimensions,
   ActivityIndicator,
   Image as RNImage,
+  Platform,
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { X } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
+import * as ScreenCapture from 'expo-screen-capture';
 
 const { width, height } = Dimensions.get('window');
 
@@ -58,6 +60,20 @@ export function MediaViewer({
       mounted = false;
     };
   }, [visible, mediaUrl]);
+
+  useEffect(() => {
+    if (visible && Platform.OS !== 'web') {
+      ScreenCapture.preventScreenCaptureAsync().catch(() => {
+        console.log('Screenshot prevention not available');
+      });
+    }
+
+    return () => {
+      if (visible && Platform.OS !== 'web') {
+        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+      }
+    };
+  }, [visible]);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
