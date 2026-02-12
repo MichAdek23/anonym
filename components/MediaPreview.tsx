@@ -14,9 +14,9 @@ import {
 } from 'react-native';
 import { Video } from 'expo-av';
 import * as ImageManipulator from 'expo-image-manipulator';
-import * as ImagePicker from 'expo-image-picker';
 import { X, Send, Crop, Type } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
+import { ImageCropEditor } from './ImageCropEditor';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -35,6 +35,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const [processing, setProcessing] = useState(false);
   const [initialCompression, setInitialCompression] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [showCropEditor, setShowCropEditor] = useState(false);
 
   useEffect(() => {
     if (visible && type === 'image' && !initialCompression) {
@@ -81,28 +82,14 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     setProcessing(false);
   };
 
-  const openCropEditor = async () => {
+  const openCropEditor = () => {
     if (type !== 'image') return;
+    setShowCropEditor(true);
+  };
 
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        quality: 0.8,
-        base64: false,
-      });
-
-      if (!result.canceled && result.assets[0]) {
-        const compressedResult = await ImageManipulator.manipulateAsync(
-          result.assets[0].uri,
-          [{ resize: { width: 1280 } }],
-          { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG }
-        );
-        setEditedUri(compressedResult.uri);
-      }
-    } catch (error) {
-      console.error('Error opening crop editor:', error);
-    }
+  const handleCropComplete = (croppedUri: string) => {
+    setEditedUri(croppedUri);
+    setShowCropEditor(false);
   };
 
   const handleSend = () => {
@@ -122,17 +109,18 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent={false}>
-      <View style={styles.container}>
-        <TouchableOpacity
-          onPress={handleCancel}
-          style={styles.closeButton}
-          activeOpacity={0.8}
-        >
-          <View style={styles.closeButtonCircle}>
-            <X size={24} color="#fff" />
-          </View>
-        </TouchableOpacity>
+    <>
+      <Modal visible={visible} animationType="fade" transparent={false}>
+        <View style={styles.container}>
+          <TouchableOpacity
+            onPress={handleCancel}
+            style={styles.closeButton}
+            activeOpacity={0.8}
+          >
+            <View style={styles.closeButtonCircle}>
+              <X size={24} color="#fff" />
+            </View>
+          </TouchableOpacity>
 
         {processing && (
           <View style={styles.processingOverlay}>
@@ -200,8 +188,16 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
               </View>
             </BlurView>
           </View>
-      </View>
-    </Modal>
+        </View>
+      </Modal>
+
+      <ImageCropEditor
+        visible={showCropEditor}
+        imageUri={editedUri}
+        onCropComplete={handleCropComplete}
+        onCancel={() => setShowCropEditor(false)}
+      />
+    </>
   );
 }
 
