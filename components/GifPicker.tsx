@@ -12,6 +12,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useState, useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, X, Clock } from 'lucide-react-native';
 import { gifCacheService } from '@/lib/gifCacheService';
 
@@ -47,6 +48,7 @@ export function GifPicker({
   onClose,
   onSelectGif,
 }: GifPickerProps) {
+  const insets = useSafeAreaInsets();
   const [gifs, setGifs] = useState<GiphyGif[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,19 +159,22 @@ export function GifPicker({
     onClose();
   };
 
+  const maxHeight = Dimensions.get('window').height - insets.top - 40;
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
       onRequestClose={onClose}>
-      <TouchableOpacity
-        style={styles.overlay}
-        activeOpacity={1}
-        onPress={onClose}>
-        <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
-          <View style={styles.container}>
-            <View style={styles.header}>
+      <View style={styles.overlay}>
+        <TouchableOpacity
+          style={styles.overlayDismiss}
+          activeOpacity={1}
+          onPress={onClose}
+        />
+        <View style={[styles.container, { maxHeight }]}>
+          <View style={styles.header}>
               <Text style={styles.title}>
                 {contentType === 'gifs' ? 'Choose a GIF' : 'Choose a Sticker'}
               </Text>
@@ -232,6 +237,7 @@ export function GifPicker({
             ) : (
               <ScrollView
                 showsVerticalScrollIndicator={false}
+                style={{ maxHeight: maxHeight - 200 }}
                 contentContainerStyle={styles.scrollContent}>
                 {recentGifs.length > 0 && !searchQuery && (
                   <View style={styles.recentSection}>
@@ -281,9 +287,8 @@ export function GifPicker({
                 )}
               </ScrollView>
             )}
-          </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -294,11 +299,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'flex-end',
   },
+  overlayDismiss: {
+    flex: 1,
+  },
   container: {
     backgroundColor: '#1a1a1a',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: '80%',
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
