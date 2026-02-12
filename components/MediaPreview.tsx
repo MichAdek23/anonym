@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -11,10 +11,11 @@ import {
   ActivityIndicator,
   Platform,
   Keyboard,
+  PanResponder,
 } from 'react-native';
 import { Video } from 'expo-av';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { X, Send, Crop, Type } from 'lucide-react-native';
+import { X, Send, Crop, Type, Check } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -34,12 +35,44 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const [processing, setProcessing] = useState(false);
   const [initialCompression, setInitialCompression] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [cropMode, setCropMode] = useState(false);
+  const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
+  const [cropArea, setCropArea] = useState({ x: 50, y: 100, width: 300, height: 300 });
 
   useEffect(() => {
     if (visible && type === 'image' && !initialCompression) {
       compressInitial();
     }
   }, [visible, type]);
+
+  useEffect(() => {
+    if (visible && type === 'image') {
+      Image.getSize(editedUri, (width, height) => {
+        setImageDimensions({ width, height });
+        const displayWidth = SCREEN_WIDTH;
+        const displayHeight = SCREEN_HEIGHT;
+        const imageAspect = width / height;
+        const screenAspect = displayWidth / displayHeight;
+
+        let scaledWidth, scaledHeight;
+        if (imageAspect > screenAspect) {
+          scaledWidth = displayWidth;
+          scaledHeight = displayWidth / imageAspect;
+        } else {
+          scaledHeight = displayHeight;
+          scaledWidth = displayHeight * imageAspect;
+        }
+
+        const cropSize = Math.min(scaledWidth, scaledHeight) * 0.7;
+        setCropArea({
+          x: (displayWidth - cropSize) / 2,
+          y: (displayHeight - cropSize) / 2,
+          width: cropSize,
+          height: cropSize,
+        });
+      });
+    }
+  }, [visible, editedUri]);
 
   useEffect(() => {
     const keyboardWillShow = Keyboard.addListener(
@@ -79,40 +112,52 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     setProcessing(false);
   };
 
-  const handleCrop = async () => {
+  const startCropMode = () => {
+    setCropMode(true);
+  };
+
+  const applyCrop = async () => {
     if (type !== 'image') return;
 
     setProcessing(true);
+    setCropMode(false);
+
     try {
-      const { width, height } = await new Promise<{ width: number; height: number }>((resolve) => {
-        Image.getSize(editedUri, (w, h) => resolve({ width: w, height: h }));
-      });
+      const displayWidth = SCREEN_WIDTH;
+      const displayHeight = SCREEN_HEIGHT;
+      const imageAspect = imageDimensions.width / imageDimensions.height;
+      const screenAspect = displayWidth / displayHeight;
 
-      const aspectRatio = width / height;
-      const targetAspect = 1;
-
-      let cropWidth = width;
-      let cropHeight = height;
-      let originX = 0;
-      let originY = 0;
-
-      if (aspectRatio > targetAspect) {
-        cropWidth = height * targetAspect;
-        originX = (width - cropWidth) / 2;
+      let scaledWidth, scaledHeight, offsetX, offsetY;
+      if (imageAspect > screenAspect) {
+        scaledWidth = displayWidth;
+        scaledHeight = displayWidth / imageAspect;
+        offsetX = 0;
+        offsetY = (displayHeight - scaledHeight) / 2;
       } else {
-        cropHeight = width / targetAspect;
-        originY = (height - cropHeight) / 2;
+        scaledHeight = displayHeight;
+        scaledWidth = displayHeight * imageAspect;
+        offsetX = (displayWidth - scaledWidth) / 2;
+        offsetY = 0;
       }
+
+      const scaleX = imageDimensions.width / scaledWidth;
+      const scaleY = imageDimensions.height / scaledHeight;
+
+      const cropX = (cropArea.x - offsetX) * scaleX;
+      const cropY = (cropArea.y - offsetY) * scaleY;
+      const cropWidth = cropArea.width * scaleX;
+      const cropHeight = cropArea.height * scaleY;
 
       const result = await ImageManipulator.manipulateAsync(
         editedUri,
         [
           {
             crop: {
-              originX,
-              originY,
-              width: cropWidth,
-              height: cropHeight,
+              originX: Math.max(0, cropX),
+              originY: Math.max(0, cropY),
+              width: Math.min(cropWidth, imageDimensions.width),
+              height: Math.min(cropHeight, imageDimensions.height),
             },
           },
           { resize: { width: 1280 } },
@@ -126,12 +171,58 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     setProcessing(false);
   };
 
+  const cancelCrop = () => {
+    setCropMode(false);
+  };
+
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const resizeStartRef = useRef({ width: 0, height: 0 });
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        dragStartRef.current = { x: cropArea.x, y: cropArea.y };
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const newX = dragStartRef.current.x + gestureState.dx;
+        const newY = dragStartRef.current.y + gestureState.dy;
+        setCropArea((prev) => ({
+          ...prev,
+          x: Math.max(0, Math.min(SCREEN_WIDTH - prev.width, newX)),
+          y: Math.max(0, Math.min(SCREEN_HEIGHT - prev.height, newY)),
+        }));
+      },
+    })
+  ).current;
+
+  const resizePanResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        resizeStartRef.current = { width: cropArea.width, height: cropArea.height };
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const newWidth = resizeStartRef.current.width + gestureState.dx;
+        const newHeight = resizeStartRef.current.height + gestureState.dy;
+        setCropArea((prev) => ({
+          ...prev,
+          width: Math.max(100, Math.min(SCREEN_WIDTH - prev.x, newWidth)),
+          height: Math.max(100, Math.min(SCREEN_HEIGHT - prev.y, newHeight)),
+        }));
+      },
+    })
+  ).current;
+
   const handleSend = () => {
     onSend(editedUri, caption || undefined);
     setCaption('');
     setEditedUri(uri);
     setShowCaptionInput(false);
     setInitialCompression(false);
+    setCropMode(false);
   };
 
   const handleCancel = () => {
@@ -139,21 +230,42 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     setEditedUri(uri);
     setShowCaptionInput(false);
     setInitialCompression(false);
+    setCropMode(false);
     onCancel();
   };
 
   return (
     <Modal visible={visible} animationType="fade" transparent={false}>
       <View style={styles.container}>
-        <TouchableOpacity
-          onPress={handleCancel}
-          style={styles.closeButton}
-          activeOpacity={0.8}
-        >
-          <View style={styles.closeButtonCircle}>
-            <X size={24} color="#fff" />
+        {!cropMode ? (
+          <TouchableOpacity
+            onPress={handleCancel}
+            style={styles.closeButton}
+            activeOpacity={0.8}
+          >
+            <View style={styles.closeButtonCircle}>
+              <X size={24} color="#fff" />
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.cropHeader}>
+            <TouchableOpacity
+              onPress={cancelCrop}
+              style={styles.cropHeaderButton}
+              activeOpacity={0.8}
+            >
+              <X size={24} color="#fff" />
+            </TouchableOpacity>
+            <Text style={styles.cropHeaderText}>Adjust Crop Area</Text>
+            <TouchableOpacity
+              onPress={applyCrop}
+              style={styles.cropHeaderButton}
+              activeOpacity={0.8}
+            >
+              <Check size={24} color="#25D366" />
+            </TouchableOpacity>
           </View>
-        </TouchableOpacity>
+        )}
 
         {processing && (
           <View style={styles.processingOverlay}>
@@ -174,54 +286,83 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
           />
         )}
 
-        <View style={[styles.bottomContainer, keyboardHeight > 0 && { marginBottom: keyboardHeight }]}>
-          <BlurView intensity={100} style={styles.blurContainer}>
-            {showCaptionInput && (
-              <View style={styles.captionInputContainer}>
-                <TextInput
-                  style={styles.captionInput}
-                  placeholder="Add a caption..."
-                  placeholderTextColor="#999"
-                  value={caption}
-                  onChangeText={setCaption}
-                  multiline
-                  maxLength={200}
-                  autoFocus
-                />
+        {cropMode && (
+          <View style={styles.cropOverlay}>
+            <View
+              style={[
+                styles.cropBox,
+                {
+                  left: cropArea.x,
+                  top: cropArea.y,
+                  width: cropArea.width,
+                  height: cropArea.height,
+                },
+              ]}
+              {...panResponder.panHandlers}
+            >
+              <View style={styles.cropBoxBorder} />
+              <View style={styles.cropGrid}>
+                <View style={[styles.gridLine, { left: '33.33%' }]} />
+                <View style={[styles.gridLine, { left: '66.66%' }]} />
+                <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '33.33%' }]} />
+                <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '66.66%' }]} />
               </View>
-            )}
+              <View style={styles.resizeHandle} {...resizePanResponder.panHandlers}>
+                <View style={styles.resizeHandleInner} />
+              </View>
+            </View>
+          </View>
+        )}
 
-            <View style={styles.controls}>
-              <View style={styles.toolButtons}>
-                {type === 'image' && (
+        {!cropMode && (
+          <View style={[styles.bottomContainer, keyboardHeight > 0 && { marginBottom: keyboardHeight }]}>
+            <BlurView intensity={100} style={styles.blurContainer}>
+              {showCaptionInput && (
+                <View style={styles.captionInputContainer}>
+                  <TextInput
+                    style={styles.captionInput}
+                    placeholder="Add a caption..."
+                    placeholderTextColor="#999"
+                    value={caption}
+                    onChangeText={setCaption}
+                    multiline
+                    maxLength={200}
+                    autoFocus
+                  />
+                </View>
+              )}
+
+              <View style={styles.controls}>
+                <View style={styles.toolButtons}>
+                  {type === 'image' && (
+                    <TouchableOpacity
+                      onPress={startCropMode}
+                      style={styles.toolButton}
+                      disabled={processing}
+                    >
+                      <Crop size={22} color="#fff" />
+                    </TouchableOpacity>
+                  )}
+
                   <TouchableOpacity
-                    onPress={handleCrop}
-                    style={styles.toolButton}
-                    disabled={processing}
+                    onPress={() => setShowCaptionInput(!showCaptionInput)}
+                    style={[styles.toolButton, showCaptionInput && styles.toolButtonActive]}
                   >
-                    <Crop size={22} color="#fff" />
-                    <Text style={styles.toolButtonText}>1:1</Text>
+                    <Type size={22} color="#fff" />
                   </TouchableOpacity>
-                )}
+                </View>
 
                 <TouchableOpacity
-                  onPress={() => setShowCaptionInput(!showCaptionInput)}
-                  style={[styles.toolButton, showCaptionInput && styles.toolButtonActive]}
+                  onPress={handleSend}
+                  style={styles.sendButton}
+                  disabled={processing}
                 >
-                  <Type size={22} color="#fff" />
+                  <Send size={24} color="#fff" />
                 </TouchableOpacity>
               </View>
-
-              <TouchableOpacity
-                onPress={handleSend}
-                style={styles.sendButton}
-                disabled={processing}
-              >
-                <Send size={24} color="#fff" />
-              </TouchableOpacity>
-            </View>
-          </BlurView>
-        </View>
+            </BlurView>
+          </View>
+        )}
       </View>
     </Modal>
   );
@@ -246,6 +387,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  cropHeader: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 20,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    zIndex: 20,
+  },
+  cropHeaderButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cropHeaderText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '600',
+  },
   media: {
     width: SCREEN_WIDTH,
     height: SCREEN_HEIGHT,
@@ -255,13 +420,58 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.8)',
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 10,
+    zIndex: 30,
   },
   processingText: {
     color: '#fff',
     marginTop: 12,
     fontSize: 16,
     fontWeight: '500',
+  },
+  cropOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  cropBox: {
+    position: 'absolute',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  cropBoxBorder: {
+    ...StyleSheet.absoluteFillObject,
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  cropGrid: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  gridLine: {
+    position: 'absolute',
+    width: 1,
+    height: '100%',
+    backgroundColor: 'rgba(255,255,255,0.4)',
+  },
+  gridLineHorizontal: {
+    width: '100%',
+    height: 1,
+    left: 0,
+  },
+  resizeHandle: {
+    position: 'absolute',
+    bottom: -15,
+    right: -15,
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  resizeHandleInner: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#25D366',
   },
   bottomContainer: {
     position: 'absolute',
@@ -308,12 +518,6 @@ const styles = StyleSheet.create({
   },
   toolButtonActive: {
     backgroundColor: 'rgba(255,255,255,0.35)',
-  },
-  toolButtonText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
-    marginTop: 2,
   },
   sendButton: {
     width: 60,
