@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,16 +10,15 @@ import {
   PanResponder,
   Animated,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { Video, ResizeMode } from 'expo-av';
-import { X, Scissors, Type, Smile, Pencil } from 'lucide-react-native';
+import { X, Scissors, Type, Smile, Pencil, Undo2, Trash2, Check } from 'lucide-react-native';
 import { VideoTrimmer } from './VideoTrimmer';
 import { MediaStickerPicker } from './MediaStickerPicker';
 import { TextOverlay, TextStyle } from './TextOverlay';
-import { DrawingCanvas } from './DrawingCanvas';
+import Svg, { Path } from 'react-native-svg';
 import ViewShot from 'react-native-view-shot';
-import * as FileSystem from 'expo-file-system';
-import * as ImageManipulator from 'expo-image-manipulator';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -48,9 +47,15 @@ interface TextElement {
   y: number;
 }
 
-interface DrawingLayer {
-  id: string;
-  strokes: any[];
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Stroke {
+  points: Point[];
+  color: string;
+  width: number;
 }
 
 interface MovableStickerProps {
@@ -65,6 +70,9 @@ function MovableSticker({ sticker }: MovableStickerProps) {
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        position.extractOffset();
+      },
       onPanResponderMove: Animated.event(
         [null, { dx: position.x, dy: position.y }],
         { useNativeDriver: false }
@@ -108,6 +116,9 @@ function MovableText({ textElement }: MovableTextProps) {
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        position.extractOffset();
+      },
       onPanResponderMove: Animated.event(
         [null, { dx: position.x, dy: position.y }],
         { useNativeDriver: false }
@@ -145,6 +156,28 @@ function MovableText({ textElement }: MovableTextProps) {
   );
 }
 
+const DRAW_COLORS = [
+  '#FFFFFF', '#FF3B30', '#FF9500', '#FFCC00', '#34C759',
+  '#00C7BE', '#007AFF', '#5856D6', '#AF52DE', '#FF2D55',
+];
+
+const BRUSH_SIZES = [2, 4, 8, 12, 16];
+
+function pointsToPath(points: Point[]) {
+  if (points.length === 0) return '';
+  let path = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i++) {
+    const xMid = (points[i].x + points[i - 1].x) / 2;
+    const yMid = (points[i].y + points[i - 1].y) / 2;
+    path += ` Q ${points[i - 1].x} ${points[i - 1].y} ${xMid} ${yMid}`;
+  }
+  if (points.length > 1) {
+    const lastPoint = points[points.length - 1];
+    path += ` L ${lastPoint.x} ${lastPoint.y}`;
+  }
+  return path;
+}
+
 export function MediaEditor({
   visible,
   mediaUri,
@@ -155,14 +188,48 @@ export function MediaEditor({
   const [showTrimmer, setShowTrimmer] = useState(false);
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const [showTextOverlay, setShowTextOverlay] = useState(false);
-  const [showDrawing, setShowDrawing] = useState(false);
+  const [isDrawing, setIsDrawing] = useState(false);
   const [stickers, setStickers] = useState<Sticker[]>([]);
   const [textElements, setTextElements] = useState<TextElement[]>([]);
-  const [drawings, setDrawings] = useState<DrawingLayer[]>([]);
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [currentStroke, setCurrentStroke] = useState<Point[]>([]);
+  const [drawColor, setDrawColor] = useState('#FF3B30');
+  const [brushSize, setBrushSize] = useState(4);
   const [videoDuration, setVideoDuration] = useState(0);
   const [trimRange, setTrimRange] = useState({ start: 0, end: 0 });
   const viewShotRef = useRef<any>(null);
   const videoRef = useRef<any>(null);
+  const currentStrokeRef = useRef<Point[]>([]);
+
+  const drawPanResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (event) => {
+        const { locationX, locationY } = event.nativeEvent;
+        const pts = [{ x: locationX, y: locationY }];
+        currentStrokeRef.current = pts;
+        setCurrentStroke(pts);
+      },
+      onPanResponderMove: (event) => {
+        const { locationX, locationY } = event.nativeEvent;
+        const pts = [...currentStrokeRef.current, { x: locationX, y: locationY }];
+        currentStrokeRef.current = pts;
+        setCurrentStroke(pts);
+      },
+      onPanResponderRelease: () => {
+        const pts = currentStrokeRef.current;
+        if (pts.length > 0) {
+          setStrokes((prev) => [
+            ...prev,
+            { points: pts, color: drawColor, width: brushSize },
+          ]);
+          currentStrokeRef.current = [];
+          setCurrentStroke([]);
+        }
+      },
+    })
+  ).current;
 
   const handleAddSticker = (emoji: string) => {
     const newSticker: Sticker = {
@@ -188,14 +255,6 @@ export function MediaEditor({
     setTextElements([...textElements, newText]);
   };
 
-  const handleAddDrawing = (strokes: any[]) => {
-    const newDrawing: DrawingLayer = {
-      id: Date.now().toString(),
-      strokes,
-    };
-    setDrawings([...drawings, newDrawing]);
-  };
-
   const handleSave = async () => {
     try {
       if (mediaType === 'video') {
@@ -210,6 +269,44 @@ export function MediaEditor({
       console.error('Error saving media:', error);
     }
   };
+
+  const handleUndoDraw = () => {
+    setStrokes((prev) => prev.slice(0, -1));
+  };
+
+  const handleClearDraw = () => {
+    setStrokes([]);
+  };
+
+  const renderStrokes = () => (
+    <Svg
+      style={StyleSheet.absoluteFill}
+      width={SCREEN_WIDTH}
+      height={SCREEN_HEIGHT}
+      pointerEvents="none">
+      {strokes.map((stroke, index) => (
+        <Path
+          key={index}
+          d={pointsToPath(stroke.points)}
+          stroke={stroke.color}
+          strokeWidth={stroke.width}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+      {currentStroke.length > 0 && (
+        <Path
+          d={pointsToPath(currentStroke)}
+          stroke={drawColor}
+          strokeWidth={brushSize}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </Svg>
+  );
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
@@ -240,15 +337,32 @@ export function MediaEditor({
           {textElements.map((text) => (
             <MovableText key={text.id} textElement={text} />
           ))}
+
+          {renderStrokes()}
         </ViewShot>
 
+        {isDrawing && (
+          <View
+            style={StyleSheet.absoluteFill}
+            pointerEvents="box-none">
+            <View style={styles.drawTouchArea} {...drawPanResponder.panHandlers} />
+          </View>
+        )}
+
         <View style={styles.header}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <TouchableOpacity style={styles.closeButton} onPress={isDrawing ? () => setIsDrawing(false) : onClose}>
             <X size={28} color="#fff" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-            <Text style={styles.saveButtonText}>Save</Text>
-          </TouchableOpacity>
+          {isDrawing ? (
+            <TouchableOpacity style={styles.saveButton} onPress={() => setIsDrawing(false)}>
+              <Check size={20} color="#fff" />
+              <Text style={styles.saveButtonText}>Done</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
+              <Text style={styles.saveButtonText}>Save</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {showTrimmer && mediaType === 'video' && (
@@ -260,32 +374,88 @@ export function MediaEditor({
           </View>
         )}
 
-        <View style={styles.toolsContainer}>
-          {mediaType === 'video' && (
+        {isDrawing ? (
+          <View style={styles.drawControls}>
+            <View style={styles.drawActions}>
+              <TouchableOpacity
+                style={[styles.drawActionButton, strokes.length === 0 && styles.drawActionDisabled]}
+                onPress={handleUndoDraw}
+                disabled={strokes.length === 0}>
+                <Undo2 size={20} color={strokes.length === 0 ? '#555' : '#fff'} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.drawActionButton, strokes.length === 0 && styles.drawActionDisabled]}
+                onPress={handleClearDraw}
+                disabled={strokes.length === 0}>
+                <Trash2 size={20} color={strokes.length === 0 ? '#555' : '#fff'} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.drawColorRow}>
+                {DRAW_COLORS.map((color) => (
+                  <TouchableOpacity
+                    key={color}
+                    style={[
+                      styles.drawColorButton,
+                      { backgroundColor: color },
+                      drawColor === color && styles.drawColorActive,
+                    ]}
+                    onPress={() => setDrawColor(color)}
+                  />
+                ))}
+              </View>
+            </ScrollView>
+
+            <View style={styles.drawSizeRow}>
+              {BRUSH_SIZES.map((size) => (
+                <TouchableOpacity
+                  key={size}
+                  style={[
+                    styles.drawSizeButton,
+                    brushSize === size && styles.drawSizeActive,
+                  ]}
+                  onPress={() => setBrushSize(size)}>
+                  <View
+                    style={{
+                      width: size * 2,
+                      height: size * 2,
+                      borderRadius: size,
+                      backgroundColor: '#fff',
+                    }}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        ) : (
+          <View style={styles.toolsContainer}>
+            {mediaType === 'video' && (
+              <TouchableOpacity
+                style={styles.toolButton}
+                onPress={() => setShowTrimmer(!showTrimmer)}>
+                <Scissors size={24} color="#fff" />
+                <Text style={styles.toolButtonText}>Trim</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               style={styles.toolButton}
-              onPress={() => setShowTrimmer(!showTrimmer)}>
-              <Scissors size={24} color="#fff" />
-              <Text style={styles.toolButtonText}>Trim</Text>
+              onPress={() => setShowTextOverlay(true)}>
+              <Type size={24} color="#fff" />
+              <Text style={styles.toolButtonText}>Text</Text>
             </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            style={styles.toolButton}
-            onPress={() => setShowTextOverlay(true)}>
-            <Type size={24} color="#fff" />
-            <Text style={styles.toolButtonText}>Text</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.toolButton}
-            onPress={() => setShowStickerPicker(true)}>
-            <Smile size={24} color="#fff" />
-            <Text style={styles.toolButtonText}>Stickers</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.toolButton} onPress={() => setShowDrawing(true)}>
-            <Pencil size={24} color="#fff" />
-            <Text style={styles.toolButtonText}>Draw</Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={styles.toolButton}
+              onPress={() => setShowStickerPicker(true)}>
+              <Smile size={24} color="#fff" />
+              <Text style={styles.toolButtonText}>Stickers</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.toolButton} onPress={() => setIsDrawing(true)}>
+              <Pencil size={24} color="#fff" />
+              <Text style={styles.toolButtonText}>Draw</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       <Modal visible={showStickerPicker} animationType="slide" transparent>
@@ -301,13 +471,6 @@ export function MediaEditor({
 
       <Modal visible={showTextOverlay} animationType="slide" transparent={false}>
         <TextOverlay onAddText={handleAddText} onClose={() => setShowTextOverlay(false)} />
-      </Modal>
-
-      <Modal visible={showDrawing} animationType="slide" transparent={false}>
-        <DrawingCanvas
-          onDone={handleAddDrawing}
-          onClose={() => setShowDrawing(false)}
-        />
       </Modal>
     </Modal>
   );
@@ -333,6 +496,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
+    zIndex: 10,
   },
   closeButton: {
     width: 44,
@@ -348,6 +512,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     borderRadius: 22,
     justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   saveButtonText: {
     color: '#fff',
@@ -381,6 +548,72 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 12,
     fontWeight: '500',
+  },
+  drawTouchArea: {
+    position: 'absolute',
+    top: 80,
+    left: 0,
+    right: 0,
+    bottom: 160,
+  },
+  drawControls: {
+    position: 'absolute',
+    bottom: Platform.OS === 'ios' ? 30 : 10,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+    gap: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    paddingVertical: 16,
+    marginHorizontal: 10,
+    borderRadius: 16,
+  },
+  drawActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  drawActionButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 20,
+  },
+  drawActionDisabled: {
+    opacity: 0.3,
+  },
+  drawColorRow: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+  },
+  drawColorButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  drawColorActive: {
+    borderColor: '#4CAF50',
+    borderWidth: 3,
+  },
+  drawSizeRow: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+  },
+  drawSizeButton: {
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 8,
+  },
+  drawSizeActive: {
+    backgroundColor: 'rgba(76, 175, 80, 0.3)',
   },
   modalOverlay: {
     flex: 1,
