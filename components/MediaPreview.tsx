@@ -183,7 +183,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const dragStartRef = useRef({ x: 0, y: 0 });
   const resizeStartRef = useRef({ x: 0, y: 0, width: 0, height: 0 });
 
-  const panResponder = useRef(
+  const centerDragResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -359,7 +359,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             {showCropInstructions && (
               <View style={styles.cropInstructions}>
                 <Text style={styles.cropInstructionsText}>
-                  Drag the box to move • Drag corners or edges to resize
+                  Drag center to move • Drag corners or edges to resize
                 </Text>
                 <TouchableOpacity onPress={() => setShowCropInstructions(false)}>
                   <Text style={styles.cropInstructionsClose}>Got it</Text>
@@ -377,7 +377,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                   height: cropArea.height,
                 },
               ]}
-              {...panResponder.panHandlers}
             >
               <View style={styles.cropBoxBorder} />
               <View style={styles.cropGrid}>
@@ -385,6 +384,15 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                 <View style={[styles.gridLine, { left: '66.66%' }]} />
                 <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '33.33%' }]} />
                 <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '66.66%' }]} />
+              </View>
+
+              <View style={styles.centerDragArea} {...centerDragResponder.panHandlers}>
+                <View style={styles.centerDragIcon}>
+                  <View style={styles.dragDot} />
+                  <View style={styles.dragDot} />
+                  <View style={styles.dragDot} />
+                  <View style={styles.dragDot} />
+                </View>
               </View>
 
               <View style={[styles.resizeHandle, styles.topLeft]} {...topLeftResize.panHandlers}>
@@ -569,6 +577,35 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#fff',
   },
+  centerDragArea: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    marginTop: -30,
+    marginLeft: -30,
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  centerDragIcon: {
+    width: 32,
+    height: 32,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 8,
+    gap: 4,
+  },
+  dragDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: 'rgba(37, 211, 102, 0.8)',
+  },
   cropGrid: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -585,34 +622,39 @@ const styles = StyleSheet.create({
   },
   resizeHandle: {
     position: 'absolute',
-    width: 40,
-    height: 40,
+    width: 50,
+    height: 50,
     justifyContent: 'center',
     alignItems: 'center',
   },
   topLeft: {
-    top: -15,
-    left: -15,
+    top: -20,
+    left: -20,
   },
   topRight: {
-    top: -15,
-    right: -15,
+    top: -20,
+    right: -20,
   },
   bottomLeft: {
-    bottom: -15,
-    left: -15,
+    bottom: -20,
+    left: -20,
   },
   bottomRight: {
-    bottom: -15,
-    right: -15,
+    bottom: -20,
+    right: -20,
   },
   resizeHandleInner: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: '#fff',
-    borderWidth: 2,
+    borderWidth: 3,
     borderColor: '#25D366',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 5,
   },
   edgeHandle: {
     position: 'absolute',
@@ -620,42 +662,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   topEdge: {
-    top: -20,
+    top: -25,
     left: '50%',
-    marginLeft: -30,
-    width: 60,
-    height: 40,
+    marginLeft: -40,
+    width: 80,
+    height: 50,
   },
   bottomEdge: {
-    bottom: -20,
+    bottom: -25,
     left: '50%',
-    marginLeft: -30,
-    width: 60,
-    height: 40,
+    marginLeft: -40,
+    width: 80,
+    height: 50,
   },
   leftEdge: {
-    left: -20,
+    left: -25,
     top: '50%',
-    marginTop: -30,
-    width: 40,
-    height: 60,
+    marginTop: -40,
+    width: 50,
+    height: 80,
   },
   rightEdge: {
-    right: -20,
+    right: -25,
     top: '50%',
-    marginTop: -30,
-    width: 40,
-    height: 60,
+    marginTop: -40,
+    width: 50,
+    height: 80,
   },
   edgeHandleBar: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
+    width: 50,
+    height: 5,
+    borderRadius: 2.5,
     backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.25,
+    shadowRadius: 2,
+    elevation: 3,
   },
   edgeHandleBarVertical: {
-    width: 4,
-    height: 40,
+    width: 5,
+    height: 50,
   },
   bottomContainer: {
     position: 'absolute',
