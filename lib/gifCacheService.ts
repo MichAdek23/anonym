@@ -1,7 +1,7 @@
-import * as FileSystem from 'expo-file-system';
+import { documentDirectory, Directory, File } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const GIF_CACHE_DIR = `${FileSystem.documentDirectory}gif_cache/`;
+const GIF_CACHE_DIR_PATH = 'gif_cache/';
 const CACHE_INDEX_KEY = 'gif_cache_index';
 
 interface CachedGif {
@@ -15,16 +15,18 @@ interface CachedGif {
 class GifCacheService {
   private cacheIndex: Map<string, CachedGif> = new Map();
   private initialized = false;
+  private cacheDir: Directory;
+
+  constructor() {
+    this.cacheDir = new Directory(documentDirectory, GIF_CACHE_DIR_PATH);
+  }
 
   async initialize() {
     if (this.initialized) return;
 
     try {
-      const dirInfo = await FileSystem.getInfoAsync(GIF_CACHE_DIR);
-      if (!dirInfo.exists) {
-        await FileSystem.makeDirectoryAsync(GIF_CACHE_DIR, {
-          intermediates: true,
-        });
+      if (!(await this.cacheDir.exists())) {
+        await this.cacheDir.create();
       }
 
       const indexData = await AsyncStorage.getItem(CACHE_INDEX_KEY);
@@ -57,35 +59,39 @@ class GifCacheService {
 
     const cached = this.cacheIndex.get(id);
     if (cached) {
-      const fileInfo = await FileSystem.getInfoAsync(cached.localPath);
-      if (fileInfo.exists) {
-        return cached.localPath;
+      const file = new File(this.cacheDir, `${id}${cached.localPath.includes('.gif') ? '.gif' : '.webp'}`);
+      if (await file.exists()) {
+        return file.uri;
       }
     }
 
     try {
       const fileExtension = url.includes('.gif') ? '.gif' : '.webp';
-      const localPath = `${GIF_CACHE_DIR}${id}${fileExtension}`;
+      const fileName = `${id}${fileExtension}`;
+      const file = new File(this.cacheDir, fileName);
 
-      const downloadResult = await FileSystem.downloadAsync(url, localPath);
-
-      if (downloadResult.status === 200) {
-        const cachedItem: CachedGif = {
-          id,
-          url,
-          localPath,
-          type,
-          timestamp: Date.now(),
-        };
-
-        this.cacheIndex.set(id, cachedItem);
-        await this.saveIndex();
-
-        return localPath;
-      } else {
-        console.error('Failed to download GIF:', downloadResult.status);
+      const response = await fetch(url);
+      if (!response.ok) {
+        console.error('Failed to download GIF:', response.status);
         return url;
       }
+
+      const blob = await response.blob();
+      const arrayBuffer = await blob.arrayBuffer();
+      await file.write(arrayBuffer);
+
+      const cachedItem: CachedGif = {
+        id,
+        url,
+        localPath: file.uri,
+        type,
+        timestamp: Date.now(),
+      };
+
+      this.cacheIndex.set(id, cachedItem);
+      await this.saveIndex();
+
+      return file.uri;
     } catch (error) {
       console.error('Error caching GIF:', error);
       return url;
@@ -98,9 +104,11 @@ class GifCacheService {
     const cached = this.cacheIndex.get(id);
     if (!cached) return null;
 
-    const fileInfo = await FileSystem.getInfoAsync(cached.localPath);
-    if (fileInfo.exists) {
-      return cached.localPath;
+    const fileExtension = cached.localPath.includes('.gif') ? '.gif' : '.webp';
+    const file = new File(this.cacheDir, `${id}${fileExtension}`);
+
+    if (await file.exists()) {
+      return file.uri;
     }
 
     this.cacheIndex.delete(id);
@@ -119,12 +127,9 @@ class GifCacheService {
     await this.initialize();
 
     try {
-      const dirInfo = await FileSystem.getInfoAsync(GIF_CACHE_DIR);
-      if (dirInfo.exists) {
-        await FileSystem.deleteAsync(GIF_CACHE_DIR, { idempotent: true });
-        await FileSystem.makeDirectoryAsync(GIF_CACHE_DIR, {
-          intermediates: true,
-        });
+      if (await this.cacheDir.exists()) {
+        await this.cacheDir.delete();
+        await this.cacheDir.create();
       }
 
       this.cacheIndex.clear();
@@ -140,9 +145,11 @@ class GifCacheService {
 
     for (const cached of this.cacheIndex.values()) {
       try {
-        const fileInfo = await FileSystem.getInfoAsync(cached.localPath);
-        if (fileInfo.exists && 'size' in fileInfo) {
-          totalSize += fileInfo.size;
+        const fileExtension = cached.localPath.includes('.gif') ? '.gif' : '.webp';
+        const file = new File(this.cacheDir, `${cached.id}${fileExtension}`);
+        if (await file.exists()) {
+          const size = await file.size();
+          totalSize += size;
         }
       } catch (error) {
         console.error('Error getting file size:', error);
@@ -163,7 +170,11 @@ class GifCacheService {
 
     for (const item of toRemove) {
       try {
-        await FileSystem.deleteAsync(item.localPath, { idempotent: true });
+        const fileExtension = item.localPath.includes('.gif') ? '.gif' : '.webp';
+        const file = new File(this.cacheDir, `${item.id}${fileExtension}`);
+        if (await file.exists()) {
+          await file.delete();
+        }
         this.cacheIndex.delete(item.id);
       } catch (error) {
         console.error('Error removing cached GIF:', error);
