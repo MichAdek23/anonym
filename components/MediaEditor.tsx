@@ -198,6 +198,10 @@ export function MediaEditor({
 
   const handleSave = async () => {
     try {
+      if (mediaType === 'video') {
+        onSave(mediaUri);
+        return;
+      }
       if (viewShotRef.current) {
         const uri = await viewShotRef.current.capture();
         onSave(uri);
