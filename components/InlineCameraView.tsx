@@ -96,7 +96,20 @@ export function InlineCameraView({
   }, [onPhotoCapture, onClose]);
 
   const stopRecording = useCallback(() => {
+    if (!isRecording) {
+      return;
+    }
+
     if (recordingDuration < 1) {
+      setIsRecording(false);
+      setIsLocked(false);
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+        recordingTimerRef.current = null;
+      }
+      setRecordingDuration(0);
+      slideAnim.setValue(0);
+      lockOpacity.setValue(0);
       return;
     }
 
@@ -116,7 +129,7 @@ export function InlineCameraView({
     setRecordingDuration(0);
     slideAnim.setValue(0);
     lockOpacity.setValue(0);
-  }, [recordingDuration, slideAnim, lockOpacity]);
+  }, [isRecording, recordingDuration, slideAnim, lockOpacity]);
 
   stopRecordingRef.current = stopRecording;
 
