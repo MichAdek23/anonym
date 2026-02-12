@@ -359,7 +359,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             {showCropInstructions && (
               <View style={styles.cropInstructions}>
                 <Text style={styles.cropInstructionsText}>
-                  Drag center to move • Drag corners or edges to resize
+                  Drag box to move • Drag corners or edges to resize
                 </Text>
                 <TouchableOpacity onPress={() => setShowCropInstructions(false)}>
                   <Text style={styles.cropInstructionsClose}>Got it</Text>
@@ -386,14 +386,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                 <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '66.66%' }]} />
               </View>
 
-              <View style={styles.centerDragArea} {...centerDragResponder.panHandlers}>
-                <View style={styles.centerDragIcon}>
-                  <View style={styles.dragDot} />
-                  <View style={styles.dragDot} />
-                  <View style={styles.dragDot} />
-                  <View style={styles.dragDot} />
-                </View>
-              </View>
+              <View style={styles.centerDragArea} {...centerDragResponder.panHandlers} />
 
               <View style={[styles.resizeHandle, styles.topLeft]} {...topLeftResize.panHandlers}>
                 <View style={styles.resizeHandleInner} />
@@ -581,30 +574,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '50%',
     left: '50%',
-    marginTop: -30,
-    marginLeft: -30,
-    width: 60,
-    height: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  centerDragIcon: {
-    width: 32,
-    height: 32,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderRadius: 16,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 8,
-    gap: 4,
-  },
-  dragDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: 'rgba(37, 211, 102, 0.8)',
+    marginTop: -60,
+    marginLeft: -60,
+    width: 120,
+    height: 120,
   },
   cropGrid: {
     ...StyleSheet.absoluteFillObject,
