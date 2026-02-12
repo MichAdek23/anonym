@@ -331,14 +331,14 @@ export function MediaEditor({
             />
           )}
 
+          {renderStrokes()}
+
           {stickers.map((sticker) => (
             <MovableSticker key={sticker.id} sticker={sticker} />
           ))}
           {textElements.map((text) => (
             <MovableText key={text.id} textElement={text} />
           ))}
-
-          {renderStrokes()}
         </ViewShot>
 
         {isDrawing && (
