@@ -96,6 +96,10 @@ export function InlineCameraView({
   }, [onPhotoCapture, onClose]);
 
   const stopRecording = useCallback(() => {
+    if (recordingDuration < 1) {
+      return;
+    }
+
     if (cameraRef.current) {
       try {
         cameraRef.current.stopRecording();
@@ -112,7 +116,7 @@ export function InlineCameraView({
     setRecordingDuration(0);
     slideAnim.setValue(0);
     lockOpacity.setValue(0);
-  }, [slideAnim, lockOpacity]);
+  }, [recordingDuration, slideAnim, lockOpacity]);
 
   stopRecordingRef.current = stopRecording;
 
@@ -136,6 +140,8 @@ export function InlineCameraView({
 
         const video = await cameraRef.current.recordAsync({
           maxDuration: 60,
+          quality: '720p',
+          mute: false,
         });
 
         if (recordingTimerRef.current) {

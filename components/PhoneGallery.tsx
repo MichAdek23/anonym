@@ -55,12 +55,19 @@ export function PhoneGallery({
 
   const loadMedia = async (loadMore = false) => {
     if (!permission?.granted) {
-      const result = await requestPermission();
-      if (!result.granted) {
-        Alert.alert(
-          'Permission Required',
-          'Please grant media library access to select photos and videos.'
-        );
+      try {
+        const result = await requestPermission();
+        if (!result.granted) {
+          Alert.alert(
+            'Permission Required',
+            'Please grant media library access to select photos and videos.'
+          );
+          onClose();
+          return;
+        }
+      } catch (error) {
+        console.error('Permission error:', error);
+        Alert.alert('Error', 'Failed to request permissions. Please check app settings.');
         onClose();
         return;
       }
