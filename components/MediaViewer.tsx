@@ -9,20 +9,13 @@ import {
   Platform,
   FlatList,
   Text,
+  ScrollView,
 } from 'react-native';
 import { useState, useEffect, useRef } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import * as ScreenCapture from 'expo-screen-capture';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-  runOnJS,
-} from 'react-native-reanimated';
 
 const { width, height } = Dimensions.get('window');
 
@@ -119,20 +112,6 @@ export function MediaViewer({
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const mediaList = allMedia || [{ url: mediaUrl, type: mediaType }];
 
-  const translateY = useSharedValue(0);
-  const scale = useSharedValue(1);
-  const opacity = useSharedValue(1);
-  const controlsOpacity = useSharedValue(1);
-
-  useEffect(() => {
-    if (visible) {
-      translateY.value = 0;
-      scale.value = 1;
-      opacity.value = 1;
-      controlsOpacity.value = 1;
-    }
-  }, [visible]);
-
   useEffect(() => {
     if (visible && allMedia && initialIndex !== undefined) {
       setTimeout(() => {
@@ -183,107 +162,68 @@ export function MediaViewer({
     }
   };
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((event) => {
-      if (event.translationY > 0) {
-        translateY.value = event.translationY;
-        const progress = Math.min(event.translationY / 300, 1);
-        scale.value = 1 - progress * 0.2;
-        opacity.value = 1 - progress * 0.5;
-        controlsOpacity.value = 1 - progress * 2;
-      }
-    })
-    .onEnd((event) => {
-      if (event.translationY > 150) {
-        translateY.value = withTiming(height, { duration: 200 });
-        opacity.value = withTiming(0, { duration: 200 });
-        runOnJS(onClose)();
-      } else {
-        translateY.value = withSpring(0);
-        scale.value = withSpring(1);
-        opacity.value = withSpring(1);
-        controlsOpacity.value = withSpring(1);
-      }
-    });
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }, { scale: scale.value }],
-  }));
-
-  const animatedBackgroundStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
-
-  const animatedControlsStyle = useAnimatedStyle(() => ({
-    opacity: controlsOpacity.value,
-  }));
-
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Animated.View style={[styles.container, animatedBackgroundStyle]}>
-        <Animated.View style={animatedControlsStyle}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <View style={styles.closeButtonCircle}>
-              <X size={24} color="#fff" />
+      <View style={styles.container}>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <View style={styles.closeButtonCircle}>
+            <X size={24} color="#fff" />
+          </View>
+        </TouchableOpacity>
+
+        {mediaList.length > 1 && (
+          <View style={styles.counterContainer}>
+            <Text style={styles.counterText}>
+              {currentIndex + 1} / {mediaList.length}
+            </Text>
+          </View>
+        )}
+
+        {mediaList.length > 1 && currentIndex > 0 && (
+          <TouchableOpacity style={styles.navButtonLeft} onPress={goToPrevious}>
+            <View style={styles.navButtonCircle}>
+              <ChevronLeft size={32} color="#fff" />
             </View>
           </TouchableOpacity>
+        )}
 
-          {mediaList.length > 1 && (
-            <View style={styles.counterContainer}>
-              <Text style={styles.counterText}>
-                {currentIndex + 1} / {mediaList.length}
-              </Text>
+        {mediaList.length > 1 && currentIndex < mediaList.length - 1 && (
+          <TouchableOpacity style={styles.navButtonRight} onPress={goToNext}>
+            <View style={styles.navButtonCircle}>
+              <ChevronRight size={32} color="#fff" />
             </View>
-          )}
+          </TouchableOpacity>
+        )}
 
-          {mediaList.length > 1 && currentIndex > 0 && (
-            <TouchableOpacity style={styles.navButtonLeft} onPress={goToPrevious}>
-              <View style={styles.navButtonCircle}>
-                <ChevronLeft size={32} color="#fff" />
-              </View>
-            </TouchableOpacity>
-          )}
-
-          {mediaList.length > 1 && currentIndex < mediaList.length - 1 && (
-            <TouchableOpacity style={styles.navButtonRight} onPress={goToNext}>
-              <View style={styles.navButtonCircle}>
-                <ChevronRight size={32} color="#fff" />
-              </View>
-            </TouchableOpacity>
-          )}
-        </Animated.View>
-
-        <GestureDetector gesture={panGesture}>
-          <Animated.View style={[{ flex: 1 }, animatedStyle]}>
-            <FlatList
-              ref={flatListRef}
-              data={mediaList}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item, index) => `${item.url}-${index}`}
-              renderItem={({ item, index }) => (
-                <MediaItemComponent item={item} isActive={index === currentIndex} />
-              )}
-              onScroll={handleScroll}
-              scrollEventThrottle={16}
-              getItemLayout={(data, index) => ({
-                length: width,
-                offset: width * index,
-                index,
-              })}
-              onScrollToIndexFailed={(info) => {
-                setTimeout(() => {
-                  flatListRef.current?.scrollToIndex({
-                    index: info.index,
-                    animated: false,
-                  });
-                }, 100);
-              }}
-            />
-          </Animated.View>
-        </GestureDetector>
-      </Animated.View>
+        <View style={{ flex: 1 }}>
+          <FlatList
+            ref={flatListRef}
+            data={mediaList}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item, index) => `${item.url}-${index}`}
+            renderItem={({ item, index }) => (
+              <MediaItemComponent item={item} isActive={index === currentIndex} />
+            )}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
+            getItemLayout={(data, index) => ({
+              length: width,
+              offset: width * index,
+              index,
+            })}
+            onScrollToIndexFailed={(info) => {
+              setTimeout(() => {
+                flatListRef.current?.scrollToIndex({
+                  index: info.index,
+                  animated: false,
+                });
+              }, 100);
+            }}
+          />
+        </View>
+      </View>
     </Modal>
   );
 }
