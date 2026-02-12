@@ -38,6 +38,7 @@ export function ShareableMessage({
   const [sharing, setSharing] = useState(false);
   const screenshotRef = useRef<View>(null);
   const [captureMode, setCaptureMode] = useState(false);
+  const [mediaReady, setMediaReady] = useState(false);
 
   const handleLongPress = () => {
     setMenuVisible(true);
@@ -56,9 +57,28 @@ export function ShareableMessage({
 
     try {
       setSharing(true);
+      setMediaReady(false);
       setCaptureMode(true);
 
-      await new Promise(resolve => setTimeout(resolve, 100));
+      const hasMedia = message.media_url && message.media_type;
+
+      if (hasMedia) {
+        await new Promise(resolve => {
+          const checkInterval = setInterval(() => {
+            if (mediaReady) {
+              clearInterval(checkInterval);
+              resolve(true);
+            }
+          }, 100);
+
+          setTimeout(() => {
+            clearInterval(checkInterval);
+            resolve(true);
+          }, 5000);
+        });
+      } else {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
 
       if (screenshotRef.current) {
         const uri = await captureRef(screenshotRef.current, {
@@ -81,6 +101,7 @@ export function ShareableMessage({
     } finally {
       setCaptureMode(false);
       setSharing(false);
+      setMediaReady(false);
     }
   };
 
@@ -112,6 +133,7 @@ export function ShareableMessage({
                 onReactionSelect={onReactionSelect}
                 onMediaPress={onMediaPress}
                 neutral={true}
+                onMediaLoaded={() => setMediaReady(true)}
               />
             </ScreenshotWrapper>
           </View>

@@ -9,6 +9,7 @@ interface MessageContentProps {
   onReactionSelect?: (messageId: string, emoji: string) => void;
   onMediaPress?: () => void;
   neutral?: boolean;
+  onMediaLoaded?: () => void;
 }
 
 function formatTime(dateString: string): string {
@@ -29,6 +30,7 @@ export function MessageContent({
   onReactionSelect,
   onMediaPress,
   neutral = false,
+  onMediaLoaded,
 }: MessageContentProps) {
   const messageStyle = neutral
     ? styles.neutralMessage
@@ -59,6 +61,7 @@ export function MessageContent({
             mediaUrl={message.media_url}
             mediaType={message.media_type}
             onPress={onMediaPress || (() => {})}
+            onMediaLoaded={onMediaLoaded}
           />
           {isUploading && (
             <View style={styles.uploadingOverlay}>
