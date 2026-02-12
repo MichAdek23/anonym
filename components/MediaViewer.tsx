@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useState, useEffect, useRef } from 'react';
 import { Video, ResizeMode } from 'expo-av';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import * as ScreenCapture from 'expo-screen-capture';
 
@@ -138,22 +138,6 @@ export function MediaViewer({
     };
   }, [visible]);
 
-  const goToPrevious = () => {
-    if (currentIndex > 0) {
-      const newIndex = currentIndex - 1;
-      flatListRef.current?.scrollToIndex({ index: newIndex, animated: true });
-      setCurrentIndex(newIndex);
-    }
-  };
-
-  const goToNext = () => {
-    if (currentIndex < mediaList.length - 1) {
-      const newIndex = currentIndex + 1;
-      flatListRef.current?.scrollToIndex({ index: newIndex, animated: true });
-      setCurrentIndex(newIndex);
-    }
-  };
-
   const handleScroll = (event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / width);
@@ -177,22 +161,6 @@ export function MediaViewer({
               {currentIndex + 1} / {mediaList.length}
             </Text>
           </View>
-        )}
-
-        {mediaList.length > 1 && currentIndex > 0 && (
-          <TouchableOpacity style={styles.navButtonLeft} onPress={goToPrevious}>
-            <View style={styles.navButtonCircle}>
-              <ChevronLeft size={32} color="#fff" />
-            </View>
-          </TouchableOpacity>
-        )}
-
-        {mediaList.length > 1 && currentIndex < mediaList.length - 1 && (
-          <TouchableOpacity style={styles.navButtonRight} onPress={goToNext}>
-            <View style={styles.navButtonCircle}>
-              <ChevronRight size={32} color="#fff" />
-            </View>
-          </TouchableOpacity>
         )}
 
         <View style={{ flex: 1 }}>
@@ -278,28 +246,6 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     position: 'absolute',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  navButtonLeft: {
-    position: 'absolute',
-    left: 20,
-    top: '50%',
-    marginTop: -25,
-    zIndex: 10,
-  },
-  navButtonRight: {
-    position: 'absolute',
-    right: 20,
-    top: '50%',
-    marginTop: -25,
-    zIndex: 10,
-  },
-  navButtonCircle: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
   },
