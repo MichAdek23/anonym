@@ -56,6 +56,8 @@ export function InlineCameraView({
   const stopRecordingRef = useRef<(() => void) | null>(null);
   const recordingActiveRef = useRef(false);
   const cancelledEarlyRef = useRef(false);
+  const isLockedRef = useRef(false);
+  const recordingDurationRef = useRef(0);
 
   useEffect(() => {
     if (!visible) {
@@ -100,6 +102,8 @@ export function InlineCameraView({
   const resetRecordingState = useCallback(() => {
     setIsRecording(false);
     setIsLocked(false);
+    isLockedRef.current = false;
+    recordingDurationRef.current = 0;
     if (recordingTimerRef.current) {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
@@ -110,21 +114,21 @@ export function InlineCameraView({
   }, [slideAnim, lockOpacity]);
 
   const stopRecording = useCallback(() => {
-    if (!isRecording) {
+    if (!recordingActiveRef.current) {
       return;
     }
 
-    if (recordingDuration < 1) {
+    if (recordingDurationRef.current < 1) {
       cancelledEarlyRef.current = true;
     }
 
-    if (cameraRef.current && recordingActiveRef.current) {
+    if (cameraRef.current) {
       try {
         cameraRef.current.stopRecording();
       } catch (_) {}
     }
     resetRecordingState();
-  }, [isRecording, recordingDuration, resetRecordingState]);
+  }, [resetRecordingState]);
 
   stopRecordingRef.current = stopRecording;
 
@@ -149,7 +153,11 @@ export function InlineCameraView({
         setRecordingDuration(0);
 
         recordingTimerRef.current = setInterval(() => {
-          setRecordingDuration((prev) => Math.min(prev + 1, 60));
+          setRecordingDuration((prev) => {
+            const next = Math.min(prev + 1, 60);
+            recordingDurationRef.current = next;
+            return next;
+          });
         }, 1000);
 
         const video = await cameraRef.current.recordAsync({
@@ -175,6 +183,11 @@ export function InlineCameraView({
     }
   }, [isRecording, micPermission, requestMicPermission, onVideoCapture, onClose, resetRecordingState]);
 
+  const takePictureRef = useRef(takePicture);
+  takePictureRef.current = takePicture;
+  const startRecordingRef = useRef(startRecording);
+  startRecordingRef.current = startRecording;
+
   const panResponder = useMemo(
     () =>
       PanResponder.create({
@@ -182,7 +195,7 @@ export function InlineCameraView({
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: () => {
           longPressTimerRef.current = setTimeout(() => {
-            startRecording();
+            startRecordingRef.current();
             Animated.timing(lockOpacity, {
               toValue: 1,
               duration: 200,
@@ -191,12 +204,13 @@ export function InlineCameraView({
           }, 300);
         },
         onPanResponderMove: (_, gestureState) => {
-          if (isRecording && !isLocked) {
+          if (recordingActiveRef.current && !isLockedRef.current) {
             const slideDistance = Math.min(Math.max(gestureState.dx, 0), 100);
             slideAnim.setValue(slideDistance);
 
             if (gestureState.dx > 80) {
               setIsLocked(true);
+              isLockedRef.current = true;
               Animated.parallel([
                 Animated.spring(slideAnim, {
                   toValue: 100,
@@ -216,10 +230,10 @@ export function InlineCameraView({
             clearTimeout(longPressTimerRef.current);
           }
 
-          if (!isRecording) {
-            takePicture();
-          } else if (!isLocked) {
-            stopRecording();
+          if (!recordingActiveRef.current) {
+            takePictureRef.current();
+          } else if (!isLockedRef.current) {
+            stopRecordingRef.current?.();
             Animated.parallel([
               Animated.timing(slideAnim, {
                 toValue: 0,
@@ -235,7 +249,7 @@ export function InlineCameraView({
           }
         },
       }),
-    [isRecording, isLocked, takePicture, startRecording, stopRecording, slideAnim, lockOpacity]
+    [slideAnim, lockOpacity]
   );
 
   if (!permission) {
