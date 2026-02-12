@@ -8,6 +8,8 @@ import {
   Platform,
   Dimensions,
   Alert,
+  Animated,
+  PanResponder,
 } from 'react-native';
 import { CameraView, CameraType, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import {
@@ -18,6 +20,8 @@ import {
   Video as VideoIcon,
   Circle,
   StopCircle,
+  Lock,
+  ChevronRight,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 
@@ -44,10 +48,13 @@ export function InlineCameraView({
   const [permission, requestPermission] = useCameraPermissions();
   const [micPermission, requestMicPermission] = useMicrophonePermissions();
   const [isRecording, setIsRecording] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const cameraRef = useRef<any>(null);
-  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+  const lockOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!visible) {
@@ -55,6 +62,9 @@ export function InlineCameraView({
         stopRecording();
       }
       setRecordingDuration(0);
+      setIsLocked(false);
+      slideAnim.setValue(0);
+      lockOpacity.setValue(0);
     }
   }, [visible]);
 
@@ -68,6 +78,67 @@ export function InlineCameraView({
       }
     };
   }, []);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        longPressTimerRef.current = setTimeout(() => {
+          startRecording();
+          Animated.timing(lockOpacity, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }).start();
+        }, 300);
+      },
+      onPanResponderMove: (_, gestureState) => {
+        if (isRecording && !isLocked) {
+          const slideDistance = Math.min(Math.max(gestureState.dx, 0), 100);
+          slideAnim.setValue(slideDistance);
+
+          if (gestureState.dx > 80) {
+            setIsLocked(true);
+            Animated.parallel([
+              Animated.spring(slideAnim, {
+                toValue: 100,
+                useNativeDriver: true,
+              }),
+              Animated.timing(lockOpacity, {
+                toValue: 0,
+                duration: 200,
+                useNativeDriver: true,
+              }),
+            ]).start();
+          }
+        }
+      },
+      onPanResponderRelease: () => {
+        if (longPressTimerRef.current) {
+          clearTimeout(longPressTimerRef.current);
+        }
+
+        if (!isRecording) {
+          takePicture();
+        } else if (!isLocked) {
+          stopRecording();
+          Animated.parallel([
+            Animated.timing(slideAnim, {
+              toValue: 0,
+              duration: 200,
+              useNativeDriver: true,
+            }),
+            Animated.timing(lockOpacity, {
+              toValue: 0,
+              duration: 200,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+      },
+    })
+  ).current;
 
   if (!permission) {
     return null;
@@ -154,28 +225,16 @@ export function InlineCameraView({
     if (cameraRef.current && isRecording) {
       cameraRef.current.stopRecording();
       setIsRecording(false);
+      setIsLocked(false);
       if (recordingTimerRef.current) {
         clearInterval(recordingTimerRef.current);
       }
       setRecordingDuration(0);
+      slideAnim.setValue(0);
+      lockOpacity.setValue(0);
     }
   };
 
-  const handleCaptureButtonPressIn = () => {
-    longPressTimerRef.current = setTimeout(() => {
-      startRecording();
-    }, 300);
-  };
-
-  const handleCaptureButtonPressOut = () => {
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-    }
-
-    if (!isRecording) {
-      takePicture();
-    }
-  };
 
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -213,17 +272,43 @@ export function InlineCameraView({
               <ImageIcon size={32} color="#fff" />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.captureButton, isRecording && styles.captureButtonRecording]}
-              onPressIn={handleCaptureButtonPressIn}
-              onPressOut={handleCaptureButtonPressOut}
-              disabled={isRecording && recordingDuration >= 60}>
-              {isRecording ? (
-                <StopCircle size={60} color="#ff3b30" fill="#ff3b30" />
-              ) : (
-                <Circle size={70} color="#fff" strokeWidth={4} />
+            <View style={styles.captureContainer}>
+              {isRecording && !isLocked && (
+                <Animated.View
+                  style={[
+                    styles.lockIndicator,
+                    {
+                      opacity: lockOpacity,
+                      transform: [{ translateX: slideAnim }],
+                    },
+                  ]}>
+                  <ChevronRight size={24} color="#fff" />
+                  <Lock size={24} color="#fff" />
+                </Animated.View>
               )}
-            </TouchableOpacity>
+
+              <Animated.View
+                {...panResponder.panHandlers}
+                style={[
+                  styles.captureButton,
+                  isRecording && styles.captureButtonRecording,
+                  isRecording && !isLocked && {
+                    transform: [{ translateX: slideAnim }],
+                  },
+                ]}>
+                {isRecording ? (
+                  isLocked ? (
+                    <TouchableOpacity onPress={stopRecording} style={styles.stopButton}>
+                      <StopCircle size={60} color="#ff3b30" fill="#ff3b30" />
+                    </TouchableOpacity>
+                  ) : (
+                    <StopCircle size={60} color="#ff3b30" fill="#ff3b30" />
+                  )
+                ) : (
+                  <Circle size={70} color="#fff" strokeWidth={4} />
+                )}
+              </Animated.View>
+            </View>
 
             <TouchableOpacity
               style={styles.galleryButton}
@@ -235,9 +320,20 @@ export function InlineCameraView({
             </TouchableOpacity>
           </View>
 
+          {isLocked && (
+            <View style={styles.lockedIndicator}>
+              <Lock size={20} color="#fff" />
+              <Text style={styles.lockedText}>Recording locked</Text>
+            </View>
+          )}
+
           <View style={styles.instructions}>
             <Text style={styles.instructionsText}>
-              {isRecording ? 'Release to stop recording' : 'Tap for photo, hold for video'}
+              {isRecording
+                ? isLocked
+                  ? 'Tap button to stop'
+                  : 'Slide right to lock'
+                : 'Tap for photo, hold for video'}
             </Text>
           </View>
         </CameraView>
@@ -341,6 +437,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     borderRadius: 30,
   },
+  captureContainer: {
+    position: 'relative',
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   captureButton: {
     width: 80,
     height: 80,
@@ -349,6 +452,40 @@ const styles = StyleSheet.create({
   },
   captureButtonRecording: {
     backgroundColor: 'transparent',
+  },
+  stopButton: {
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockIndicator: {
+    position: 'absolute',
+    left: -120,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 25,
+    gap: 8,
+  },
+  lockedIndicator: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 110 : 90,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(76, 175, 80, 0.9)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 8,
+  },
+  lockedText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   instructions: {
     position: 'absolute',

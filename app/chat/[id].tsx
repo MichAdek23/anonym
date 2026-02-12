@@ -52,6 +52,7 @@ import { MediaPickerModal } from '@/components/MediaPickerModal';
 import { StickerPicker } from '@/components/StickerPicker';
 import { GifPicker } from '@/components/GifPicker';
 import { InlineCameraView } from '@/components/InlineCameraView';
+import { MediaEditor } from '@/components/MediaEditor';
 
 interface MessageItemProps {
   item: Message;
@@ -207,6 +208,8 @@ export default function ChatScreen() {
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
+  const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
+  const [editorMedia, setEditorMedia] = useState<{ uri: string; type: 'image' | 'video' } | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -475,8 +478,8 @@ export default function ChatScreen() {
     setMediaPickerVisible(false);
     const image = await MediaService.pickImage();
     if (image) {
-      setPreviewMedia({ uri: image.uri, type: 'image' });
-      setPreviewVisible(true);
+      setEditorMedia({ uri: image.uri, type: 'image' });
+      setMediaEditorVisible(true);
     }
   };
 
@@ -484,8 +487,8 @@ export default function ChatScreen() {
     setMediaPickerVisible(false);
     const video = await MediaService.pickVideo();
     if (video) {
-      setPreviewMedia({ uri: video.uri, type: 'video' });
-      setPreviewVisible(true);
+      setEditorMedia({ uri: video.uri, type: 'video' });
+      setMediaEditorVisible(true);
     }
   };
 
@@ -1009,16 +1012,33 @@ export default function ChatScreen() {
         visible={inlineCameraVisible}
         onClose={() => setInlineCameraVisible(false)}
         onPhotoCapture={(uri) => {
-          setPreviewMedia({ uri, type: 'image' });
-          setPreviewVisible(true);
+          setEditorMedia({ uri, type: 'image' });
+          setMediaEditorVisible(true);
         }}
         onVideoCapture={(uri) => {
-          setPreviewMedia({ uri, type: 'video' });
-          setPreviewVisible(true);
+          setEditorMedia({ uri, type: 'video' });
+          setMediaEditorVisible(true);
         }}
         onGalleryImage={handleImagePick}
         onGalleryVideo={handleVideoPick}
       />
+
+      {editorMedia && (
+        <MediaEditor
+          visible={mediaEditorVisible}
+          mediaUri={editorMedia.uri}
+          mediaType={editorMedia.type}
+          onClose={() => {
+            setMediaEditorVisible(false);
+            setEditorMedia(null);
+          }}
+          onSave={(editedUri) => {
+            setMediaEditorVisible(false);
+            setPreviewMedia({ uri: editedUri, type: editorMedia.type });
+            setPreviewVisible(true);
+          }}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }
