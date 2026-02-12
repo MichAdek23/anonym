@@ -38,7 +38,8 @@ interface GiphyGif {
 
 type ContentType = 'gifs' | 'stickers';
 
-const GIPHY_API_KEY = process.env.EXPO_PUBLIC_GIPHY_API_KEY;
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const { width } = Dimensions.get('window');
 const COLUMN_COUNT = 2;
 const IMAGE_SIZE = (width - 80) / COLUMN_COUNT;
@@ -74,19 +75,25 @@ export function GifPicker({
   };
 
   const fetchTrending = async () => {
-    if (!GIPHY_API_KEY) {
-      console.error('Giphy API key not configured');
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      console.error('Supabase configuration not found');
       return;
     }
 
     setLoading(true);
     try {
       const endpoint =
-        contentType === 'gifs'
-          ? `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=50&rating=g`
-          : `https://api.giphy.com/v1/stickers/trending?api_key=${GIPHY_API_KEY}&limit=50&rating=g`;
+        contentType === 'gifs' ? 'gifs/trending' : 'stickers/trending';
 
-      const response = await fetch(endpoint);
+      const url = `${SUPABASE_URL}/functions/v1/giphy-proxy?endpoint=${encodeURIComponent(
+        endpoint
+      )}&limit=50&rating=g`;
+
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      });
       const data = await response.json();
       setGifs(data.data || []);
     } catch (error) {
@@ -97,8 +104,8 @@ export function GifPicker({
   };
 
   const searchContent = async (query: string) => {
-    if (!GIPHY_API_KEY) {
-      console.error('Giphy API key not configured');
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      console.error('Supabase configuration not found');
       return;
     }
 
@@ -110,15 +117,17 @@ export function GifPicker({
     setLoading(true);
     try {
       const endpoint =
-        contentType === 'gifs'
-          ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(
-              query
-            )}&limit=50&rating=g`
-          : `https://api.giphy.com/v1/stickers/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(
-              query
-            )}&limit=50&rating=g`;
+        contentType === 'gifs' ? 'gifs/search' : 'stickers/search';
 
-      const response = await fetch(endpoint);
+      const url = `${SUPABASE_URL}/functions/v1/giphy-proxy?endpoint=${encodeURIComponent(
+        endpoint
+      )}&q=${encodeURIComponent(query)}&limit=50&rating=g`;
+
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      });
       const data = await response.json();
       setGifs(data.data || []);
     } catch (error) {
@@ -227,11 +236,11 @@ export function GifPicker({
               />
             </View>
 
-            {!GIPHY_API_KEY ? (
+            {(!SUPABASE_URL || !SUPABASE_ANON_KEY) ? (
               <View style={styles.errorContainer}>
-                <Text style={styles.errorText}>Giphy API key not configured</Text>
+                <Text style={styles.errorText}>Configuration error</Text>
                 <Text style={styles.errorSubtext}>
-                  Add EXPO_PUBLIC_GIPHY_API_KEY to your .env file
+                  Supabase configuration not found
                 </Text>
               </View>
             ) : (
