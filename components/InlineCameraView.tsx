@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -174,30 +174,55 @@ export function InlineCameraView({
     }
   };
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => {
-        longPressTimerRef.current = setTimeout(() => {
-          startRecording();
-          Animated.timing(lockOpacity, {
-            toValue: 1,
-            duration: 200,
-            useNativeDriver: true,
-          }).start();
-        }, 300);
-      },
-      onPanResponderMove: (_, gestureState) => {
-        if (isRecording && !isLocked) {
-          const slideDistance = Math.min(Math.max(gestureState.dx, 0), 100);
-          slideAnim.setValue(slideDistance);
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          longPressTimerRef.current = setTimeout(() => {
+            startRecording();
+            Animated.timing(lockOpacity, {
+              toValue: 1,
+              duration: 200,
+              useNativeDriver: true,
+            }).start();
+          }, 300);
+        },
+        onPanResponderMove: (_, gestureState) => {
+          if (isRecording && !isLocked) {
+            const slideDistance = Math.min(Math.max(gestureState.dx, 0), 100);
+            slideAnim.setValue(slideDistance);
 
-          if (gestureState.dx > 80) {
-            setIsLocked(true);
+            if (gestureState.dx > 80) {
+              setIsLocked(true);
+              Animated.parallel([
+                Animated.spring(slideAnim, {
+                  toValue: 100,
+                  useNativeDriver: true,
+                }),
+                Animated.timing(lockOpacity, {
+                  toValue: 0,
+                  duration: 200,
+                  useNativeDriver: true,
+                }),
+              ]).start();
+            }
+          }
+        },
+        onPanResponderRelease: () => {
+          if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current);
+          }
+
+          if (!isRecording) {
+            takePicture();
+          } else if (!isLocked) {
+            stopRecording();
             Animated.parallel([
-              Animated.spring(slideAnim, {
-                toValue: 100,
+              Animated.timing(slideAnim, {
+                toValue: 0,
+                duration: 200,
                 useNativeDriver: true,
               }),
               Animated.timing(lockOpacity, {
@@ -207,33 +232,10 @@ export function InlineCameraView({
               }),
             ]).start();
           }
-        }
-      },
-      onPanResponderRelease: () => {
-        if (longPressTimerRef.current) {
-          clearTimeout(longPressTimerRef.current);
-        }
-
-        if (!isRecording) {
-          takePicture();
-        } else if (!isLocked) {
-          stopRecording();
-          Animated.parallel([
-            Animated.timing(slideAnim, {
-              toValue: 0,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-            Animated.timing(lockOpacity, {
-              toValue: 0,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-          ]).start();
-        }
-      },
-    })
-  ).current;
+        },
+      }),
+    [isRecording, isLocked]
+  );
 
 
   const formatDuration = (seconds: number) => {
