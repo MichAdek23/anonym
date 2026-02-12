@@ -9,7 +9,7 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
-import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
+import { CameraView, CameraType, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import {
   X,
   Camera as CameraIcon,
@@ -42,6 +42,7 @@ export function InlineCameraView({
 }: InlineCameraViewProps) {
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
+  const [micPermission, requestMicPermission] = useMicrophonePermissions();
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const cameraRef = useRef<any>(null);
@@ -110,6 +111,14 @@ export function InlineCameraView({
   const startRecording = async () => {
     if (cameraRef.current && !isRecording) {
       try {
+        if (!micPermission?.granted) {
+          const result = await requestMicPermission();
+          if (!result.granted) {
+            Alert.alert('Microphone Permission Required', 'Please grant microphone permission to record videos.');
+            return;
+          }
+        }
+
         setIsRecording(true);
         setRecordingDuration(0);
 
