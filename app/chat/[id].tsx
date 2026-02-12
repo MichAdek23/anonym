@@ -51,6 +51,7 @@ import { MessageContent } from '@/components/MessageContent';
 import { MediaPickerModal } from '@/components/MediaPickerModal';
 import { StickerPicker } from '@/components/StickerPicker';
 import { GifPicker } from '@/components/GifPicker';
+import { InlineCameraView } from '@/components/InlineCameraView';
 
 interface MessageItemProps {
   item: Message;
@@ -205,6 +206,7 @@ export default function ChatScreen() {
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -915,15 +917,24 @@ export default function ChatScreen() {
             style={styles.attachButton}>
             <Paperclip size={22} color="#4CAF50" />
           </TouchableOpacity>
-          <TextInput
-            style={styles.input}
-            value={inputText}
-            onChangeText={setInputText}
-            placeholder="Type a message..."
-            placeholderTextColor="#666"
-            multiline
-            onFocus={handleInputFocus}
-          />
+          <View style={styles.inputWrapper}>
+            <TextInput
+              style={styles.input}
+              value={inputText}
+              onChangeText={setInputText}
+              placeholder="Type a message..."
+              placeholderTextColor="#666"
+              multiline
+              onFocus={handleInputFocus}
+            />
+            {!inputText.trim() && (
+              <TouchableOpacity
+                style={styles.cameraIconButton}
+                onPress={() => setInlineCameraVisible(true)}>
+                <Camera size={22} color="#4CAF50" />
+              </TouchableOpacity>
+            )}
+          </View>
           <TouchableOpacity
             style={styles.sendButton}
             onPress={handleSend}
@@ -992,6 +1003,21 @@ export default function ChatScreen() {
         visible={gifPickerVisible}
         onClose={() => setGifPickerVisible(false)}
         onSelectGif={handleGifSelect}
+      />
+
+      <InlineCameraView
+        visible={inlineCameraVisible}
+        onClose={() => setInlineCameraVisible(false)}
+        onPhotoCapture={(uri) => {
+          setPreviewMedia({ uri, type: 'image' });
+          setPreviewVisible(true);
+        }}
+        onVideoCapture={(uri) => {
+          setPreviewMedia({ uri, type: 'video' });
+          setPreviewVisible(true);
+        }}
+        onGalleryImage={handleImagePick}
+        onGalleryVideo={handleVideoPick}
       />
     </KeyboardAvoidingView>
   );
@@ -1170,6 +1196,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 12,
   },
+  inputWrapper: {
+    flex: 1,
+    position: 'relative',
+    justifyContent: 'center',
+  },
   input: {
     flex: 1,
     backgroundColor: '#0a0a0a',
@@ -1177,10 +1208,17 @@ const styles = StyleSheet.create({
     borderColor: '#333',
     borderRadius: 20,
     paddingHorizontal: 16,
+    paddingRight: 48,
     paddingVertical: 10,
     fontSize: 16,
     color: '#fff',
     maxHeight: 100,
+  },
+  cameraIconButton: {
+    position: 'absolute',
+    right: 12,
+    bottom: 10,
+    padding: 4,
   },
   sendButton: {
     backgroundColor: '#4CAF50',
