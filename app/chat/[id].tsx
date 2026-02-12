@@ -53,6 +53,7 @@ import { StickerPicker } from '@/components/StickerPicker';
 import { GifPicker } from '@/components/GifPicker';
 import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
+import { ChatMediaGallery } from '@/components/ChatMediaGallery';
 
 interface MessageItemProps {
   item: Message;
@@ -210,6 +211,7 @@ export default function ChatScreen() {
   const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
   const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
   const [editorMedia, setEditorMedia] = useState<{ uri: string; type: 'image' | 'video' } | null>(null);
+  const [chatGalleryVisible, setChatGalleryVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -1012,15 +1014,36 @@ export default function ChatScreen() {
         visible={inlineCameraVisible}
         onClose={() => setInlineCameraVisible(false)}
         onPhotoCapture={(uri) => {
+          setInlineCameraVisible(false);
           setEditorMedia({ uri, type: 'image' });
           setMediaEditorVisible(true);
         }}
         onVideoCapture={(uri) => {
+          setInlineCameraVisible(false);
           setEditorMedia({ uri, type: 'video' });
           setMediaEditorVisible(true);
         }}
-        onGalleryImage={handleImagePick}
-        onGalleryVideo={handleVideoPick}
+        onOpenGallery={() => {
+          setInlineCameraVisible(false);
+          setChatGalleryVisible(true);
+        }}
+      />
+
+      <ChatMediaGallery
+        visible={chatGalleryVisible}
+        onClose={() => setChatGalleryVisible(false)}
+        roomId={id}
+        messages={messages}
+        onImageSelect={(uri) => {
+          setChatGalleryVisible(false);
+          setEditorMedia({ uri, type: 'image' });
+          setMediaEditorVisible(true);
+        }}
+        onVideoSelect={(uri) => {
+          setChatGalleryVisible(false);
+          setEditorMedia({ uri, type: 'video' });
+          setMediaEditorVisible(true);
+        }}
       />
 
       {editorMedia && (

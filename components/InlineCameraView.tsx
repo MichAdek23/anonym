@@ -32,8 +32,7 @@ interface InlineCameraViewProps {
   onClose: () => void;
   onPhotoCapture: (uri: string) => void;
   onVideoCapture: (uri: string) => void;
-  onGalleryImage: () => void;
-  onGalleryVideo: () => void;
+  onOpenGallery: () => void;
 }
 
 export function InlineCameraView({
@@ -41,8 +40,7 @@ export function InlineCameraView({
   onClose,
   onPhotoCapture,
   onVideoCapture,
-  onGalleryImage,
-  onGalleryVideo,
+  onOpenGallery,
 }: InlineCameraViewProps) {
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
@@ -133,15 +131,7 @@ export function InlineCameraView({
         setRecordingDuration(0);
 
         recordingTimerRef.current = setInterval(() => {
-          setRecordingDuration((prev) => {
-            if (prev >= 59) {
-              if (stopRecordingRef.current) {
-                stopRecordingRef.current();
-              }
-              return 60;
-            }
-            return prev + 1;
-          });
+          setRecordingDuration((prev) => Math.min(prev + 1, 60));
         }, 1000);
 
         const video = await cameraRef.current.recordAsync({
@@ -292,10 +282,7 @@ export function InlineCameraView({
           <View style={styles.controls}>
             <TouchableOpacity
               style={styles.galleryButton}
-              onPress={() => {
-                onClose();
-                onGalleryImage();
-              }}>
+              onPress={onOpenGallery}>
               <ImageIcon size={32} color="#fff" />
             </TouchableOpacity>
 
@@ -337,14 +324,7 @@ export function InlineCameraView({
               </Animated.View>
             </View>
 
-            <TouchableOpacity
-              style={styles.galleryButton}
-              onPress={() => {
-                onClose();
-                onGalleryVideo();
-              }}>
-              <VideoIcon size={32} color="#fff" />
-            </TouchableOpacity>
+            <View style={styles.galleryButton} />
           </View>
 
           {isLocked && (
