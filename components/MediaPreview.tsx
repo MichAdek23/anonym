@@ -38,6 +38,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const [cropMode, setCropMode] = useState(false);
   const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
   const [cropArea, setCropArea] = useState({ x: 50, y: 100, width: 300, height: 300 });
+  const [showCropInstructions, setShowCropInstructions] = useState(true);
 
   useEffect(() => {
     if (visible && type === 'image' && !initialCompression) {
@@ -63,12 +64,13 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
           scaledWidth = displayHeight * imageAspect;
         }
 
-        const cropSize = Math.min(scaledWidth, scaledHeight) * 0.7;
+        const cropWidth = Math.min(scaledWidth * 0.8, displayWidth * 0.85);
+        const cropHeight = Math.min(scaledHeight * 0.7, displayHeight * 0.7);
         setCropArea({
-          x: (displayWidth - cropSize) / 2,
-          y: (displayHeight - cropSize) / 2,
-          width: cropSize,
-          height: cropSize,
+          x: (displayWidth - cropWidth) / 2,
+          y: (displayHeight - cropHeight) / 2,
+          width: cropWidth,
+          height: cropHeight,
         });
       });
     }
@@ -114,6 +116,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
   const startCropMode = () => {
     setCropMode(true);
+    setShowCropInstructions(true);
   };
 
   const applyCrop = async () => {
@@ -121,6 +124,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
     setProcessing(true);
     setCropMode(false);
+    setShowCropInstructions(false);
 
     try {
       const displayWidth = SCREEN_WIDTH;
@@ -173,6 +177,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
   const cancelCrop = () => {
     setCropMode(false);
+    setShowCropInstructions(false);
   };
 
   const dragStartRef = useRef({ x: 0, y: 0 });
@@ -197,7 +202,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     })
   ).current;
 
-  const createResizePanResponder = (corner: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight') => {
+  const createResizePanResponder = (corner: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'top' | 'bottom' | 'left' | 'right') => {
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -239,6 +244,20 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             newWidth = start.width + dx;
             newHeight = start.height + dy;
             break;
+          case 'top':
+            newY = start.y + dy;
+            newHeight = start.height - dy;
+            break;
+          case 'bottom':
+            newHeight = start.height + dy;
+            break;
+          case 'left':
+            newX = start.x + dx;
+            newWidth = start.width - dx;
+            break;
+          case 'right':
+            newWidth = start.width + dx;
+            break;
         }
 
         newX = Math.max(0, Math.min(SCREEN_WIDTH - 80, newX));
@@ -260,6 +279,10 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const topRightResize = useRef(createResizePanResponder('topRight')).current;
   const bottomLeftResize = useRef(createResizePanResponder('bottomLeft')).current;
   const bottomRightResize = useRef(createResizePanResponder('bottomRight')).current;
+  const topResize = useRef(createResizePanResponder('top')).current;
+  const bottomResize = useRef(createResizePanResponder('bottom')).current;
+  const leftResize = useRef(createResizePanResponder('left')).current;
+  const rightResize = useRef(createResizePanResponder('right')).current;
 
   const handleSend = () => {
     onSend(editedUri, caption || undefined);
@@ -333,6 +356,17 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
         {cropMode && (
           <View style={styles.cropOverlay}>
+            {showCropInstructions && (
+              <View style={styles.cropInstructions}>
+                <Text style={styles.cropInstructionsText}>
+                  Drag the box to move • Drag corners or edges to resize
+                </Text>
+                <TouchableOpacity onPress={() => setShowCropInstructions(false)}>
+                  <Text style={styles.cropInstructionsClose}>Got it</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
             <View
               style={[
                 styles.cropBox,
@@ -364,6 +398,19 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
               </View>
               <View style={[styles.resizeHandle, styles.bottomRight]} {...bottomRightResize.panHandlers}>
                 <View style={styles.resizeHandleInner} />
+              </View>
+
+              <View style={[styles.edgeHandle, styles.topEdge]} {...topResize.panHandlers}>
+                <View style={styles.edgeHandleBar} />
+              </View>
+              <View style={[styles.edgeHandle, styles.bottomEdge]} {...bottomResize.panHandlers}>
+                <View style={styles.edgeHandleBar} />
+              </View>
+              <View style={[styles.edgeHandle, styles.leftEdge]} {...leftResize.panHandlers}>
+                <View style={[styles.edgeHandleBar, styles.edgeHandleBarVertical]} />
+              </View>
+              <View style={[styles.edgeHandle, styles.rightEdge]} {...rightResize.panHandlers}>
+                <View style={[styles.edgeHandleBar, styles.edgeHandleBarVertical]} />
               </View>
             </View>
           </View>
@@ -487,6 +534,31 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
+  cropInstructions: {
+    position: 'absolute',
+    bottom: Platform.OS === 'ios' ? 120 : 100,
+    left: 20,
+    right: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  cropInstructionsText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '500',
+    flex: 1,
+  },
+  cropInstructionsClose: {
+    color: '#25D366',
+    fontSize: 14,
+    fontWeight: '600',
+    paddingLeft: 12,
+  },
   cropBox: {
     position: 'absolute',
     borderWidth: 2,
@@ -541,6 +613,49 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderWidth: 2,
     borderColor: '#25D366',
+  },
+  edgeHandle: {
+    position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  topEdge: {
+    top: -20,
+    left: '50%',
+    marginLeft: -30,
+    width: 60,
+    height: 40,
+  },
+  bottomEdge: {
+    bottom: -20,
+    left: '50%',
+    marginLeft: -30,
+    width: 60,
+    height: 40,
+  },
+  leftEdge: {
+    left: -20,
+    top: '50%',
+    marginTop: -30,
+    width: 40,
+    height: 60,
+  },
+  rightEdge: {
+    right: -20,
+    top: '50%',
+    marginTop: -30,
+    width: 40,
+    height: 60,
+  },
+  edgeHandleBar: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#fff',
+  },
+  edgeHandleBarVertical: {
+    width: 4,
+    height: 40,
   },
   bottomContainer: {
     position: 'absolute',
