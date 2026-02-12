@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Video } from 'expo-av';
 import * as ImageManipulator from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
 import { X, Send, Crop, Type } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 
@@ -83,17 +84,25 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const openCropEditor = async () => {
     if (type !== 'image') return;
 
-    setProcessing(true);
     try {
-      const result = await ImageManipulator.manipulateAsync(editedUri, [], {
-        compress: 0.7,
-        format: ImageManipulator.SaveFormat.JPEG,
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.8,
+        base64: false,
       });
-      setEditedUri(result.uri);
+
+      if (!result.canceled && result.assets[0]) {
+        const compressedResult = await ImageManipulator.manipulateAsync(
+          result.assets[0].uri,
+          [{ resize: { width: 1280 } }],
+          { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG }
+        );
+        setEditedUri(compressedResult.uri);
+      }
     } catch (error) {
-      console.error('Error in crop editor:', error);
+      console.error('Error opening crop editor:', error);
     }
-    setProcessing(false);
   };
 
   const handleSend = () => {
