@@ -37,7 +37,8 @@ export function MessageContent({
     : styles.otherMessage;
 
   const isPending = message.pending;
-  const isUploading = message.media_url && message.media_url.startsWith('file://');
+  const isUploading = (message as any).uploading === true;
+  const uploadFailed = (message as any).uploadFailed === true;
 
   return (
     <View style={[
@@ -63,6 +64,11 @@ export function MessageContent({
             <View style={styles.uploadingOverlay}>
               <ActivityIndicator size="large" color="#fff" />
               <Text style={styles.uploadingText}>Uploading...</Text>
+            </View>
+          )}
+          {uploadFailed && (
+            <View style={styles.uploadingOverlay}>
+              <Text style={styles.uploadingText}>Upload failed</Text>
             </View>
           )}
         </View>

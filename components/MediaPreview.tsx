@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,6 +10,8 @@ import {
   Modal,
   ActivityIndicator,
   Platform,
+  KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import { Video } from 'expo-av';
 import * as ImageManipulator from 'expo-image-manipulator';
@@ -32,12 +34,34 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const [showCaptionInput, setShowCaptionInput] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [initialCompression, setInitialCompression] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (visible && type === 'image' && !initialCompression) {
       compressInitial();
     }
   }, [visible, type]);
+
+  useEffect(() => {
+    const keyboardWillShow = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+
+    const keyboardWillHide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+
+    return () => {
+      keyboardWillShow.remove();
+      keyboardWillHide.remove();
+    };
+  }, []);
 
   const compressInitial = async () => {
     setProcessing(true);
@@ -91,7 +115,10 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
   return (
     <Modal visible={visible} animationType="fade" transparent={false}>
-      <View style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.container}
+        keyboardVerticalOffset={0}>
         <View style={styles.header}>
           <TouchableOpacity onPress={handleCancel} style={styles.headerButton}>
             <X size={28} color="#fff" />
@@ -119,7 +146,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
           )}
         </View>
 
-        <View style={styles.bottomContainer}>
+        <View style={[styles.bottomContainer, keyboardHeight > 0 && { marginBottom: Platform.OS === 'ios' ? 0 : keyboardHeight }]}>
           <BlurView intensity={80} style={styles.blurContainer}>
             {showCaptionInput && (
               <View style={styles.captionInputContainer}>
@@ -166,7 +193,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             </View>
           </BlurView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

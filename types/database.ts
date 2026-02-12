@@ -18,6 +18,8 @@ export interface Message {
   expires_at: string;
   reply_to_id?: string | null;
   pending?: boolean;
+  uploading?: boolean;
+  uploadFailed?: boolean;
   reactions?: MessageReaction[];
   reply_to?: Message;
 }

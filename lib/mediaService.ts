@@ -72,6 +72,28 @@ export class MediaService {
     return result.assets[0];
   }
 
+  static async recordVideo(): Promise<ImagePicker.ImagePickerAsset | null> {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow camera access');
+      return null;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+      allowsEditing: false,
+      quality: 0.5,
+      videoMaxDuration: 60,
+    });
+
+    if (result.canceled) {
+      return null;
+    }
+
+    return result.assets[0];
+  }
+
   static async compressImage(uri: string): Promise<string> {
     const manipResult = await ImageManipulator.manipulateAsync(
       uri,

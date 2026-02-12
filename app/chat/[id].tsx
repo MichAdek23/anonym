@@ -531,47 +531,68 @@ export default function ChatScreen() {
     setPreviewMedia(null);
     setReplyingTo(null);
 
-    const tempMessage = await DatabaseService.sendMessage(
-      room.id,
-      caption || null,
-      uri,
-      type,
-      replyId
-    );
+    const tempId = `temp-${Date.now()}`;
+    const tempMessage: Message = {
+      id: tempId,
+      room_id: room.id,
+      content: caption || null,
+      media_url: uri,
+      media_type: type,
+      session_id: sessionId,
+      created_at: new Date().toISOString(),
+      expires_at: room.expires_at || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      reply_to_id: replyId,
+      pending: true,
+      uploading: true,
+      reply_to: replyToMessage || undefined,
+    } as Message;
 
-    if (tempMessage) {
-      if (replyToMessage) {
-        tempMessage.reply_to = replyToMessage;
-      }
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === tempMessage.id)) return prev;
+      return [...prev, tempMessage];
+    });
 
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === tempMessage.id)) return prev;
-        return [...prev, tempMessage];
-      });
+    setTimeout(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }, 100);
 
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
+    try {
+      const mediaUrl = await MediaService.uploadMedia(uri, type);
 
-      MediaService.uploadMedia(uri, type).then(async (mediaUrl) => {
-        if (mediaUrl) {
+      if (mediaUrl) {
+        const message = await DatabaseService.sendMessage(
+          room.id,
+          caption || null,
+          mediaUrl,
+          type,
+          replyId
+        );
+
+        if (message) {
+          if (replyToMessage) {
+            message.reply_to = replyToMessage;
+          }
+
           setMessages((prev) =>
             prev.map((m) =>
-              m.id === tempMessage.id ? { ...m, media_url: mediaUrl, uploading: false } : m
+              m.id === tempId ? { ...message, uploading: false } : m
             )
           );
-
-          const { MessageQueue } = await import('@/lib/messageQueue');
-          await MessageQueue.updatePendingMessageMedia(tempMessage.id, room.id, mediaUrl);
         }
-      }).catch((error) => {
-        console.error('Media upload failed:', error);
+      } else {
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === tempMessage.id ? { ...m, uploadFailed: true } : m
+            m.id === tempId ? { ...m, uploadFailed: true, uploading: false } : m
           )
         );
-      });
+      }
+    } catch (error) {
+      console.error('Media upload failed:', error);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === tempId ? { ...m, uploadFailed: true, uploading: false } : m
+        )
+      );
     }
   };
 
