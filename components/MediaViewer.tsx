@@ -7,59 +7,121 @@ import {
   ActivityIndicator,
   Image as RNImage,
   Platform,
+  FlatList,
+  Text,
 } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Video, ResizeMode } from 'expo-av';
-import { X } from 'lucide-react-native';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import * as ScreenCapture from 'expo-screen-capture';
 
 const { width, height } = Dimensions.get('window');
 
+interface MediaItem {
+  url: string;
+  type: 'image' | 'video';
+}
+
 interface MediaViewerProps {
   visible: boolean;
   mediaUrl: string;
   mediaType: 'image' | 'video';
+  allMedia?: MediaItem[];
+  initialIndex?: number;
   onClose: () => void;
 }
 
-export function MediaViewer({
-  visible,
-  mediaUrl,
-  mediaType,
-  onClose,
-}: MediaViewerProps) {
+interface MediaItemComponentProps {
+  item: MediaItem;
+  isActive: boolean;
+}
+
+function MediaItemComponent({ item, isActive }: MediaItemComponentProps) {
   const [loading, setLoading] = useState(true);
-  const [cachedUrl, setCachedUrl] = useState<string>(mediaUrl);
+  const [cachedUrl, setCachedUrl] = useState<string>(item.url);
 
   useEffect(() => {
     let mounted = true;
 
     const loadMedia = async () => {
-      if (!visible || !mediaUrl) return;
-
       try {
         setLoading(true);
-
-        const cached = await MediaCacheService.getMediaUrl(mediaUrl);
-
+        const cached = await MediaCacheService.getMediaUrl(item.url);
         if (cached && mounted) {
           setCachedUrl(cached);
         }
       } catch (err) {
         console.error('Error loading cached media in viewer:', err);
         if (mounted) {
-          setCachedUrl(mediaUrl);
+          setCachedUrl(item.url);
         }
       }
     };
 
-    loadMedia();
+    if (isActive) {
+      loadMedia();
+    }
 
     return () => {
       mounted = false;
     };
-  }, [visible, mediaUrl]);
+  }, [item.url, isActive]);
+
+  return (
+    <View style={styles.mediaContainer}>
+      {loading && (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#4CAF50" />
+        </View>
+      )}
+
+      {item.type === 'image' ? (
+        <RNImage
+          source={{ uri: cachedUrl }}
+          style={styles.media}
+          resizeMode="contain"
+          onLoadStart={() => setLoading(true)}
+          onLoadEnd={() => setLoading(false)}
+        />
+      ) : (
+        <Video
+          source={{ uri: cachedUrl }}
+          style={styles.media}
+          useNativeControls
+          resizeMode={ResizeMode.CONTAIN}
+          onLoadStart={() => setLoading(true)}
+          onLoad={() => setLoading(false)}
+          shouldPlay={isActive}
+        />
+      )}
+    </View>
+  );
+}
+
+export function MediaViewer({
+  visible,
+  mediaUrl,
+  mediaType,
+  allMedia,
+  initialIndex = 0,
+  onClose,
+}: MediaViewerProps) {
+  const flatListRef = useRef<FlatList>(null);
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const mediaList = allMedia || [{ url: mediaUrl, type: mediaType }];
+
+  useEffect(() => {
+    if (visible && allMedia && initialIndex !== undefined) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({
+          index: initialIndex,
+          animated: false,
+        });
+        setCurrentIndex(initialIndex);
+      }, 100);
+    }
+  }, [visible, initialIndex, allMedia]);
 
   useEffect(() => {
     if (visible && Platform.OS !== 'web') {
@@ -75,6 +137,30 @@ export function MediaViewer({
     };
   }, [visible]);
 
+  const goToPrevious = () => {
+    if (currentIndex > 0) {
+      const newIndex = currentIndex - 1;
+      flatListRef.current?.scrollToIndex({ index: newIndex, animated: true });
+      setCurrentIndex(newIndex);
+    }
+  };
+
+  const goToNext = () => {
+    if (currentIndex < mediaList.length - 1) {
+      const newIndex = currentIndex + 1;
+      flatListRef.current?.scrollToIndex({ index: newIndex, animated: true });
+      setCurrentIndex(newIndex);
+    }
+  };
+
+  const handleScroll = (event: any) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const index = Math.round(offsetX / width);
+    if (index !== currentIndex && index >= 0 && index < mediaList.length) {
+      setCurrentIndex(index);
+    }
+  };
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.container}>
@@ -84,30 +170,55 @@ export function MediaViewer({
           </View>
         </TouchableOpacity>
 
-        {loading && (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#4CAF50" />
+        {mediaList.length > 1 && (
+          <View style={styles.counterContainer}>
+            <Text style={styles.counterText}>
+              {currentIndex + 1} / {mediaList.length}
+            </Text>
           </View>
         )}
 
-        {mediaType === 'image' ? (
-          <RNImage
-            source={{ uri: cachedUrl }}
-            style={styles.media}
-            resizeMode="contain"
-            onLoadStart={() => setLoading(true)}
-            onLoadEnd={() => setLoading(false)}
-          />
-        ) : (
-          <Video
-            source={{ uri: cachedUrl }}
-            style={styles.media}
-            useNativeControls
-            resizeMode={ResizeMode.CONTAIN}
-            onLoadStart={() => setLoading(true)}
-            onLoad={() => setLoading(false)}
-            shouldPlay
-          />
+        <FlatList
+          ref={flatListRef}
+          data={mediaList}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item, index) => `${item.url}-${index}`}
+          renderItem={({ item, index }) => (
+            <MediaItemComponent item={item} isActive={index === currentIndex} />
+          )}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          getItemLayout={(data, index) => ({
+            length: width,
+            offset: width * index,
+            index,
+          })}
+          onScrollToIndexFailed={(info) => {
+            setTimeout(() => {
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: false,
+              });
+            }, 100);
+          }}
+        />
+
+        {mediaList.length > 1 && currentIndex > 0 && (
+          <TouchableOpacity style={styles.navButtonLeft} onPress={goToPrevious}>
+            <View style={styles.navButtonCircle}>
+              <ChevronLeft size={32} color="#fff" />
+            </View>
+          </TouchableOpacity>
+        )}
+
+        {mediaList.length > 1 && currentIndex < mediaList.length - 1 && (
+          <TouchableOpacity style={styles.navButtonRight} onPress={goToNext}>
+            <View style={styles.navButtonCircle}>
+              <ChevronRight size={32} color="#fff" />
+            </View>
+          </TouchableOpacity>
         )}
       </View>
     </Modal>
@@ -135,12 +246,57 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  counterContainer: {
+    position: 'absolute',
+    top: 50,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  counterText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  mediaContainer: {
+    width: width,
+    height: height,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   media: {
     width: width,
     height: height,
   },
   loadingContainer: {
     position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  navButtonLeft: {
+    position: 'absolute',
+    left: 20,
+    top: '50%',
+    marginTop: -25,
+    zIndex: 10,
+  },
+  navButtonRight: {
+    position: 'absolute',
+    right: 20,
+    top: '50%',
+    marginTop: -25,
+    zIndex: 10,
+  },
+  navButtonCircle: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
   },

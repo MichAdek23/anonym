@@ -189,6 +189,7 @@ export default function ChatScreen() {
   const [selectedMedia, setSelectedMedia] = useState<{
     url: string;
     type: 'image' | 'video';
+    initialIndex: number;
   } | null>(null);
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [reactionPickerVisible, setReactionPickerVisible] = useState(false);
@@ -671,9 +672,11 @@ export default function ChatScreen() {
   };
 
   const openMediaViewer = useCallback((url: string, type: 'image' | 'video') => {
-    setSelectedMedia({ url, type });
+    const allMediaMessages = messages.filter((msg) => msg.media_url && msg.media_type);
+    const initialIndex = allMediaMessages.findIndex((msg) => msg.media_url === url);
+    setSelectedMedia({ url, type, initialIndex: Math.max(0, initialIndex) });
     setViewerVisible(true);
-  }, []);
+  }, [messages]);
 
   const closeMediaViewer = () => {
     setViewerVisible(false);
@@ -888,6 +891,13 @@ export default function ChatScreen() {
           visible={viewerVisible}
           mediaUrl={selectedMedia.url}
           mediaType={selectedMedia.type}
+          allMedia={messages
+            .filter((msg) => msg.media_url && msg.media_type)
+            .map((msg) => ({
+              url: msg.media_url!,
+              type: msg.media_type!,
+            }))}
+          initialIndex={selectedMedia.initialIndex}
           onClose={closeMediaViewer}
         />
       )}
