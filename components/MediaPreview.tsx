@@ -176,7 +176,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   };
 
   const dragStartRef = useRef({ x: 0, y: 0 });
-  const resizeStartRef = useRef({ width: 0, height: 0 });
+  const resizeStartRef = useRef({ x: 0, y: 0, width: 0, height: 0 });
 
   const panResponder = useRef(
     PanResponder.create({
@@ -197,24 +197,69 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     })
   ).current;
 
-  const resizePanResponder = useRef(
-    PanResponder.create({
+  const createResizePanResponder = (corner: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight') => {
+    return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
-        resizeStartRef.current = { width: cropArea.width, height: cropArea.height };
+        resizeStartRef.current = {
+          x: cropArea.x,
+          y: cropArea.y,
+          width: cropArea.width,
+          height: cropArea.height
+        };
       },
       onPanResponderMove: (_, gestureState) => {
-        const newWidth = resizeStartRef.current.width + gestureState.dx;
-        const newHeight = resizeStartRef.current.height + gestureState.dy;
-        setCropArea((prev) => ({
-          ...prev,
-          width: Math.max(100, Math.min(SCREEN_WIDTH - prev.x, newWidth)),
-          height: Math.max(100, Math.min(SCREEN_HEIGHT - prev.y, newHeight)),
-        }));
+        const { dx, dy } = gestureState;
+        const start = resizeStartRef.current;
+
+        let newX = start.x;
+        let newY = start.y;
+        let newWidth = start.width;
+        let newHeight = start.height;
+
+        switch (corner) {
+          case 'topLeft':
+            newX = start.x + dx;
+            newY = start.y + dy;
+            newWidth = start.width - dx;
+            newHeight = start.height - dy;
+            break;
+          case 'topRight':
+            newY = start.y + dy;
+            newWidth = start.width + dx;
+            newHeight = start.height - dy;
+            break;
+          case 'bottomLeft':
+            newX = start.x + dx;
+            newWidth = start.width - dx;
+            newHeight = start.height + dy;
+            break;
+          case 'bottomRight':
+            newWidth = start.width + dx;
+            newHeight = start.height + dy;
+            break;
+        }
+
+        newX = Math.max(0, Math.min(SCREEN_WIDTH - 80, newX));
+        newY = Math.max(0, Math.min(SCREEN_HEIGHT - 80, newY));
+        newWidth = Math.max(80, Math.min(SCREEN_WIDTH - newX, newWidth));
+        newHeight = Math.max(80, Math.min(SCREEN_HEIGHT - newY, newHeight));
+
+        setCropArea({
+          x: newX,
+          y: newY,
+          width: newWidth,
+          height: newHeight,
+        });
       },
-    })
-  ).current;
+    });
+  };
+
+  const topLeftResize = useRef(createResizePanResponder('topLeft')).current;
+  const topRightResize = useRef(createResizePanResponder('topRight')).current;
+  const bottomLeftResize = useRef(createResizePanResponder('bottomLeft')).current;
+  const bottomRightResize = useRef(createResizePanResponder('bottomRight')).current;
 
   const handleSend = () => {
     onSend(editedUri, caption || undefined);
@@ -307,7 +352,17 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                 <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '33.33%' }]} />
                 <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '66.66%' }]} />
               </View>
-              <View style={styles.resizeHandle} {...resizePanResponder.panHandlers}>
+
+              <View style={[styles.resizeHandle, styles.topLeft]} {...topLeftResize.panHandlers}>
+                <View style={styles.resizeHandleInner} />
+              </View>
+              <View style={[styles.resizeHandle, styles.topRight]} {...topRightResize.panHandlers}>
+                <View style={styles.resizeHandleInner} />
+              </View>
+              <View style={[styles.resizeHandle, styles.bottomLeft]} {...bottomLeftResize.panHandlers}>
+                <View style={styles.resizeHandleInner} />
+              </View>
+              <View style={[styles.resizeHandle, styles.bottomRight]} {...bottomRightResize.panHandlers}>
                 <View style={styles.resizeHandleInner} />
               </View>
             </View>
@@ -458,12 +513,26 @@ const styles = StyleSheet.create({
   },
   resizeHandle: {
     position: 'absolute',
-    bottom: -15,
-    right: -15,
     width: 40,
     height: 40,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  topLeft: {
+    top: -15,
+    left: -15,
+  },
+  topRight: {
+    top: -15,
+    right: -15,
+  },
+  bottomLeft: {
+    bottom: -15,
+    left: -15,
+  },
+  bottomRight: {
+    bottom: -15,
+    right: -15,
   },
   resizeHandleInner: {
     width: 20,
