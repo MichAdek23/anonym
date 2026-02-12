@@ -9,9 +9,11 @@ import {
   Image,
   ActivityIndicator,
   Dimensions,
+  ScrollView,
 } from 'react-native';
 import { useState, useEffect } from 'react';
-import { Search, X } from 'lucide-react-native';
+import { Search, X, Clock } from 'lucide-react-native';
+import { gifCacheService } from '@/lib/gifCacheService';
 
 interface GifPickerProps {
   visible: boolean;
@@ -33,6 +35,8 @@ interface GiphyGif {
   };
 }
 
+type ContentType = 'gifs' | 'stickers';
+
 const GIPHY_API_KEY = process.env.EXPO_PUBLIC_GIPHY_API_KEY;
 const { width } = Dimensions.get('window');
 const COLUMN_COUNT = 2;
@@ -46,14 +50,28 @@ export function GifPicker({
   const [gifs, setGifs] = useState<GiphyGif[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [contentType, setContentType] = useState<ContentType>('gifs');
+  const [recentGifs, setRecentGifs] = useState<
+    Array<{ id: string; localPath: string; type: 'gif' | 'sticker' }>
+  >([]);
 
   useEffect(() => {
     if (visible) {
-      fetchTrendingGifs();
+      loadRecentGifs();
+      fetchTrending();
     }
-  }, [visible]);
+  }, [visible, contentType]);
 
-  const fetchTrendingGifs = async () => {
+  const loadRecentGifs = async () => {
+    try {
+      const cached = await gifCacheService.getAllCachedGifs();
+      setRecentGifs(cached.slice(0, 20));
+    } catch (error) {
+      console.error('Error loading recent GIFs:', error);
+    }
+  };
+
+  const fetchTrending = async () => {
     if (!GIPHY_API_KEY) {
       console.error('Giphy API key not configured');
       return;
@@ -61,40 +79,48 @@ export function GifPicker({
 
     setLoading(true);
     try {
-      const response = await fetch(
-        `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=50&rating=g`
-      );
+      const endpoint =
+        contentType === 'gifs'
+          ? `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=50&rating=g`
+          : `https://api.giphy.com/v1/stickers/trending?api_key=${GIPHY_API_KEY}&limit=50&rating=g`;
+
+      const response = await fetch(endpoint);
       const data = await response.json();
       setGifs(data.data || []);
     } catch (error) {
-      console.error('Error fetching GIFs:', error);
+      console.error('Error fetching content:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const searchGifs = async (query: string) => {
+  const searchContent = async (query: string) => {
     if (!GIPHY_API_KEY) {
       console.error('Giphy API key not configured');
       return;
     }
 
     if (!query.trim()) {
-      fetchTrendingGifs();
+      fetchTrending();
       return;
     }
 
     setLoading(true);
     try {
-      const response = await fetch(
-        `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(
-          query
-        )}&limit=50&rating=g`
-      );
+      const endpoint =
+        contentType === 'gifs'
+          ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(
+              query
+            )}&limit=50&rating=g`
+          : `https://api.giphy.com/v1/stickers/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(
+              query
+            )}&limit=50&rating=g`;
+
+      const response = await fetch(endpoint);
       const data = await response.json();
       setGifs(data.data || []);
     } catch (error) {
-      console.error('Error searching GIFs:', error);
+      console.error('Error searching content:', error);
     } finally {
       setLoading(false);
     }
@@ -103,26 +129,33 @@ export function GifPicker({
   const handleSearch = (text: string) => {
     setSearchQuery(text);
     if (text.length > 2 || text.length === 0) {
-      searchGifs(text);
+      searchContent(text);
     }
   };
 
-  const handleSelect = (gif: GiphyGif) => {
-    onSelectGif(gif.images.downsized.url);
-    onClose();
+  const handleSelect = async (gif: GiphyGif) => {
+    try {
+      const url = gif.images.downsized.url;
+      const localPath = await gifCacheService.cacheGif(
+        gif.id,
+        url,
+        contentType === 'stickers' ? 'sticker' : 'gif'
+      );
+
+      onSelectGif(localPath);
+      onClose();
+      await loadRecentGifs();
+    } catch (error) {
+      console.error('Error caching GIF:', error);
+      onSelectGif(gif.images.downsized.url);
+      onClose();
+    }
   };
 
-  const renderGif = ({ item }: { item: GiphyGif }) => (
-    <TouchableOpacity
-      style={styles.gifItem}
-      onPress={() => handleSelect(item)}>
-      <Image
-        source={{ uri: item.images.fixed_height.url }}
-        style={styles.gifImage}
-        resizeMode="cover"
-      />
-    </TouchableOpacity>
-  );
+  const handleSelectRecent = (localPath: string) => {
+    onSelectGif(localPath);
+    onClose();
+  };
 
   return (
     <Modal
@@ -137,9 +170,42 @@ export function GifPicker({
         <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <Text style={styles.title}>Choose a GIF</Text>
+              <Text style={styles.title}>
+                {contentType === 'gifs' ? 'Choose a GIF' : 'Choose a Sticker'}
+              </Text>
               <TouchableOpacity onPress={onClose} style={styles.closeButton}>
                 <X size={24} color="#fff" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.tabContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.tab,
+                  contentType === 'gifs' && styles.activeTab,
+                ]}
+                onPress={() => setContentType('gifs')}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    contentType === 'gifs' && styles.activeTabText,
+                  ]}>
+                  GIFs
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.tab,
+                  contentType === 'stickers' && styles.activeTab,
+                ]}
+                onPress={() => setContentType('stickers')}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    contentType === 'stickers' && styles.activeTabText,
+                  ]}>
+                  Stickers
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -147,7 +213,7 @@ export function GifPicker({
               <Search size={20} color="#888" style={styles.searchIcon} />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search GIFs..."
+                placeholder={`Search ${contentType}...`}
                 placeholderTextColor="#888"
                 value={searchQuery}
                 onChangeText={handleSearch}
@@ -163,19 +229,57 @@ export function GifPicker({
                   Add EXPO_PUBLIC_GIPHY_API_KEY to your .env file
                 </Text>
               </View>
-            ) : loading ? (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color="#007AFF" />
-              </View>
             ) : (
-              <FlatList
-                data={gifs}
-                renderItem={renderGif}
-                keyExtractor={(item) => item.id}
-                numColumns={COLUMN_COUNT}
-                contentContainerStyle={styles.gifList}
+              <ScrollView
                 showsVerticalScrollIndicator={false}
-              />
+                contentContainerStyle={styles.scrollContent}>
+                {recentGifs.length > 0 && !searchQuery && (
+                  <View style={styles.recentSection}>
+                    <View style={styles.recentHeader}>
+                      <Clock size={16} color="#888" />
+                      <Text style={styles.recentTitle}>Recently Used</Text>
+                    </View>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.recentList}>
+                      {recentGifs.map((item) => (
+                        <TouchableOpacity
+                          key={item.id}
+                          style={styles.recentItem}
+                          onPress={() => handleSelectRecent(item.localPath)}>
+                          <Image
+                            source={{ uri: item.localPath }}
+                            style={styles.recentImage}
+                            resizeMode="cover"
+                          />
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+
+                {loading ? (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#007AFF" />
+                  </View>
+                ) : (
+                  <View style={styles.gridContainer}>
+                    {gifs.map((item) => (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={styles.gifItem}
+                        onPress={() => handleSelect(item)}>
+                        <Image
+                          source={{ uri: item.images.fixed_height.url }}
+                          style={styles.gifImage}
+                          resizeMode="cover"
+                        />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </ScrollView>
             )}
           </View>
         </TouchableOpacity>
@@ -212,6 +316,31 @@ const styles = StyleSheet.create({
   closeButton: {
     padding: 8,
   },
+  tabContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    gap: 8,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    backgroundColor: '#2a2a2a',
+    alignItems: 'center',
+  },
+  activeTab: {
+    backgroundColor: '#007AFF',
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#888',
+  },
+  activeTabText: {
+    color: '#fff',
+  },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -229,20 +358,54 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
   },
-  gifList: {
-    padding: 16,
+  scrollContent: {
     paddingBottom: 40,
   },
+  recentSection: {
+    paddingHorizontal: 16,
+    marginBottom: 16,
+  },
+  recentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  recentTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#888',
+  },
+  recentList: {
+    gap: 8,
+  },
+  recentItem: {
+    width: 80,
+    height: 80,
+    borderRadius: 8,
+    overflow: 'hidden',
+    backgroundColor: '#2a2a2a',
+  },
+  recentImage: {
+    width: '100%',
+    height: '100%',
+  },
+  gridContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 12,
+  },
   gifItem: {
-    flex: 1,
+    width: IMAGE_SIZE,
+    height: IMAGE_SIZE,
     margin: 4,
     borderRadius: 8,
     overflow: 'hidden',
     backgroundColor: '#2a2a2a',
   },
   gifImage: {
-    width: IMAGE_SIZE - 8,
-    height: IMAGE_SIZE - 8,
+    width: '100%',
+    height: '100%',
   },
   loadingContainer: {
     padding: 40,
