@@ -53,6 +53,98 @@ interface DrawingLayer {
   strokes: any[];
 }
 
+interface MovableStickerProps {
+  sticker: Sticker;
+}
+
+function MovableSticker({ sticker }: MovableStickerProps) {
+  const position = useRef(new Animated.ValueXY({ x: sticker.x, y: sticker.y })).current;
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderMove: Animated.event(
+        [null, { dx: position.x, dy: position.y }],
+        { useNativeDriver: false }
+      ),
+      onPanResponderRelease: () => {
+        position.flattenOffset();
+      },
+    })
+  ).current;
+
+  return (
+    <Animated.View
+      {...panResponder.panHandlers}
+      style={[
+        {
+          position: 'absolute' as const,
+        },
+        {
+          transform: [
+            { translateX: position.x },
+            { translateY: position.y },
+            { scale },
+          ],
+        },
+      ]}>
+      <Text style={{ fontSize: 60 }}>{sticker.emoji}</Text>
+    </Animated.View>
+  );
+}
+
+interface MovableTextProps {
+  textElement: TextElement;
+}
+
+function MovableText({ textElement }: MovableTextProps) {
+  const position = useRef(
+    new Animated.ValueXY({ x: textElement.x, y: textElement.y })
+  ).current;
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderMove: Animated.event(
+        [null, { dx: position.x, dy: position.y }],
+        { useNativeDriver: false }
+      ),
+      onPanResponderRelease: () => {
+        position.flattenOffset();
+      },
+    })
+  ).current;
+
+  return (
+    <Animated.View
+      {...panResponder.panHandlers}
+      style={[
+        {
+          position: 'absolute' as const,
+        },
+        {
+          transform: [{ translateX: position.x }, { translateY: position.y }],
+        },
+      ]}>
+      <Text
+        style={{
+          color: textElement.style.color,
+          backgroundColor: textElement.style.backgroundColor,
+          fontSize: textElement.style.fontSize,
+          textAlign: textElement.style.align,
+          fontWeight: textElement.style.fontWeight,
+          padding: 8,
+          borderRadius: 4,
+        }}>
+        {textElement.text}
+      </Text>
+    </Animated.View>
+  );
+}
+
 export function MediaEditor({
   visible,
   mediaUri,
@@ -115,88 +207,6 @@ export function MediaEditor({
     }
   };
 
-  const createMovableSticker = (sticker: Sticker) => {
-    const position = useRef(new Animated.ValueXY({ x: sticker.x, y: sticker.y })).current;
-    const scale = useRef(new Animated.Value(1)).current;
-
-    const panResponder = useRef(
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderMove: Animated.event(
-          [null, { dx: position.x, dy: position.y }],
-          { useNativeDriver: false }
-        ),
-        onPanResponderRelease: () => {
-          position.flattenOffset();
-        },
-      })
-    ).current;
-
-    return (
-      <Animated.View
-        key={sticker.id}
-        {...panResponder.panHandlers}
-        style={[
-          styles.movableSticker,
-          {
-            transform: [
-              { translateX: position.x },
-              { translateY: position.y },
-              { scale },
-            ],
-          },
-        ]}>
-        <Text style={styles.stickerEmoji}>{sticker.emoji}</Text>
-      </Animated.View>
-    );
-  };
-
-  const createMovableText = (textElement: TextElement) => {
-    const position = useRef(
-      new Animated.ValueXY({ x: textElement.x, y: textElement.y })
-    ).current;
-
-    const panResponder = useRef(
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderMove: Animated.event(
-          [null, { dx: position.x, dy: position.y }],
-          { useNativeDriver: false }
-        ),
-        onPanResponderRelease: () => {
-          position.flattenOffset();
-        },
-      })
-    ).current;
-
-    return (
-      <Animated.View
-        key={textElement.id}
-        {...panResponder.panHandlers}
-        style={[
-          styles.movableText,
-          {
-            transform: [{ translateX: position.x }, { translateY: position.y }],
-          },
-        ]}>
-        <Text
-          style={{
-            color: textElement.style.color,
-            backgroundColor: textElement.style.backgroundColor,
-            fontSize: textElement.style.fontSize,
-            textAlign: textElement.style.align,
-            fontWeight: textElement.style.fontWeight,
-            padding: 8,
-            borderRadius: 4,
-          }}>
-          {textElement.text}
-        </Text>
-      </Animated.View>
-    );
-  };
-
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container}>
@@ -220,8 +230,12 @@ export function MediaEditor({
             />
           )}
 
-          {stickers.map((sticker) => createMovableSticker(sticker))}
-          {textElements.map((text) => createMovableText(text))}
+          {stickers.map((sticker) => (
+            <MovableSticker key={sticker.id} sticker={sticker} />
+          ))}
+          {textElements.map((text) => (
+            <MovableText key={text.id} textElement={text} />
+          ))}
         </ViewShot>
 
         <View style={styles.header}>
@@ -363,15 +377,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 12,
     fontWeight: '500',
-  },
-  movableSticker: {
-    position: 'absolute',
-  },
-  stickerEmoji: {
-    fontSize: 60,
-  },
-  movableText: {
-    position: 'absolute',
   },
   modalOverlay: {
     flex: 1,
