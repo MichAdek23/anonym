@@ -54,6 +54,8 @@ export function InlineCameraView({
   const slideAnim = useRef(new Animated.Value(0)).current;
   const lockOpacity = useRef(new Animated.Value(0)).current;
   const stopRecordingRef = useRef<(() => void) | null>(null);
+  const recordingActiveRef = useRef(false);
+  const cancelledEarlyRef = useRef(false);
 
   useEffect(() => {
     if (!visible) {
@@ -95,31 +97,7 @@ export function InlineCameraView({
     }
   }, [onPhotoCapture, onClose]);
 
-  const stopRecording = useCallback(() => {
-    if (!isRecording) {
-      return;
-    }
-
-    if (recordingDuration < 1) {
-      setIsRecording(false);
-      setIsLocked(false);
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current);
-        recordingTimerRef.current = null;
-      }
-      setRecordingDuration(0);
-      slideAnim.setValue(0);
-      lockOpacity.setValue(0);
-      return;
-    }
-
-    if (cameraRef.current) {
-      try {
-        cameraRef.current.stopRecording();
-      } catch (error) {
-        console.error('Error stopping recording:', error);
-      }
-    }
+  const resetRecordingState = useCallback(() => {
     setIsRecording(false);
     setIsLocked(false);
     if (recordingTimerRef.current) {
@@ -129,21 +107,44 @@ export function InlineCameraView({
     setRecordingDuration(0);
     slideAnim.setValue(0);
     lockOpacity.setValue(0);
-  }, [isRecording, recordingDuration, slideAnim, lockOpacity]);
+  }, [slideAnim, lockOpacity]);
+
+  const stopRecording = useCallback(() => {
+    if (!isRecording) {
+      return;
+    }
+
+    if (recordingDuration < 1) {
+      cancelledEarlyRef.current = true;
+    }
+
+    if (cameraRef.current && recordingActiveRef.current) {
+      try {
+        cameraRef.current.stopRecording();
+      } catch (_) {}
+    }
+    resetRecordingState();
+  }, [isRecording, recordingDuration, resetRecordingState]);
 
   stopRecordingRef.current = stopRecording;
 
   const startRecording = useCallback(async () => {
     if (cameraRef.current && !isRecording) {
       try {
+        let shouldMute = false;
         if (!micPermission?.granted) {
-          const result = await requestMicPermission();
-          if (!result.granted) {
-            Alert.alert('Microphone Permission Required', 'Please grant microphone permission to record videos.');
-            return;
+          try {
+            const result = await requestMicPermission();
+            if (!result.granted) {
+              shouldMute = true;
+            }
+          } catch (_) {
+            shouldMute = true;
           }
         }
 
+        cancelledEarlyRef.current = false;
+        recordingActiveRef.current = true;
         setIsRecording(true);
         setRecordingDuration(0);
 
@@ -153,36 +154,26 @@ export function InlineCameraView({
 
         const video = await cameraRef.current.recordAsync({
           maxDuration: 60,
-          quality: '720p',
-          mute: false,
+          mute: shouldMute,
         });
 
-        if (recordingTimerRef.current) {
-          clearInterval(recordingTimerRef.current);
-          recordingTimerRef.current = null;
-        }
-        setIsRecording(false);
-        setIsLocked(false);
-        setRecordingDuration(0);
-        slideAnim.setValue(0);
-        lockOpacity.setValue(0);
+        recordingActiveRef.current = false;
+        resetRecordingState();
 
-        if (video && video.uri) {
+        if (video && video.uri && !cancelledEarlyRef.current) {
           onVideoCapture(video.uri);
           onClose();
         }
-      } catch (error) {
-        console.error('Error recording video:', error);
-        setIsRecording(false);
-        setIsLocked(false);
-        if (recordingTimerRef.current) {
-          clearInterval(recordingTimerRef.current);
-          recordingTimerRef.current = null;
+      } catch (error: any) {
+        recordingActiveRef.current = false;
+        const msg = error?.message || '';
+        if (!msg.includes('stopped before any data')) {
+          console.error('Error recording video:', error);
         }
-        setRecordingDuration(0);
+        resetRecordingState();
       }
     }
-  }, [isRecording, micPermission, requestMicPermission, onVideoCapture, onClose, slideAnim, lockOpacity]);
+  }, [isRecording, micPermission, requestMicPermission, onVideoCapture, onClose, resetRecordingState]);
 
   const panResponder = useMemo(
     () =>
