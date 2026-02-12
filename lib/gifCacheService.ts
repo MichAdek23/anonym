@@ -15,18 +15,17 @@ interface CachedGif {
 class GifCacheService {
   private cacheIndex: Map<string, CachedGif> = new Map();
   private initialized = false;
-  private cacheDir: Directory;
-
-  constructor() {
-    this.cacheDir = new Directory(documentDirectory, GIF_CACHE_DIR_PATH);
-  }
+  private cacheDir: Directory | null = null;
 
   async initialize() {
     if (this.initialized) return;
 
     try {
-      if (!(await this.cacheDir.exists())) {
-        await this.cacheDir.create();
+      if (documentDirectory) {
+        this.cacheDir = new Directory(documentDirectory, GIF_CACHE_DIR_PATH);
+        if (!(await this.cacheDir.exists())) {
+          await this.cacheDir.create();
+        }
       }
 
       const indexData = await AsyncStorage.getItem(CACHE_INDEX_KEY);
@@ -56,6 +55,10 @@ class GifCacheService {
     type: 'gif' | 'sticker' = 'gif'
   ): Promise<string> {
     await this.initialize();
+
+    if (!this.cacheDir) {
+      return url;
+    }
 
     const cached = this.cacheIndex.get(id);
     if (cached) {
@@ -101,6 +104,8 @@ class GifCacheService {
   async getCachedGif(id: string): Promise<string | null> {
     await this.initialize();
 
+    if (!this.cacheDir) return null;
+
     const cached = this.cacheIndex.get(id);
     if (!cached) return null;
 
@@ -127,7 +132,7 @@ class GifCacheService {
     await this.initialize();
 
     try {
-      if (await this.cacheDir.exists()) {
+      if (this.cacheDir && await this.cacheDir.exists()) {
         await this.cacheDir.delete();
         await this.cacheDir.create();
       }
@@ -141,6 +146,9 @@ class GifCacheService {
 
   async getCacheSize(): Promise<number> {
     await this.initialize();
+
+    if (!this.cacheDir) return 0;
+
     let totalSize = 0;
 
     for (const cached of this.cacheIndex.values()) {
@@ -161,6 +169,8 @@ class GifCacheService {
 
   async removeOldestCached(count: number = 10) {
     await this.initialize();
+
+    if (!this.cacheDir) return;
 
     const sorted = Array.from(this.cacheIndex.values()).sort(
       (a, b) => a.timestamp - b.timestamp
