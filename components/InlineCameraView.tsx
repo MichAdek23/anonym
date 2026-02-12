@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -79,31 +79,7 @@ export function InlineCameraView({
     };
   }, []);
 
-  if (!permission) {
-    return null;
-  }
-
-  if (!permission.granted) {
-    return (
-      <Modal visible={visible} animationType="slide" transparent={false}>
-        <View style={styles.permissionContainer}>
-          <Text style={styles.permissionText}>Camera permission is required</Text>
-          <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
-            <Text style={styles.permissionButtonText}>Grant Permission</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Text style={styles.closeButtonText}>Cancel</Text>
-          </TouchableOpacity>
-        </View>
-      </Modal>
-    );
-  }
-
-  const toggleCameraFacing = () => {
-    setFacing((current) => (current === 'back' ? 'front' : 'back'));
-  };
-
-  const takePicture = async () => {
+  const takePicture = useCallback(async () => {
     if (cameraRef.current) {
       try {
         const photo = await cameraRef.current.takePictureAsync({
@@ -116,9 +92,23 @@ export function InlineCameraView({
         Alert.alert('Error', 'Failed to take picture');
       }
     }
-  };
+  }, [onPhotoCapture, onClose]);
 
-  const startRecording = async () => {
+  const stopRecording = useCallback(() => {
+    if (cameraRef.current && isRecording) {
+      cameraRef.current.stopRecording();
+      setIsRecording(false);
+      setIsLocked(false);
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
+      setRecordingDuration(0);
+      slideAnim.setValue(0);
+      lockOpacity.setValue(0);
+    }
+  }, [isRecording, slideAnim, lockOpacity]);
+
+  const startRecording = useCallback(async () => {
     if (cameraRef.current && !isRecording) {
       try {
         if (!micPermission?.granted) {
@@ -158,21 +148,7 @@ export function InlineCameraView({
         }
       }
     }
-  };
-
-  const stopRecording = () => {
-    if (cameraRef.current && isRecording) {
-      cameraRef.current.stopRecording();
-      setIsRecording(false);
-      setIsLocked(false);
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current);
-      }
-      setRecordingDuration(0);
-      slideAnim.setValue(0);
-      lockOpacity.setValue(0);
-    }
-  };
+  }, [isRecording, micPermission, requestMicPermission, onVideoCapture, onClose, stopRecording]);
 
   const panResponder = useMemo(
     () =>
@@ -234,8 +210,32 @@ export function InlineCameraView({
           }
         },
       }),
-    [isRecording, isLocked]
+    [isRecording, isLocked, takePicture, startRecording, stopRecording, slideAnim, lockOpacity]
   );
+
+  if (!permission) {
+    return null;
+  }
+
+  if (!permission.granted) {
+    return (
+      <Modal visible={visible} animationType="slide" transparent={false}>
+        <View style={styles.permissionContainer}>
+          <Text style={styles.permissionText}>Camera permission is required</Text>
+          <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+            <Text style={styles.permissionButtonText}>Grant Permission</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <Text style={styles.closeButtonText}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    );
+  }
+
+  const toggleCameraFacing = () => {
+    setFacing((current) => (current === 'back' ? 'front' : 'back'));
+  };
 
 
   const formatDuration = (seconds: number) => {
