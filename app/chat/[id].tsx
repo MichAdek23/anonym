@@ -29,6 +29,7 @@ import { useOnlineStatus } from '@/lib/offlineService';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import * as ScreenCapture from 'expo-screen-capture';
+import * as ImageManipulator from 'expo-image-manipulator';
 import {
   Send,
   Image as ImageIcon,
@@ -209,6 +210,7 @@ export default function ChatScreen() {
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
   const isOnline = useOnlineStatus();
   const [timeRemaining, setTimeRemaining] = useState<string>('');
+  const lastClipboardCheck = useRef<string>('');
 
   const initialize = useCallback(async () => {
     try {
@@ -602,7 +604,18 @@ export default function ChatScreen() {
     }, 100);
 
     try {
-      const mediaUrl = await MediaService.uploadMedia(uri, type);
+      let processedUri = uri;
+
+      if (uri.startsWith('data:image')) {
+        const manipulatedImage = await ImageManipulator.manipulateAsync(
+          uri,
+          [],
+          { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
+        );
+        processedUri = manipulatedImage.uri;
+      }
+
+      const mediaUrl = await MediaService.uploadMedia(processedUri, type);
 
       if (mediaUrl) {
         const message = await DatabaseService.sendMessage(
@@ -731,6 +744,39 @@ export default function ChatScreen() {
     flatListRef.current?.scrollToEnd({ animated: true });
     setShowScrollToBottom(false);
   }, []);
+
+  const checkClipboardForMedia = useCallback(async () => {
+    try {
+      if (Platform.OS === 'web') return;
+
+      const hasImage = await Clipboard.hasImageAsync();
+
+      if (hasImage) {
+        const imageData = await Clipboard.getImageAsync({ format: 'png' });
+
+        if (imageData && imageData.data) {
+          const currentImageData = imageData.data.substring(0, 50);
+
+          if (lastClipboardCheck.current === currentImageData) {
+            return;
+          }
+
+          lastClipboardCheck.current = currentImageData;
+
+          const base64Image = `data:image/png;base64,${imageData.data}`;
+
+          setPreviewMedia({ uri: base64Image, type: 'image' });
+          setPreviewVisible(true);
+        }
+      }
+    } catch (error) {
+      console.log('Error checking clipboard:', error);
+    }
+  }, []);
+
+  const handleInputFocus = useCallback(() => {
+    checkClipboardForMedia();
+  }, [checkClipboardForMedia]);
 
   const renderMessage = ({ item }: { item: Message }) => {
     return (
@@ -876,6 +922,7 @@ export default function ChatScreen() {
             placeholder="Type a message..."
             placeholderTextColor="#666"
             multiline
+            onFocus={handleInputFocus}
           />
           <TouchableOpacity
             style={styles.sendButton}
