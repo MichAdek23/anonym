@@ -38,7 +38,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const [cropMode, setCropMode] = useState(false);
   const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
   const [cropArea, setCropArea] = useState({ x: 50, y: 100, width: 300, height: 300 });
-  const [showCropInstructions, setShowCropInstructions] = useState(true);
 
   useEffect(() => {
     if (visible && type === 'image' && !initialCompression) {
@@ -116,7 +115,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
   const startCropMode = () => {
     setCropMode(true);
-    setShowCropInstructions(true);
   };
 
   const applyCrop = async () => {
@@ -124,7 +122,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
     setProcessing(true);
     setCropMode(false);
-    setShowCropInstructions(false);
 
     try {
       const displayWidth = SCREEN_WIDTH;
@@ -177,7 +174,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
   const cancelCrop = () => {
     setCropMode(false);
-    setShowCropInstructions(false);
   };
 
   const dragStartRef = useRef({ x: 0, y: 0 });
@@ -202,7 +198,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
     })
   ).current;
 
-  const createResizePanResponder = (corner: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'top' | 'bottom' | 'left' | 'right') => {
+  const createResizePanResponder = (corner: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight') => {
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -244,26 +240,12 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             newWidth = start.width + dx;
             newHeight = start.height + dy;
             break;
-          case 'top':
-            newY = start.y + dy;
-            newHeight = start.height - dy;
-            break;
-          case 'bottom':
-            newHeight = start.height + dy;
-            break;
-          case 'left':
-            newX = start.x + dx;
-            newWidth = start.width - dx;
-            break;
-          case 'right':
-            newWidth = start.width + dx;
-            break;
         }
 
-        newX = Math.max(0, Math.min(SCREEN_WIDTH - 80, newX));
-        newY = Math.max(0, Math.min(SCREEN_HEIGHT - 80, newY));
-        newWidth = Math.max(80, Math.min(SCREEN_WIDTH - newX, newWidth));
-        newHeight = Math.max(80, Math.min(SCREEN_HEIGHT - newY, newHeight));
+        newX = Math.max(0, Math.min(SCREEN_WIDTH - 100, newX));
+        newY = Math.max(0, Math.min(SCREEN_HEIGHT - 100, newY));
+        newWidth = Math.max(100, Math.min(SCREEN_WIDTH - newX, newWidth));
+        newHeight = Math.max(100, Math.min(SCREEN_HEIGHT - newY, newHeight));
 
         setCropArea({
           x: newX,
@@ -279,10 +261,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
   const topRightResize = useRef(createResizePanResponder('topRight')).current;
   const bottomLeftResize = useRef(createResizePanResponder('bottomLeft')).current;
   const bottomRightResize = useRef(createResizePanResponder('bottomRight')).current;
-  const topResize = useRef(createResizePanResponder('top')).current;
-  const bottomResize = useRef(createResizePanResponder('bottom')).current;
-  const leftResize = useRef(createResizePanResponder('left')).current;
-  const rightResize = useRef(createResizePanResponder('right')).current;
 
   const handleSend = () => {
     onSend(editedUri, caption || undefined);
@@ -324,7 +302,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
             >
               <X size={24} color="#fff" />
             </TouchableOpacity>
-            <Text style={styles.cropHeaderText}>Adjust Crop Area</Text>
             <TouchableOpacity
               onPress={applyCrop}
               style={styles.cropHeaderButton}
@@ -356,17 +333,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
 
         {cropMode && (
           <View style={styles.cropOverlay}>
-            {showCropInstructions && (
-              <View style={styles.cropInstructions}>
-                <Text style={styles.cropInstructionsText}>
-                  Drag box to move • Drag corners or edges to resize
-                </Text>
-                <TouchableOpacity onPress={() => setShowCropInstructions(false)}>
-                  <Text style={styles.cropInstructionsClose}>Got it</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
             <View
               style={[
                 styles.cropBox,
@@ -378,14 +344,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                 },
               ]}
             >
-              <View style={styles.cropBoxBorder} />
-              <View style={styles.cropGrid}>
-                <View style={[styles.gridLine, { left: '33.33%' }]} />
-                <View style={[styles.gridLine, { left: '66.66%' }]} />
-                <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '33.33%' }]} />
-                <View style={[styles.gridLine, styles.gridLineHorizontal, { top: '66.66%' }]} />
-              </View>
-
               <View style={styles.centerDragArea} {...centerDragResponder.panHandlers} />
 
               <View style={[styles.resizeHandle, styles.topLeft]} {...topLeftResize.panHandlers}>
@@ -399,19 +357,6 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
               </View>
               <View style={[styles.resizeHandle, styles.bottomRight]} {...bottomRightResize.panHandlers}>
                 <View style={styles.resizeHandleInner} />
-              </View>
-
-              <View style={[styles.edgeHandle, styles.topEdge]} {...topResize.panHandlers}>
-                <View style={styles.edgeHandleBar} />
-              </View>
-              <View style={[styles.edgeHandle, styles.bottomEdge]} {...bottomResize.panHandlers}>
-                <View style={styles.edgeHandleBar} />
-              </View>
-              <View style={[styles.edgeHandle, styles.leftEdge]} {...leftResize.panHandlers}>
-                <View style={[styles.edgeHandleBar, styles.edgeHandleBarVertical]} />
-              </View>
-              <View style={[styles.edgeHandle, styles.rightEdge]} {...rightResize.panHandlers}>
-                <View style={[styles.edgeHandleBar, styles.edgeHandleBarVertical]} />
               </View>
             </View>
           </View>
@@ -493,12 +438,11 @@ const styles = StyleSheet.create({
   cropHeader: {
     position: 'absolute',
     top: Platform.OS === 'ios' ? 50 : 20,
-    left: 0,
-    right: 0,
+    left: 20,
+    right: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
     zIndex: 20,
   },
   cropHeaderButton: {
@@ -508,11 +452,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  cropHeaderText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
   },
   media: {
     width: SCREEN_WIDTH,
@@ -535,63 +474,13 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
-  cropInstructions: {
-    position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 120 : 100,
-    left: 20,
-    right: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 10,
-  },
-  cropInstructionsText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
-    flex: 1,
-  },
-  cropInstructionsClose: {
-    color: '#25D366',
-    fontSize: 14,
-    fontWeight: '600',
-    paddingLeft: 12,
-  },
   cropBox: {
     position: 'absolute',
     borderWidth: 2,
-    borderColor: '#fff',
-  },
-  cropBoxBorder: {
-    ...StyleSheet.absoluteFillObject,
-    borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: '#25D366',
   },
   centerDragArea: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    marginTop: -60,
-    marginLeft: -60,
-    width: 120,
-    height: 120,
-  },
-  cropGrid: {
     ...StyleSheet.absoluteFillObject,
-  },
-  gridLine: {
-    position: 'absolute',
-    width: 1,
-    height: '100%',
-    backgroundColor: 'rgba(255,255,255,0.4)',
-  },
-  gridLineHorizontal: {
-    width: '100%',
-    height: 1,
-    left: 0,
   },
   resizeHandle: {
     position: 'absolute',
@@ -617,65 +506,15 @@ const styles = StyleSheet.create({
     right: -20,
   },
   resizeHandleInner: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    borderWidth: 3,
-    borderColor: '#25D366',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#25D366',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.3,
     shadowRadius: 3,
     elevation: 5,
-  },
-  edgeHandle: {
-    position: 'absolute',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  topEdge: {
-    top: -25,
-    left: '50%',
-    marginLeft: -40,
-    width: 80,
-    height: 50,
-  },
-  bottomEdge: {
-    bottom: -25,
-    left: '50%',
-    marginLeft: -40,
-    width: 80,
-    height: 50,
-  },
-  leftEdge: {
-    left: -25,
-    top: '50%',
-    marginTop: -40,
-    width: 50,
-    height: 80,
-  },
-  rightEdge: {
-    right: -25,
-    top: '50%',
-    marginTop: -40,
-    width: 50,
-    height: 80,
-  },
-  edgeHandleBar: {
-    width: 50,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.25,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-  edgeHandleBarVertical: {
-    width: 5,
-    height: 50,
   },
   bottomContainer: {
     position: 'absolute',
