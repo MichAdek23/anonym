@@ -53,7 +53,7 @@ import { StickerPicker } from '@/components/StickerPicker';
 import { GifPicker } from '@/components/GifPicker';
 import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
-import { ChatMediaGallery } from '@/components/ChatMediaGallery';
+import { PhoneGallery } from '@/components/PhoneGallery';
 
 interface MessageItemProps {
   item: Message;
@@ -211,7 +211,7 @@ export default function ChatScreen() {
   const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
   const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
   const [editorMedia, setEditorMedia] = useState<{ uri: string; type: 'image' | 'video' } | null>(null);
-  const [chatGalleryVisible, setChatGalleryVisible] = useState(false);
+  const [phoneGalleryVisible, setPhoneGalleryVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -1025,24 +1025,26 @@ export default function ChatScreen() {
         }}
         onOpenGallery={() => {
           setInlineCameraVisible(false);
-          setChatGalleryVisible(true);
+          setPhoneGalleryVisible(true);
         }}
       />
 
-      <ChatMediaGallery
-        visible={chatGalleryVisible}
-        onClose={() => setChatGalleryVisible(false)}
-        roomId={id}
-        messages={messages}
+      <PhoneGallery
+        visible={phoneGalleryVisible}
+        onClose={() => setPhoneGalleryVisible(false)}
         onImageSelect={(uri) => {
-          setChatGalleryVisible(false);
+          setPhoneGalleryVisible(false);
           setEditorMedia({ uri, type: 'image' });
           setMediaEditorVisible(true);
         }}
         onVideoSelect={(uri) => {
-          setChatGalleryVisible(false);
+          setPhoneGalleryVisible(false);
           setEditorMedia({ uri, type: 'video' });
           setMediaEditorVisible(true);
+        }}
+        onOpenCamera={() => {
+          setPhoneGalleryVisible(false);
+          setInlineCameraVisible(true);
         }}
       />
 
