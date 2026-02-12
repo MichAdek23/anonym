@@ -13,6 +13,7 @@ import {
   Animated,
   PanResponder,
   ImageBackground,
+  Keyboard,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -201,6 +202,7 @@ export default function ChatScreen() {
   const [stickerPickerVisible, setStickerPickerVisible] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -374,6 +376,27 @@ export default function ChatScreen() {
       if (Platform.OS !== 'web') {
         ScreenCapture.allowScreenCaptureAsync().catch(() => {});
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    const keyboardWillShow = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+
+    const keyboardWillHide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+
+    return () => {
+      keyboardWillShow.remove();
+      keyboardWillHide.remove();
     };
   }, []);
 
@@ -730,8 +753,8 @@ export default function ChatScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior="padding"
-      keyboardVerticalOffset={0}>
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color="#fff" />
@@ -817,7 +840,12 @@ export default function ChatScreen() {
 
       <View style={[
         styles.inputContainer,
-        { paddingBottom: Platform.OS === 'android' ? 12 : Math.max(insets.bottom, 12) }
+        {
+          paddingBottom: Platform.OS === 'android'
+            ? (keyboardHeight > 0 ? 12 : 12)
+            : Math.max(insets.bottom, 12),
+          marginBottom: Platform.OS === 'android' ? keyboardHeight : 0
+        }
       ]}>
         {replyingTo && (
           <View style={styles.replyingToContainer}>
