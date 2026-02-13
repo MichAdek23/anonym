@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -61,86 +61,85 @@ interface Stroke {
 
 interface MovableStickerProps {
   sticker: Sticker;
+  onPositionChange?: (id: string, x: number, y: number) => void;
 }
 
-function MovableSticker({ sticker }: MovableStickerProps) {
-  const position = useRef(new Animated.ValueXY({ x: sticker.x, y: sticker.y })).current;
-  const scale = useRef(new Animated.Value(1)).current;
+function MovableSticker({ sticker, onPositionChange }: MovableStickerProps) {
+  const [position, setPosition] = useState({ x: sticker.x, y: sticker.y });
+  const pan = useRef({ x: 0, y: 0 });
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
-        position.extractOffset();
+        pan.current = { x: position.x, y: position.y };
       },
-      onPanResponderMove: Animated.event(
-        [null, { dx: position.x, dy: position.y }],
-        { useNativeDriver: false }
-      ),
-      onPanResponderRelease: () => {
-        position.flattenOffset();
+      onPanResponderMove: (_, gesture) => {
+        const newX = pan.current.x + gesture.dx;
+        const newY = pan.current.y + gesture.dy;
+        setPosition({ x: newX, y: newY });
+      },
+      onPanResponderRelease: (_, gesture) => {
+        const newX = pan.current.x + gesture.dx;
+        const newY = pan.current.y + gesture.dy;
+        setPosition({ x: newX, y: newY });
+        onPositionChange?.(sticker.id, newX, newY);
       },
     })
   ).current;
 
   return (
-    <Animated.View
+    <View
       {...panResponder.panHandlers}
-      style={[
-        {
-          position: 'absolute' as const,
-        },
-        {
-          transform: [
-            { translateX: position.x },
-            { translateY: position.y },
-            { scale },
-          ],
-        },
-      ]}>
+      style={{
+        position: 'absolute',
+        left: position.x,
+        top: position.y,
+      }}>
       <Text style={{ fontSize: 60 }}>{sticker.emoji}</Text>
-    </Animated.View>
+    </View>
   );
 }
 
 interface MovableTextProps {
   textElement: TextElement;
+  onPositionChange?: (id: string, x: number, y: number) => void;
 }
 
-function MovableText({ textElement }: MovableTextProps) {
-  const position = useRef(
-    new Animated.ValueXY({ x: textElement.x, y: textElement.y })
-  ).current;
+function MovableText({ textElement, onPositionChange }: MovableTextProps) {
+  const [position, setPosition] = useState({ x: textElement.x, y: textElement.y });
+  const pan = useRef({ x: 0, y: 0 });
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
-        position.extractOffset();
+        pan.current = { x: position.x, y: position.y };
       },
-      onPanResponderMove: Animated.event(
-        [null, { dx: position.x, dy: position.y }],
-        { useNativeDriver: false }
-      ),
-      onPanResponderRelease: () => {
-        position.flattenOffset();
+      onPanResponderMove: (_, gesture) => {
+        const newX = pan.current.x + gesture.dx;
+        const newY = pan.current.y + gesture.dy;
+        setPosition({ x: newX, y: newY });
+      },
+      onPanResponderRelease: (_, gesture) => {
+        const newX = pan.current.x + gesture.dx;
+        const newY = pan.current.y + gesture.dy;
+        setPosition({ x: newX, y: newY });
+        onPositionChange?.(textElement.id, newX, newY);
       },
     })
   ).current;
 
   return (
-    <Animated.View
+    <View
       {...panResponder.panHandlers}
-      style={[
-        {
-          position: 'absolute' as const,
-        },
-        {
-          transform: [{ translateX: position.x }, { translateY: position.y }],
-        },
-      ]}>
+      style={{
+        position: 'absolute',
+        left: position.x,
+        top: position.y,
+      }}>
       <Text
         style={{
           color: textElement.style.color,
@@ -153,7 +152,7 @@ function MovableText({ textElement }: MovableTextProps) {
         }}>
         {textElement.text}
       </Text>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -257,6 +256,22 @@ export function MediaEditor({
     setTextElements([...textElements, newText]);
   };
 
+  const handleStickerPositionChange = (id: string, x: number, y: number) => {
+    setStickers(prevStickers =>
+      prevStickers.map(sticker =>
+        sticker.id === id ? { ...sticker, x, y } : sticker
+      )
+    );
+  };
+
+  const handleTextPositionChange = (id: string, x: number, y: number) => {
+    setTextElements(prevText =>
+      prevText.map(text =>
+        text.id === id ? { ...text, x, y } : text
+      )
+    );
+  };
+
   const handleSave = async () => {
     try {
       setIsCapturing(true);
@@ -270,18 +285,17 @@ export function MediaEditor({
       const hasEdits = stickers.length > 0 || textElements.length > 0 || strokes.length > 0;
 
       if (hasEdits && viewShotRef.current) {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // Wait for all renders to complete
+        await new Promise(resolve => setTimeout(resolve, 800));
 
         const uri = await viewShotRef.current.capture({
-          format: 'jpg',
-          quality: 0.95,
+          format: 'png',
+          quality: 1.0,
           result: 'tmpfile',
-          width: SCREEN_WIDTH,
-          height: SCREEN_HEIGHT,
         });
 
-        console.log('Captured edited image:', uri);
-        console.log('Stickers:', stickers.length, 'Text:', textElements.length, 'Strokes:', strokes.length);
+        console.log('✅ Captured edited image:', uri);
+        console.log('📊 Edits - Stickers:', stickers.length, 'Text:', textElements.length, 'Strokes:', strokes.length);
 
         setIsCapturing(false);
         onSave(uri);
@@ -340,36 +354,46 @@ export function MediaEditor({
         <View style={styles.mediaContainer}>
           <ViewShot
             ref={viewShotRef}
-            style={StyleSheet.absoluteFill}
+            style={{ width: SCREEN_WIDTH, height: SCREEN_HEIGHT }}
             collapsable={false}
           >
-            {mediaType === 'image' ? (
-              <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="cover" />
-            ) : (
-              <Video
-                ref={videoRef}
-                source={{ uri: mediaUri }}
-                style={styles.media}
-                resizeMode={ResizeMode.CONTAIN}
-                shouldPlay={false}
-                isLooping
-                onLoad={(status) => {
-                  if (status.isLoaded && status.durationMillis) {
-                    setVideoDuration(status.durationMillis / 1000);
-                    setTrimRange({ start: 0, end: status.durationMillis / 1000 });
-                  }
-                }}
-              />
-            )}
+            <View style={{ width: SCREEN_WIDTH, height: SCREEN_HEIGHT, backgroundColor: '#000' }}>
+              {mediaType === 'image' ? (
+                <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="contain" />
+              ) : (
+                <Video
+                  ref={videoRef}
+                  source={{ uri: mediaUri }}
+                  style={styles.media}
+                  resizeMode={ResizeMode.CONTAIN}
+                  shouldPlay={false}
+                  isLooping
+                  onLoad={(status) => {
+                    if (status.isLoaded && status.durationMillis) {
+                      setVideoDuration(status.durationMillis / 1000);
+                      setTrimRange({ start: 0, end: status.durationMillis / 1000 });
+                    }
+                  }}
+                />
+              )}
 
-            {renderStrokes()}
+              {renderStrokes()}
 
-            {stickers.map((sticker) => (
-              <MovableSticker key={sticker.id} sticker={sticker} />
-            ))}
-            {textElements.map((text) => (
-              <MovableText key={text.id} textElement={text} />
-            ))}
+              {stickers.map((sticker) => (
+                <MovableSticker
+                  key={sticker.id}
+                  sticker={sticker}
+                  onPositionChange={handleStickerPositionChange}
+                />
+              ))}
+              {textElements.map((text) => (
+                <MovableText
+                  key={text.id}
+                  textElement={text}
+                  onPositionChange={handleTextPositionChange}
+                />
+              ))}
+            </View>
           </ViewShot>
         </View>
 
