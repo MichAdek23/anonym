@@ -265,10 +265,12 @@ export function MediaEditor({
       const hasEdits = stickers.length > 0 || textElements.length > 0 || strokes.length > 0;
 
       if (hasEdits && viewShotRef.current) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+
         const uri = await viewShotRef.current.capture({
-          format: 'png',
+          format: 'jpg',
           quality: 0.9,
-          result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile',
+          result: 'tmpfile',
         });
         onSave(uri);
       } else {
@@ -321,34 +323,43 @@ export function MediaEditor({
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container}>
-        <ViewShot ref={viewShotRef} style={styles.mediaContainer}>
-          {mediaType === 'image' ? (
-            <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="contain" />
-          ) : (
-            <Video
-              ref={videoRef}
-              source={{ uri: mediaUri }}
-              style={styles.media}
-              resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={false}
-              isLooping
-              onLoad={(status) => {
-                if (status.isLoaded && status.durationMillis) {
-                  setVideoDuration(status.durationMillis / 1000);
-                  setTrimRange({ start: 0, end: status.durationMillis / 1000 });
-                }
-              }}
-            />
-          )}
+        <ViewShot
+          ref={viewShotRef}
+          style={styles.mediaContainer}
+          options={{
+            format: 'jpg',
+            quality: 0.9,
+          }}
+        >
+          <View style={styles.captureContainer} collapsable={false}>
+            {mediaType === 'image' ? (
+              <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="contain" />
+            ) : (
+              <Video
+                ref={videoRef}
+                source={{ uri: mediaUri }}
+                style={styles.media}
+                resizeMode={ResizeMode.CONTAIN}
+                shouldPlay={false}
+                isLooping
+                onLoad={(status) => {
+                  if (status.isLoaded && status.durationMillis) {
+                    setVideoDuration(status.durationMillis / 1000);
+                    setTrimRange({ start: 0, end: status.durationMillis / 1000 });
+                  }
+                }}
+              />
+            )}
 
-          {renderStrokes()}
+            {renderStrokes()}
 
-          {stickers.map((sticker) => (
-            <MovableSticker key={sticker.id} sticker={sticker} />
-          ))}
-          {textElements.map((text) => (
-            <MovableText key={text.id} textElement={text} />
-          ))}
+            {stickers.map((sticker) => (
+              <MovableSticker key={sticker.id} sticker={sticker} />
+            ))}
+            {textElements.map((text) => (
+              <MovableText key={text.id} textElement={text} />
+            ))}
+          </View>
         </ViewShot>
 
         {isDrawing && (
@@ -493,6 +504,11 @@ const styles = StyleSheet.create({
   },
   mediaContainer: {
     flex: 1,
+  },
+  captureContainer: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT,
+    position: 'relative',
   },
   media: {
     width: SCREEN_WIDTH,
