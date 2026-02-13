@@ -11,6 +11,7 @@ import {
   Animated,
   Platform,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 import { Video, ResizeMode } from 'expo-av';
 import { X, Scissors, Type, Smile, Pencil, Undo2, Trash2, Check } from 'lucide-react-native';
@@ -197,6 +198,7 @@ export function MediaEditor({
   const [brushSize, setBrushSize] = useState(4);
   const [videoDuration, setVideoDuration] = useState(0);
   const [trimRange, setTrimRange] = useState({ start: 0, end: 0 });
+  const [isCapturing, setIsCapturing] = useState(false);
   const viewShotRef = useRef<any>(null);
   const videoRef = useRef<any>(null);
   const currentStrokeRef = useRef<Point[]>([]);
@@ -257,27 +259,39 @@ export function MediaEditor({
 
   const handleSave = async () => {
     try {
+      setIsCapturing(true);
+
       if (mediaType === 'video') {
         onSave(mediaUri);
+        setIsCapturing(false);
         return;
       }
 
       const hasEdits = stickers.length > 0 || textElements.length > 0 || strokes.length > 0;
 
       if (hasEdits && viewShotRef.current) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 500));
 
         const uri = await viewShotRef.current.capture({
           format: 'jpg',
-          quality: 0.9,
+          quality: 0.95,
           result: 'tmpfile',
+          width: SCREEN_WIDTH,
+          height: SCREEN_HEIGHT,
         });
+
+        console.log('Captured edited image:', uri);
+        console.log('Stickers:', stickers.length, 'Text:', textElements.length, 'Strokes:', strokes.length);
+
+        setIsCapturing(false);
         onSave(uri);
       } else {
+        setIsCapturing(false);
         onSave(mediaUri);
       }
     } catch (error) {
       console.error('Error saving media:', error);
+      setIsCapturing(false);
       onSave(mediaUri);
     }
   };
@@ -323,17 +337,14 @@ export function MediaEditor({
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container}>
-        <ViewShot
-          ref={viewShotRef}
-          style={styles.mediaContainer}
-          options={{
-            format: 'jpg',
-            quality: 0.9,
-          }}
-        >
-          <View style={styles.captureContainer} collapsable={false}>
+        <View style={styles.mediaContainer}>
+          <ViewShot
+            ref={viewShotRef}
+            style={StyleSheet.absoluteFill}
+            collapsable={false}
+          >
             {mediaType === 'image' ? (
-              <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="contain" />
+              <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="cover" />
             ) : (
               <Video
                 ref={videoRef}
@@ -359,8 +370,8 @@ export function MediaEditor({
             {textElements.map((text) => (
               <MovableText key={text.id} textElement={text} />
             ))}
-          </View>
-        </ViewShot>
+          </ViewShot>
+        </View>
 
         {isDrawing && (
           <View
@@ -371,7 +382,10 @@ export function MediaEditor({
         )}
 
         <View style={styles.header}>
-          <TouchableOpacity style={styles.closeButton} onPress={isDrawing ? () => setIsDrawing(false) : onClose}>
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={isDrawing ? () => setIsDrawing(false) : onClose}
+            disabled={isCapturing}>
             <X size={28} color="#fff" />
           </TouchableOpacity>
           {isDrawing ? (
@@ -380,11 +394,21 @@ export function MediaEditor({
               <Text style={styles.saveButtonText}>Done</Text>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-              <Text style={styles.saveButtonText}>Save</Text>
+            <TouchableOpacity
+              style={[styles.saveButton, isCapturing && styles.saveButtonDisabled]}
+              onPress={handleSave}
+              disabled={isCapturing}>
+              <Text style={styles.saveButtonText}>{isCapturing ? 'Saving...' : 'Save'}</Text>
             </TouchableOpacity>
           )}
         </View>
+
+        {isCapturing && (
+          <View style={styles.capturingOverlay}>
+            <ActivityIndicator size="large" color="#fff" />
+            <Text style={styles.capturingText}>Preparing your edit...</Text>
+          </View>
+        )}
 
         {showTrimmer && mediaType === 'video' && (
           <View style={styles.trimmerContainer}>
@@ -504,10 +528,6 @@ const styles = StyleSheet.create({
   },
   mediaContainer: {
     flex: 1,
-  },
-  captureContainer: {
-    width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT,
     position: 'relative',
   },
   media: {
@@ -546,6 +566,22 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  saveButtonDisabled: {
+    opacity: 0.5,
+  },
+  capturingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 100,
+  },
+  capturingText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '500',
+    marginTop: 16,
   },
   trimmerContainer: {
     position: 'absolute',
