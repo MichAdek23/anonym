@@ -2,16 +2,12 @@ import { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as ExpoSplash from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import { SyncManager } from '@/lib/syncManager';
 import { SplashScreen } from '@/components/SplashScreen';
-
-// 🔒 VERY IMPORTANT: lock native splash immediately
-ExpoSplash.preventAutoHideAsync();
 
 export default function RootLayout() {
   useFrameworkReady();
@@ -33,9 +29,7 @@ export default function RootLayout() {
     preventScreenCapture();
   }, []);
 
-  const handleSplashFinish = async () => {
-    // hide native splash FIRST
-    await ExpoSplash.hideAsync();
+  const handleSplashFinish = () => {
     setShowSplash(false);
   };
 
