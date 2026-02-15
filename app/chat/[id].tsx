@@ -989,14 +989,6 @@ export default function ChatScreen() {
       <MediaPickerModal
         visible={mediaPickerVisible}
         onClose={() => setMediaPickerVisible(false)}
-        onCameraPhoto={handleCamera}
-        onCameraVideo={handleVideoRecord}
-        onGalleryImage={handleImagePick}
-        onGalleryVideo={handleVideoPick}
-        onSticker={() => {
-          setMediaPickerVisible(false);
-          setStickerPickerVisible(true);
-        }}
         onGif={() => {
           setMediaPickerVisible(false);
           setGifPickerVisible(true);
