@@ -1099,6 +1099,7 @@ export default function ChatScreen() {
                   media_type: type,
                   session_id: sessionId,
                   reply_to_id: replyId,
+                  expires_at: room.expires_at || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
                 })
                 .select()
                 .single();
