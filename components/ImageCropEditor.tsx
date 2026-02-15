@@ -44,7 +44,7 @@ export function ImageCropEditor({
   const initialDistance = useRef(0);
 
   const onImageLoad = (event: any) => {
-    const { width, height } = event.nativeEvent.source;
+    const { width, height } = event.nativeEvent;
     setImageSize({ width, height });
 
     const imageAspect = width / height;
@@ -177,20 +177,15 @@ export function ImageCropEditor({
         </View>
 
         <View style={styles.imageWrapper} {...panResponder.panHandlers}>
-          <Animated.View style={[styles.imageContainer, animatedStyle]}>
-            <Animated.Image
-              source={{ uri: imageUri }}
-              style={[
-                styles.image,
-                {
-                  width: imageSize.width,
-                  height: imageSize.height,
-                },
-              ]}
-              onLoad={onImageLoad}
-              resizeMode="contain"
-            />
-          </Animated.View>
+          <Animated.Image
+            source={{ uri: imageUri }}
+            style={[
+              styles.image,
+              animatedStyle,
+            ]}
+            onLoad={onImageLoad}
+            resizeMode="contain"
+          />
         </View>
 
         <View style={styles.cropOverlay} pointerEvents="none">
@@ -244,15 +239,12 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     flex: 1,
-  },
-  imageContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   image: {
-    maxWidth: SCREEN_WIDTH * 2,
-    maxHeight: SCREEN_HEIGHT * 2,
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT,
   },
   cropOverlay: {
     ...StyleSheet.absoluteFillObject,
