@@ -55,6 +55,10 @@ import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
 import { PhoneGallery } from '@/components/PhoneGallery';
 
+// Replace this with your actual domain once you set it up
+// Example: https://anonym.chat
+const DEEP_LINK_DOMAIN = 'https://yourdomain.com';
+
 interface MessageItemProps {
   item: Message;
   sessionId: string;
@@ -668,8 +672,9 @@ export default function ChatScreen() {
 
   const handleShareRoom = async () => {
     if (room) {
-      const deepLink = Linking.createURL(`/chat/${room.room_code}`);
-      const shareText = `Join my anonymous chat!\n\nRoom Code: ${room.room_code}\n\nOr tap this link: ${deepLink}`;
+      // Use web-based deep link that works across platforms
+      const deepLink = `${DEEP_LINK_DOMAIN}/join/${room.room_code}`;
+      const shareText = `Join my anonymous chat!\n\nRoom Code: ${room.room_code}\n\nTap this link: ${deepLink}`;
       try {
         await Share.share({
           message: shareText,

@@ -54,6 +54,15 @@ A fully anonymous, ephemeral chat application built with Expo and Supabase. Mess
 - **Ad triggers**: Every 10 minutes or after 200 messages
 - **Paystack integration** - Secure payment processing
 
+### 🔗 Smart Deep Linking
+- **Universal links** - Share rooms with custom domain links
+- **App detection** - Automatically opens in app if installed
+- **App store redirect** - Sends to iOS/Android store if app not installed
+- **Web fallback** - Works seamlessly in browsers
+- **One-click join** - Recipients join rooms instantly via shared link
+
+> 📖 **Setting up custom domain deep links?** See [DEEP_LINK_SETUP.md](DEEP_LINK_SETUP.md) for complete configuration guide.
+
 ## 📱 How to Use
 
 ### Getting Started

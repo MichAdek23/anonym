@@ -10,14 +10,34 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymouschat.app"
+      "bundleIdentifier": "com.anonymouschat.app",
+      "associatedDomains": ["applinks:yourdomain.com", "applinks:www.yourdomain.com"]
     },
     "android": {
       "package": "com.anonymouschat.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/m.png",
         "backgroundColor": "#0a0a0a"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "yourdomain.com",
+              "pathPrefix": "/join"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yourdomain.com",
+              "pathPrefix": "/join"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",
