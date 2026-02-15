@@ -1057,10 +1057,68 @@ export default function ChatScreen() {
             setMediaEditorVisible(false);
             setEditorMedia(null);
           }}
-          onSave={(editedUri) => {
+          onSave={async (editedUri) => {
             setMediaEditorVisible(false);
-            setPreviewMedia({ uri: editedUri, type: editorMedia.type });
-            setPreviewVisible(true);
+            const type = editorMedia.type;
+            setEditorMedia(null);
+
+            // Send directly without preview
+            if (!room) return;
+
+            const replyId = replyingTo && !replyingTo.pending ? replyingTo.id : null;
+            const replyToMessage = replyingTo;
+            setReplyingTo(null);
+
+            const tempId = `temp-${Date.now()}`;
+            const tempMessage: Message = {
+              id: tempId,
+              room_id: room.id,
+              content: null,
+              media_url: editedUri,
+              media_type: type,
+              session_id: sessionId,
+              created_at: new Date().toISOString(),
+              expires_at: room.expires_at || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+              reactions: [],
+              reply_to_id: replyId,
+              reply_to: replyToMessage,
+              pending: true,
+            };
+
+            setMessages((prev) => [...prev, tempMessage]);
+
+            try {
+              const uploadedUrl = await MediaService.uploadMedia(editedUri, type, room.id);
+
+              const { data, error } = await supabase
+                .from('messages')
+                .insert({
+                  room_id: room.id,
+                  content: null,
+                  media_url: uploadedUrl,
+                  media_type: type,
+                  session_id: sessionId,
+                  reply_to_id: replyId,
+                })
+                .select()
+                .single();
+
+              if (error) throw error;
+
+              setMessages((prev) =>
+                prev.map((msg) =>
+                  msg.id === tempId
+                    ? { ...data, reactions: [], reply_to: replyToMessage }
+                    : msg
+                )
+              );
+
+              setTimeout(() => scrollToBottom(true), 100);
+            } catch (error) {
+              console.error('Error sending media:', error);
+              setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
+              Alert.alert('Error', 'Failed to send media');
+            }
           }}
         />
       )}
