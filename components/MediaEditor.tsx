@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -198,9 +198,17 @@ export function MediaEditor({
   const [videoDuration, setVideoDuration] = useState(0);
   const [trimRange, setTrimRange] = useState({ start: 0, end: 0 });
   const [isCapturing, setIsCapturing] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const viewShotRef = useRef<any>(null);
   const videoRef = useRef<any>(null);
   const currentStrokeRef = useRef<Point[]>([]);
+
+  useEffect(() => {
+    setImageLoaded(false);
+    setStickers([]);
+    setTextElements([]);
+    setStrokes([]);
+  }, [mediaUri]);
 
   const drawPanResponder = useRef(
     PanResponder.create({
@@ -285,8 +293,14 @@ export function MediaEditor({
       const hasEdits = stickers.length > 0 || textElements.length > 0 || strokes.length > 0;
 
       if (hasEdits && viewShotRef.current) {
-        // Wait for all renders to complete
-        await new Promise(resolve => setTimeout(resolve, 800));
+        console.log('🎨 Capturing with edits:', {
+          stickers: stickers.length,
+          textElements: textElements.length,
+          strokes: strokes.length,
+        });
+
+        // Wait longer to ensure all elements are fully rendered
+        await new Promise(resolve => setTimeout(resolve, 1000));
 
         const uri = await viewShotRef.current.capture({
           format: 'png',
@@ -295,16 +309,16 @@ export function MediaEditor({
         });
 
         console.log('✅ Captured edited image:', uri);
-        console.log('📊 Edits - Stickers:', stickers.length, 'Text:', textElements.length, 'Strokes:', strokes.length);
 
         setIsCapturing(false);
         onSave(uri);
       } else {
+        console.log('📷 No edits, using original image');
         setIsCapturing(false);
         onSave(mediaUri);
       }
     } catch (error) {
-      console.error('Error saving media:', error);
+      console.error('❌ Error saving media:', error);
       setIsCapturing(false);
       onSave(mediaUri);
     }
@@ -354,12 +368,36 @@ export function MediaEditor({
         <View style={styles.mediaContainer}>
           <ViewShot
             ref={viewShotRef}
-            style={{ width: SCREEN_WIDTH, height: SCREEN_HEIGHT }}
+            style={{
+              width: SCREEN_WIDTH,
+              height: SCREEN_HEIGHT,
+              backgroundColor: '#000',
+            }}
+            options={{
+              format: 'png',
+              quality: 1.0,
+            }}
             collapsable={false}
           >
-            <View style={{ width: SCREEN_WIDTH, height: SCREEN_HEIGHT, backgroundColor: '#000' }}>
+            <View
+              style={{
+                width: SCREEN_WIDTH,
+                height: SCREEN_HEIGHT,
+                backgroundColor: '#000',
+                position: 'relative',
+              }}
+            >
               {mediaType === 'image' ? (
-                <Image source={{ uri: mediaUri }} style={styles.media} resizeMode="contain" />
+                <Image
+                  source={{ uri: mediaUri }}
+                  style={styles.media}
+                  resizeMode="contain"
+                  onLoad={() => setImageLoaded(true)}
+                  onError={(error) => {
+                    console.error('Image load error:', error);
+                    setImageLoaded(true);
+                  }}
+                />
               ) : (
                 <Video
                   ref={videoRef}
@@ -377,22 +415,32 @@ export function MediaEditor({
                 />
               )}
 
-              {renderStrokes()}
+              <View
+                style={StyleSheet.absoluteFill}
+                pointerEvents="none"
+              >
+                {renderStrokes()}
+              </View>
 
-              {stickers.map((sticker) => (
-                <MovableSticker
-                  key={sticker.id}
-                  sticker={sticker}
-                  onPositionChange={handleStickerPositionChange}
-                />
-              ))}
-              {textElements.map((text) => (
-                <MovableText
-                  key={text.id}
-                  textElement={text}
-                  onPositionChange={handleTextPositionChange}
-                />
-              ))}
+              <View
+                style={StyleSheet.absoluteFill}
+                pointerEvents="box-none"
+              >
+                {stickers.map((sticker) => (
+                  <MovableSticker
+                    key={sticker.id}
+                    sticker={sticker}
+                    onPositionChange={handleStickerPositionChange}
+                  />
+                ))}
+                {textElements.map((text) => (
+                  <MovableText
+                    key={text.id}
+                    textElement={text}
+                    onPositionChange={handleTextPositionChange}
+                  />
+                ))}
+              </View>
             </View>
           </ViewShot>
         </View>
@@ -419,10 +467,15 @@ export function MediaEditor({
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              style={[styles.saveButton, isCapturing && styles.saveButtonDisabled]}
+              style={[
+                styles.saveButton,
+                (isCapturing || (mediaType === 'image' && !imageLoaded)) && styles.saveButtonDisabled
+              ]}
               onPress={handleSave}
-              disabled={isCapturing}>
-              <Text style={styles.saveButtonText}>{isCapturing ? 'Saving...' : 'Save'}</Text>
+              disabled={isCapturing || (mediaType === 'image' && !imageLoaded)}>
+              <Text style={styles.saveButtonText}>
+                {isCapturing ? 'Saving...' : !imageLoaded && mediaType === 'image' ? 'Loading...' : 'Save'}
+              </Text>
             </TouchableOpacity>
           )}
         </View>
