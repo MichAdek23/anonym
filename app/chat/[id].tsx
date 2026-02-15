@@ -1061,7 +1061,7 @@ export default function ChatScreen() {
             setMediaEditorVisible(false);
             setEditorMedia(null);
           }}
-          onSave={async (editedUri) => {
+          onSave={async (editedUri, caption) => {
             setMediaEditorVisible(false);
             const type = editorMedia.type;
             setEditorMedia(null);
@@ -1077,7 +1077,7 @@ export default function ChatScreen() {
             const tempMessage: Message = {
               id: tempId,
               room_id: room.id,
-              content: null,
+              content: caption || null,
               media_url: editedUri,
               media_type: type,
               session_id: sessionId,
@@ -1098,7 +1098,7 @@ export default function ChatScreen() {
                 .from('messages')
                 .insert({
                   room_id: room.id,
-                  content: null,
+                  content: caption || null,
                   media_url: uploadedUrl,
                   media_type: type,
                   session_id: sessionId,

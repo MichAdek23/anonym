@@ -25,7 +25,7 @@ interface MediaEditorProps {
   mediaUri: string;
   mediaType: 'image' | 'video';
   onClose: () => void;
-  onSave: (uri: string) => void;
+  onSave: (uri: string, caption: string) => void;
 }
 
 
@@ -59,7 +59,7 @@ export function MediaEditor({
   };
 
   const handleSend = () => {
-    onSave(currentMediaUri);
+    onSave(currentMediaUri, caption);
   };
 
   return (
