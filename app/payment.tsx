@@ -8,10 +8,12 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  Platform,
 } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
+import * as ScreenCapture from 'expo-screen-capture';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { PaystackService } from '@/lib/paystackService';
 import { Crown, Check, ArrowLeft, X } from 'lucide-react-native';
@@ -24,6 +26,32 @@ export default function PaymentScreen() {
   const [showWebView, setShowWebView] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
+
+  useEffect(() => {
+    const manageScreenshotProtection = async () => {
+      if (Platform.OS !== 'web') {
+        try {
+          const hasPremium = await SubscriptionService.hasActiveSubscription();
+
+          if (hasPremium) {
+            await ScreenCapture.allowScreenCaptureAsync();
+          } else {
+            await ScreenCapture.preventScreenCaptureAsync();
+          }
+        } catch (error) {
+          console.log('Screenshot protection not available on this device');
+        }
+      }
+    };
+
+    manageScreenshotProtection();
+
+    return () => {
+      if (Platform.OS !== 'web') {
+        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+      }
+    };
+  }, []);
 
   const handlePayment = () => {
     setShowEmailModal(true);
@@ -141,6 +169,18 @@ export default function PaymentScreen() {
               <Text style={styles.featureTitle}>No Ads, Ever</Text>
               <Text style={styles.featureDescription}>
                 Chat without interruptions. No ads will be shown.
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.feature}>
+            <View style={styles.checkmark}>
+              <Check size={20} color="#fff" />
+            </View>
+            <View style={styles.featureContent}>
+              <Text style={styles.featureTitle}>Screenshot & Screen Recording</Text>
+              <Text style={styles.featureDescription}>
+                Unlock the ability to take screenshots and record your screen.
               </Text>
             </View>
           </View>

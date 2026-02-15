@@ -14,8 +14,10 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import * as ScreenCapture from 'expo-screen-capture';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
+import { SubscriptionService } from '@/lib/subscriptionService';
 import { supabase } from '@/lib/supabase';
 import { Plus, LogIn, Clock, MessageCircle, Users } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
@@ -90,6 +92,32 @@ export default function HomeScreen() {
       loadRecentRoom();
     }, [loadRecentRoom])
   );
+
+  useEffect(() => {
+    const manageScreenshotProtection = async () => {
+      if (Platform.OS !== 'web') {
+        try {
+          const hasPremium = await SubscriptionService.hasActiveSubscription();
+
+          if (hasPremium) {
+            await ScreenCapture.allowScreenCaptureAsync();
+          } else {
+            await ScreenCapture.preventScreenCaptureAsync();
+          }
+        } catch (error) {
+          console.log('Screenshot protection not available on this device');
+        }
+      }
+    };
+
+    manageScreenshotProtection();
+
+    return () => {
+      if (Platform.OS !== 'web') {
+        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!recentRoom?.roomId || recentRoom.isExpired) return;

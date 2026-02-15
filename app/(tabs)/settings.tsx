@@ -5,8 +5,10 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  Platform,
 } from 'react-native';
 import { useState, useEffect } from 'react';
+import * as ScreenCapture from 'expo-screen-capture';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { Crown, Shield, Zap, Info, FileText, Lock, Scale } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -18,6 +20,32 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     checkSubscription();
+  }, []);
+
+  useEffect(() => {
+    const manageScreenshotProtection = async () => {
+      if (Platform.OS !== 'web') {
+        try {
+          const hasPremium = await SubscriptionService.hasActiveSubscription();
+
+          if (hasPremium) {
+            await ScreenCapture.allowScreenCaptureAsync();
+          } else {
+            await ScreenCapture.preventScreenCaptureAsync();
+          }
+        } catch (error) {
+          console.log('Screenshot protection not available on this device');
+        }
+      }
+    };
+
+    manageScreenshotProtection();
+
+    return () => {
+      if (Platform.OS !== 'web') {
+        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+      }
+    };
   }, []);
 
   const checkSubscription = async () => {
@@ -64,16 +92,42 @@ export default function SettingsScreen() {
           <Text style={styles.sectionTitle}>Privacy Features</Text>
           <View style={styles.privacyItem}>
             <Text style={styles.privacyLabel}>Screenshot Protection</Text>
-            <Text style={styles.privacyValue}>Enabled</Text>
+            <View style={styles.featureStatus}>
+              {hasSubscription ? (
+                <>
+                  <Crown size={16} color="#FFD700" />
+                  <Text style={[styles.privacyValue, { color: '#FFD700' }]}>Premium - Disabled</Text>
+                </>
+              ) : (
+                <Text style={styles.privacyValue}>Enabled</Text>
+              )}
+            </View>
           </View>
           <View style={styles.privacyItem}>
             <Text style={styles.privacyLabel}>Screen Recording Block</Text>
-            <Text style={styles.privacyValue}>Enabled</Text>
+            <View style={styles.featureStatus}>
+              {hasSubscription ? (
+                <>
+                  <Crown size={16} color="#FFD700" />
+                  <Text style={[styles.privacyValue, { color: '#FFD700' }]}>Premium - Disabled</Text>
+                </>
+              ) : (
+                <Text style={styles.privacyValue}>Enabled</Text>
+              )}
+            </View>
           </View>
           <View style={styles.privacyItem}>
             <Text style={styles.privacyLabel}>Anonymous Sessions</Text>
             <Text style={styles.privacyValue}>Active</Text>
           </View>
+          {!hasSubscription && (
+            <View style={styles.premiumHint}>
+              <Crown size={18} color="#FFD700" />
+              <Text style={styles.premiumHintText}>
+                Upgrade to Premium to enable screenshots and screen recording
+              </Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.section}>
@@ -256,6 +310,27 @@ const styles = StyleSheet.create({
   privacyValue: {
     fontSize: 16,
     color: '#4CAF50',
+  },
+  featureStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  premiumHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: 'rgba(255, 215, 0, 0.1)',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 215, 0, 0.3)',
+  },
+  premiumHintText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#FFD700',
   },
   legalItem: {
     flexDirection: 'row',

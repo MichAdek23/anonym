@@ -23,6 +23,7 @@ import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
 import { SessionManager } from '@/lib/sessionManager';
 import { LocalStorageService } from '@/lib/localStorageService';
+import { SubscriptionService } from '@/lib/subscriptionService';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
 import { useOnlineStatus } from '@/lib/offlineService';
@@ -374,17 +375,23 @@ export default function ChatScreen() {
   }, [id, initialize]);
 
   useEffect(() => {
-    const preventScreenshots = async () => {
+    const manageScreenshotProtection = async () => {
       if (Platform.OS !== 'web') {
         try {
-          await ScreenCapture.preventScreenCaptureAsync();
+          const hasPremium = await SubscriptionService.hasActiveSubscription();
+
+          if (hasPremium) {
+            await ScreenCapture.allowScreenCaptureAsync();
+          } else {
+            await ScreenCapture.preventScreenCaptureAsync();
+          }
         } catch (error) {
-          console.log('Screenshot prevention not available on this device');
+          console.log('Screenshot protection not available on this device');
         }
       }
     };
 
-    preventScreenshots();
+    manageScreenshotProtection();
 
     return () => {
       if (Platform.OS !== 'web') {
