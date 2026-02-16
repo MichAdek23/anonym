@@ -193,10 +193,12 @@ export default function HomeScreen() {
   const handleCreateRoom = async () => {
     setLoading(true);
     const hours = parseInt(expirationHours) || 24;
-    const room = await DatabaseService.createChatRoom(hours);
+    const result = await DatabaseService.createChatRoom(hours);
 
-    if (room) {
-      router.push(`/chat/${room.id}`);
+    if (result.rateLimitError) {
+      Alert.alert('Rate Limit Exceeded', result.rateLimitError);
+    } else if (result.room) {
+      router.push(`/chat/${result.room.id}`);
     } else {
       Alert.alert('Error', 'Failed to create room. Please try again.');
     }

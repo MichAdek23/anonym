@@ -3,11 +3,13 @@ import { View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import * as ScreenCapture from 'expo-screen-capture';
 
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import { SyncManager } from '@/lib/syncManager';
 import { SplashScreen } from '@/components/SplashScreen';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 export default function RootLayout() {
   useFrameworkReady();
@@ -18,11 +20,12 @@ export default function RootLayout() {
     SyncManager.initialize();
 
     const preventScreenCapture = async () => {
-      try {
-        const { ScreenCaptureModule } = await import('@/lib/screenCapture');
-        ScreenCaptureModule?.preventScreenCapture?.();
-      } catch {
-        // optional feature
+      if (Platform.OS !== 'web') {
+        try {
+          await ScreenCapture.preventScreenCaptureAsync();
+        } catch {
+          // optional feature
+        }
       }
     };
 
@@ -34,24 +37,26 @@ export default function RootLayout() {
   };
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <View style={{ flex: 1, backgroundColor: '#0a0a0a' }}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="payment" />
-          <Stack.Screen name="+not-found" />
-        </Stack>
+    <ErrorBoundary>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: '#0a0a0a' }}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="payment" />
+            <Stack.Screen name="+not-found" />
+          </Stack>
 
-        {showSplash && (
-          <SplashScreen onFinish={handleSplashFinish} />
-        )}
+          {showSplash && (
+            <SplashScreen onFinish={handleSplashFinish} />
+          )}
 
-        <StatusBar
-          style="light"
-          hidden={Platform.OS === 'android'}
-          translucent={Platform.OS === 'android'}
-        />
-      </View>
-    </GestureHandlerRootView>
+          <StatusBar
+            style="light"
+            hidden={Platform.OS === 'android'}
+            translucent={Platform.OS === 'android'}
+          />
+        </View>
+      </GestureHandlerRootView>
+    </ErrorBoundary>
   );
 }

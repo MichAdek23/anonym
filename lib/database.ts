@@ -4,13 +4,33 @@ import { ChatRoom, Message } from '@/types/database';
 import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
 import { OfflineService } from './offlineService';
+import { RateLimitService } from './rateLimitService';
 
 export class DatabaseService {
 
   static async createChatRoom(
     messageExpirationHours: number = 24
-  ): Promise<ChatRoom | null> {
+  ): Promise<{ room: ChatRoom | null; rateLimitError?: string }> {
     const sessionId = await SessionManager.getSessionId();
+
+    const rateLimitCheck = await RateLimitService.checkRateLimit(
+      `room_creation_${sessionId}`,
+      {
+        maxAttempts: 5,
+        windowMs: 60 * 60 * 1000,
+      }
+    );
+
+    if (!rateLimitCheck.allowed) {
+      const remainingTime = rateLimitCheck.resetAt
+        ? RateLimitService.getRemainingTime(rateLimitCheck.resetAt)
+        : '1 hour';
+      return {
+        room: null,
+        rateLimitError: `Too many rooms created. Please wait ${remainingTime} before creating another room.`,
+      };
+    }
+
     const roomCode = await this.generateUniqueRoomCode();
 
     const expiresAt = new Date();
@@ -29,10 +49,10 @@ export class DatabaseService {
 
     if (error) {
       console.error('Error creating chat room:', error);
-      return null;
+      return { room: null };
     }
 
-    return data;
+    return { room: data };
   }
 
   static async getChatRoomByCode(roomCode: string): Promise<ChatRoom | null> {

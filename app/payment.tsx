@@ -104,9 +104,10 @@ export default function PaymentScreen() {
       setShowWebView(false);
       setProcessing(true);
 
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-
-      const success = await SubscriptionService.activateSubscription(paymentReference);
+      const success = await SubscriptionService.verifyPaymentStatus(
+        paymentReference,
+        5
+      );
 
       setProcessing(false);
 
@@ -124,7 +125,7 @@ export default function PaymentScreen() {
       } else {
         Alert.alert(
           'Verification Pending',
-          'Your payment is being verified. Premium features will be activated shortly.',
+          'Your payment is being verified. Please check back in a few moments, or contact support if this persists.',
           [
             {
               text: 'OK',

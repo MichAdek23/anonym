@@ -58,6 +58,31 @@ export class SubscriptionService {
     return paymentReference;
   }
 
+  static async verifyPaymentStatus(
+    paymentReference: string,
+    maxRetries: number = 3
+  ): Promise<boolean> {
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      const { data, error } = await supabase
+        .from('premium_subscriptions')
+        .select('status, verified_at')
+        .eq('payment_reference', paymentReference)
+        .maybeSingle();
+
+      if (!error && data?.status === 'success' && data?.verified_at) {
+        this.cachedStatus = true;
+        await AsyncStorage.setItem(SUBSCRIPTION_CACHE_KEY, 'true');
+        return true;
+      }
+
+      if (attempt < maxRetries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+
+    return false;
+  }
+
   static async activateSubscription(paymentReference: string): Promise<boolean> {
     const { error } = await supabase
       .from('premium_subscriptions')
