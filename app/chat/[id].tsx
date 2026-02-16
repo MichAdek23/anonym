@@ -24,6 +24,7 @@ import { MediaService } from '@/lib/mediaService';
 import { SessionManager } from '@/lib/sessionManager';
 import { LocalStorageService } from '@/lib/localStorageService';
 import { SubscriptionService } from '@/lib/subscriptionService';
+import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
 import { useOnlineStatus } from '@/lib/offlineService';
@@ -452,6 +453,24 @@ export default function ChatScreen() {
 
     return () => clearInterval(interval);
   }, [room?.expires_at]);
+
+  useEffect(() => {
+    if (!room || messages.length === 0) return;
+
+    const updateLastViewed = async () => {
+      const latestMessage = messages[messages.length - 1];
+      if (latestMessage && !latestMessage.pending) {
+        await LastViewedService.updateLastViewed(room.id, latestMessage.id);
+      }
+    };
+
+    const timeoutId = setTimeout(updateLastViewed, 1000);
+
+    return () => {
+      clearTimeout(timeoutId);
+      updateLastViewed();
+    };
+  }, [messages, room]);
 
   const handleSend = async () => {
     if (!inputText.trim() || !room) return;

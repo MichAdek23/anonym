@@ -18,6 +18,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
+import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
 import { Plus, LogIn, Clock, MessageCircle, Users } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
@@ -30,6 +31,7 @@ interface RecentRoomInfo {
   lastActivity: string | null;
   isExpired: boolean;
   expiresAt: string | null;
+  unreadCount?: number;
 }
 
 export default function HomeScreen() {
@@ -76,6 +78,9 @@ export default function HomeScreen() {
       .limit(1)
       .maybeSingle();
 
+    const unreadCounts = await LastViewedService.getUnreadCounts();
+    const unreadCount = unreadCounts.get(room.roomId) || 0;
+
     setRecentRoom({
       roomId: room.roomId,
       roomCode: room.roomCode,
@@ -84,6 +89,7 @@ export default function HomeScreen() {
       lastActivity: lastMsg?.created_at ?? null,
       isExpired,
       expiresAt: roomData?.expires_at ?? null,
+      unreadCount,
     });
   }, []);
 
@@ -136,14 +142,23 @@ export default function HomeScreen() {
           table: 'messages',
           filter: `room_id=eq.${recentRoom.roomId}`,
         },
-        (payload) => {
-          const msg = payload.new as { created_at: string };
+        async (payload) => {
+          const msg = payload.new as { created_at: string; session_id: string };
+          const sessionId = await SessionManager.getSessionId();
+
           setRecentRoom((prev) => {
             if (!prev) return prev;
+
+            const isOwnMessage = msg.session_id === sessionId;
+            const newUnreadCount = isOwnMessage
+              ? prev.unreadCount
+              : (prev.unreadCount || 0) + 1;
+
             return {
               ...prev,
               messageCount: prev.messageCount + 1,
               lastActivity: msg.created_at,
+              unreadCount: newUnreadCount,
             };
           });
         }
@@ -241,6 +256,13 @@ export default function HomeScreen() {
                     ]}>
                     Recent Room
                   </Text>
+                  {!recentRoom.isExpired && recentRoom.unreadCount && recentRoom.unreadCount > 0 && (
+                    <View style={styles.unreadBadge}>
+                      <Text style={styles.unreadBadgeText}>
+                        {recentRoom.unreadCount > 99 ? '99+' : recentRoom.unreadCount}
+                      </Text>
+                    </View>
+                  )}
                 </View>
                 {!recentRoom.isExpired && recentRoom.lastActivity && (
                   <View style={styles.liveBadge}>
@@ -515,6 +537,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#666',
+  },
+  unreadBadge: {
+    backgroundColor: '#FF5252',
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    marginLeft: 4,
+  },
+  unreadBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#fff',
   },
   lastRoomCode: {
     fontSize: 28,

@@ -49,6 +49,16 @@ export interface AdTracking {
   updated_at: string;
 }
 
+export interface LastViewedMessage {
+  id: string;
+  session_id: string;
+  room_id: string;
+  last_message_id: string | null;
+  last_viewed_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PremiumSubscription {
   id: string;
   session_id: string;
@@ -101,6 +111,11 @@ export interface Database {
         Row: MessageReaction;
         Insert: Omit<MessageReaction, 'id' | 'created_at'> & Partial<Pick<MessageReaction, 'created_at'>>;
         Update: Partial<Omit<MessageReaction, 'id' | 'created_at'>>;
+      };
+      last_viewed_messages: {
+        Row: LastViewedMessage;
+        Insert: Omit<LastViewedMessage, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<LastViewedMessage, 'created_at' | 'updated_at'>>;
+        Update: Partial<Omit<LastViewedMessage, 'id' | 'created_at'>>;
       };
     };
     Functions: {
