@@ -27,7 +27,7 @@ import { SubscriptionService } from '@/lib/subscriptionService';
 import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
 import { Message, ChatRoom } from '@/types/database';
-import { useOnlineStatus } from '@/lib/offlineService';
+import { useOnlineStatus, OfflineService } from '@/lib/offlineService';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import * as ScreenCapture from 'expo-screen-capture';
@@ -245,8 +245,71 @@ export default function ChatScreen() {
   const [timeRemaining, setTimeRemaining] = useState<string>('');
   const lastClipboardCheck = useRef<string>('');
 
+  const subscribeToRealtime = useCallback((roomId: string) => {
+    if (channelRef.current) {
+      channelRef.current.unsubscribe();
+    }
+    if (reactionsChannelRef.current) {
+      reactionsChannelRef.current.unsubscribe();
+    }
+
+    channelRef.current = DatabaseService.subscribeToMessages(roomId, (message) => {
+      setMessages((prev) => {
+        const existingById = prev.findIndex((m) => m.id === message.id);
+        if (existingById >= 0) {
+          const updated = [...prev];
+          updated[existingById] = { ...updated[existingById], ...message, pending: false };
+          return updated;
+        }
+
+        const existingByPending = prev.findIndex(
+          (m) =>
+            m.pending &&
+            m.session_id === message.session_id &&
+            m.content === message.content &&
+            m.media_url === message.media_url
+        );
+
+        if (existingByPending >= 0) {
+          const updated = [...prev];
+          updated[existingByPending] = { ...message, pending: false };
+          return updated;
+        }
+
+        return [...prev, message];
+      });
+    });
+
+    reactionsChannelRef.current = supabase
+      .channel(`reactions:${roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'message_reactions',
+        },
+        (payload: any) => {
+          const reactionData = payload.new || payload.old;
+          if (!reactionData?.message_id) return;
+
+          DatabaseService.getReactions(reactionData.message_id).then((updatedReactions) => {
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === reactionData.message_id
+                  ? { ...msg, reactions: updatedReactions }
+                  : msg
+              )
+            );
+          });
+        }
+      )
+      .subscribe();
+  }, []);
+
   const initialize = useCallback(async () => {
     try {
+      const online = OfflineService.getIsOnline();
       const sid = await SessionManager.getSessionId();
       setSessionId(sid);
 
@@ -254,7 +317,7 @@ export default function ChatScreen() {
 
       const roomData = await DatabaseService.getChatRoomByCode(id);
       if (!roomData) {
-        if (isOnline) {
+        if (online) {
           const { data } = await supabase
             .from('chat_rooms')
             .select('*')
@@ -303,7 +366,7 @@ export default function ChatScreen() {
         setLoading(false);
       }
 
-      if (isOnline) {
+      if (online) {
         const [msgs, allReactions] = await Promise.all([
           DatabaseService.getMessages(roomToUse.id),
           DatabaseService.getAllReactionsForRoom(roomToUse.id),
@@ -319,69 +382,15 @@ export default function ChatScreen() {
         }));
 
         setMessages(messagesWithReactions);
+        subscribeToRealtime(roomToUse.id);
       }
 
       setLoading(false);
-
-      if (isOnline) {
-        channelRef.current = DatabaseService.subscribeToMessages(roomToUse.id, (message) => {
-        setMessages((prev) => {
-          const existingById = prev.findIndex((m) => m.id === message.id);
-          if (existingById >= 0) {
-            const updated = [...prev];
-            updated[existingById] = { ...updated[existingById], ...message, pending: false };
-            return updated;
-          }
-
-          const existingByPending = prev.findIndex(
-            (m) =>
-              m.pending &&
-              m.session_id === message.session_id &&
-              m.content === message.content &&
-              m.media_url === message.media_url
-          );
-
-          if (existingByPending >= 0) {
-            const updated = [...prev];
-            updated[existingByPending] = { ...message, pending: false };
-            return updated;
-          }
-
-          return [...prev, message];
-        });
-      });
-
-      reactionsChannelRef.current = supabase
-        .channel(`reactions:${roomToUse.id}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'message_reactions',
-          },
-          (payload: any) => {
-            const reactionData = payload.new || payload.old;
-            if (!reactionData?.message_id) return;
-
-            DatabaseService.getReactions(reactionData.message_id).then((updatedReactions) => {
-              setMessages((prev) =>
-                prev.map((msg) =>
-                  msg.id === reactionData.message_id
-                    ? { ...msg, reactions: updatedReactions }
-                    : msg
-                )
-              );
-            });
-          }
-        )
-        .subscribe();
-      }
     } catch (error) {
       console.error('Error initializing chat:', error);
       setLoading(false);
     }
-  }, [id, isOnline]);
+  }, [id, subscribeToRealtime]);
 
   useEffect(() => {
     initialize();
@@ -394,6 +403,30 @@ export default function ChatScreen() {
       }
     };
   }, [id, initialize]);
+
+  useEffect(() => {
+    if (!isOnline || !room) return;
+    const reconnect = async () => {
+      try {
+        const [msgs, allReactions] = await Promise.all([
+          DatabaseService.getMessages(room.id),
+          DatabaseService.getAllReactionsForRoom(room.id),
+        ]);
+        const chronological = [...msgs].sort(
+          (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        );
+        const messagesWithReactions = chronological.map((msg) => ({
+          ...msg,
+          reactions: allReactions[msg.id] || [],
+        }));
+        setMessages(messagesWithReactions);
+        subscribeToRealtime(room.id);
+      } catch (error) {
+        console.error('Error reconnecting:', error);
+      }
+    };
+    reconnect();
+  }, [isOnline, room?.id]);
 
   useEffect(() => {
     const manageScreenshotProtection = async () => {
