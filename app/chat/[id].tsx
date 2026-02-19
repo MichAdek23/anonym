@@ -315,9 +315,16 @@ export default function ChatScreen() {
 
       let roomToUse: ChatRoom | null = null;
 
-      const roomData = await DatabaseService.getChatRoomByCode(id);
-      if (!roomData) {
-        if (online) {
+      const cachedRoom = await LocalStorageService.getRoom(id);
+      if (cachedRoom) {
+        roomToUse = cachedRoom;
+        setRoom(cachedRoom);
+      } else if (online) {
+        const roomByCode = await DatabaseService.getChatRoomByCode(id);
+        if (roomByCode) {
+          roomToUse = roomByCode;
+          setRoom(roomByCode);
+        } else {
           const { data } = await supabase
             .from('chat_rooms')
             .select('*')
@@ -331,20 +338,20 @@ export default function ChatScreen() {
             return;
           }
 
+          if (data) {
+            await LocalStorageService.saveRoom(data);
+          }
           roomToUse = data;
           setRoom(data);
-        } else {
-          setLoading(false);
-          Alert.alert(
-            'Room Not Available Offline',
-            'You need to be online to access this room for the first time.'
-          );
-          router.back();
-          return;
         }
       } else {
-        roomToUse = roomData;
-        setRoom(roomData);
+        setLoading(false);
+        Alert.alert(
+          'Room Not Available Offline',
+          'You need to be online to access this room for the first time.'
+        );
+        router.back();
+        return;
       }
 
       if (!roomToUse) {
