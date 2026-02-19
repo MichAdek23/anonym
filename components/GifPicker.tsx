@@ -168,7 +168,7 @@ export function GifPicker({
     onClose();
   };
 
-  const maxHeight = Dimensions.get('window').height - insets.top - 40;
+  const maxHeight = Dimensions.get('window').height * 0.5;
 
   return (
     <Modal
