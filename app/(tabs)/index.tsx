@@ -41,6 +41,8 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [recentRoom, setRecentRoom] = useState<RecentRoomInfo | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const joinCardRef = useRef<View>(null);
 
   const loadRecentRoom = useCallback(async () => {
     const room = await SessionManager.getLastVisitedRoom();
@@ -205,6 +207,20 @@ export default function HomeScreen() {
     setLoading(false);
   };
 
+  const handleJoinInputFocus = () => {
+    setTimeout(() => {
+      joinCardRef.current?.measureLayout(
+        scrollViewRef.current as any,
+        (_x, y) => {
+          scrollViewRef.current?.scrollTo({ y: y - 20, animated: true });
+        },
+        () => {
+          scrollViewRef.current?.scrollToEnd({ animated: true });
+        }
+      );
+    }, 100);
+  };
+
   const handleJoinRoom = async () => {
     if (!roomCode.trim()) {
       Alert.alert('Error', 'Please enter a room code');
@@ -227,8 +243,10 @@ export default function HomeScreen() {
       <StatusBar style="light" />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}>
         <ScrollView
+          ref={scrollViewRef}
           style={styles.flex}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -347,7 +365,7 @@ export default function HomeScreen() {
             <View style={styles.dividerLine} />
           </View>
 
-          <View style={styles.card}>
+          <View ref={joinCardRef} style={styles.card}>
             <Text style={styles.cardTitle}>Join Existing Room</Text>
             <Text style={styles.label}>Room Code</Text>
             <TextInput
@@ -358,6 +376,7 @@ export default function HomeScreen() {
               placeholderTextColor="#666"
               autoCapitalize="characters"
               maxLength={6}
+              onFocus={handleJoinInputFocus}
             />
             <TouchableOpacity
               style={[styles.button, styles.secondaryButton]}
