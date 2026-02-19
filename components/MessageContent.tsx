@@ -1,6 +1,9 @@
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { useState } from 'react';
 import { Message } from '@/types/database';
 import { MediaMessage } from './MediaMessage';
+
+const TRUNCATE_LIMIT = 200;
 
 interface MessageContentProps {
   message: Message;
@@ -32,6 +35,8 @@ export function MessageContent({
   neutral = false,
   onMediaLoaded,
 }: MessageContentProps) {
+  const [expanded, setExpanded] = useState(false);
+
   const messageStyle = neutral
     ? styles.neutralMessage
     : isOwn
@@ -41,6 +46,12 @@ export function MessageContent({
   const isPending = message.pending;
   const isUploading = (message as any).uploading === true;
   const uploadFailed = (message as any).uploadFailed === true;
+
+  const isLong = (message.content?.length ?? 0) > TRUNCATE_LIMIT;
+  const displayContent =
+    isLong && !expanded
+      ? message.content!.slice(0, TRUNCATE_LIMIT).trimEnd() + '...'
+      : message.content;
 
   return (
     <View style={[
@@ -77,13 +88,22 @@ export function MessageContent({
         </View>
       )}
       {message.content && (
-        <Text
-          style={[
-            styles.messageText,
-            neutral ? styles.neutralMessageText : isOwn ? styles.ownMessageText : styles.otherMessageText,
-          ]}>
-          {message.content}
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles.messageText,
+              neutral ? styles.neutralMessageText : isOwn ? styles.ownMessageText : styles.otherMessageText,
+            ]}>
+            {displayContent}
+          </Text>
+          {isLong && (
+            <TouchableOpacity onPress={() => setExpanded((prev) => !prev)} activeOpacity={0.7}>
+              <Text style={[styles.readMoreText, isOwn ? styles.readMoreOwn : styles.readMoreOther]}>
+                {expanded ? 'Read less' : 'Read more'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
       )}
       <View style={styles.messageFooter}>
         <Text style={[styles.messageTime, message.media_url && styles.mediaMessageTime]}>
@@ -142,6 +162,17 @@ const styles = StyleSheet.create({
   },
   neutralMessageText: {
     color: '#fff',
+  },
+  readMoreText: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  readMoreOwn: {
+    color: 'rgba(255,255,255,0.75)',
+  },
+  readMoreOther: {
+    color: '#4CAF50',
   },
   messageFooter: {
     flexDirection: 'row',
