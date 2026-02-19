@@ -68,6 +68,8 @@ interface MessageItemProps {
   onReaction: (messageId: string) => void;
   onMediaPress: (url: string, type: 'image' | 'video') => void;
   onReactionSelect: (messageId: string, emoji: string) => void;
+  onReplyPress: (messageId: string) => void;
+  highlighted: boolean;
 }
 
 function MessageItem({
@@ -77,8 +79,27 @@ function MessageItem({
   onReaction,
   onMediaPress,
   onReactionSelect,
+  onReplyPress,
+  highlighted,
 }: MessageItemProps) {
   const isOwn = item.session_id === sessionId;
+
+  const highlightAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (highlighted) {
+      Animated.sequence([
+        Animated.timing(highlightAnim, { toValue: 1, duration: 200, useNativeDriver: false }),
+        Animated.delay(500),
+        Animated.timing(highlightAnim, { toValue: 0, duration: 400, useNativeDriver: false }),
+      ]).start();
+    }
+  }, [highlighted]);
+
+  const highlightColor = highlightAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['transparent', 'rgba(76, 175, 80, 0.25)'],
+  });
 
   const translateX = useRef(new Animated.Value(0)).current;
 
@@ -138,7 +159,7 @@ function MessageItem({
   });
 
   return (
-    <View style={styles.messageRowContainer}>
+    <Animated.View style={[styles.messageRowContainer, { backgroundColor: highlightColor }]}>
       <View style={styles.messageWrapper}>
         {!isOwn && (
           <Animated.View
@@ -169,6 +190,7 @@ function MessageItem({
               groupedReactions={groupedReactions}
               onReactionSelect={onReactionSelect}
               onMediaPress={() => onMediaPress(item.media_url!, item.media_type!)}
+              onReplyPress={onReplyPress}
             />
           </ShareableMessage>
         </Animated.View>
@@ -182,7 +204,7 @@ function MessageItem({
           </Animated.View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -213,6 +235,7 @@ export default function ChatScreen() {
   const [stickerPickerVisible, setStickerPickerVisible] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
   const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
@@ -783,6 +806,18 @@ export default function ChatScreen() {
     setShowScrollToBottom(false);
   }, []);
 
+  const handleReplyPress = useCallback((messageId: string) => {
+    const index = messages.findIndex((m) => m.id === messageId);
+    if (index === -1) return;
+    try {
+      flatListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
+    } catch {
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }
+    setHighlightedMessageId(messageId);
+    setTimeout(() => setHighlightedMessageId(null), 1500);
+  }, [messages]);
+
   const checkClipboardForMedia = useCallback(async () => {
     try {
       if (Platform.OS === 'web') return;
@@ -825,6 +860,8 @@ export default function ChatScreen() {
         onReaction={handleMessageReaction}
         onMediaPress={openMediaViewer}
         onReactionSelect={handleReactionSelect}
+        onReplyPress={handleReplyPress}
+        highlighted={highlightedMessageId === item.id}
       />
     );
   };
@@ -895,6 +932,15 @@ export default function ChatScreen() {
         keyboardShouldPersistTaps="handled"
         onScroll={handleScroll}
         scrollEventThrottle={16}
+        onScrollToIndexFailed={(info) => {
+          flatListRef.current?.scrollToOffset({
+            offset: info.averageItemLength * info.index,
+            animated: true,
+          });
+          setTimeout(() => {
+            flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.5 });
+          }, 200);
+        }}
         onContentSizeChange={() => {
           if (messages.length > 0) {
             flatListRef.current?.scrollToEnd({ animated: false });

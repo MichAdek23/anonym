@@ -13,6 +13,7 @@ interface MessageContentProps {
   onMediaPress?: () => void;
   neutral?: boolean;
   onMediaLoaded?: () => void;
+  onReplyPress?: (messageId: string) => void;
 }
 
 function formatTime(dateString: string): string {
@@ -34,6 +35,7 @@ export function MessageContent({
   onMediaPress,
   neutral = false,
   onMediaLoaded,
+  onReplyPress,
 }: MessageContentProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -60,11 +62,15 @@ export function MessageContent({
       isPending && styles.pendingMessage
     ]}>
       {message.reply_to && (
-        <View style={styles.replyPreview}>
-          <Text style={styles.replyText} numberOfLines={1}>
+        <TouchableOpacity
+          style={styles.replyPreview}
+          onPress={() => message.reply_to?.id && onReplyPress?.(message.reply_to.id)}
+          activeOpacity={0.7}>
+          <Text style={styles.replyLabel}>Reply</Text>
+          <Text style={styles.replyText} numberOfLines={2}>
             {message.reply_to.content || 'Media message'}
           </Text>
-        </View>
+        </TouchableOpacity>
       )}
       {message.media_url && message.media_type && (
         <View>
@@ -194,6 +200,14 @@ const styles = StyleSheet.create({
     borderLeftColor: '#fff',
     borderRadius: 4,
     marginBottom: 8,
+  },
+  replyLabel: {
+    color: '#4CAF50',
+    fontSize: 11,
+    fontWeight: '700',
+    marginBottom: 2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   replyText: {
     color: '#fff',
