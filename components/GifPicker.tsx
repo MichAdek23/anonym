@@ -41,8 +41,8 @@ type ContentType = 'gifs' | 'stickers';
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const { width } = Dimensions.get('window');
-const COLUMN_COUNT = 2;
-const IMAGE_SIZE = (width - 80) / COLUMN_COUNT;
+const COLUMN_COUNT = 4;
+const IMAGE_SIZE = (width - 52) / COLUMN_COUNT;
 
 export function GifPicker({
   visible,
