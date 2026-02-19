@@ -276,7 +276,7 @@ export function GifPicker({
 
                 {loading ? (
                   <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#007AFF" />
+                    <ActivityIndicator size="large" color="#4CAF50" />
                   </View>
                 ) : (
                   <View style={styles.gridContainer}>
@@ -305,75 +305,88 @@ export function GifPicker({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
     justifyContent: 'flex-end',
   },
   overlayDismiss: {
     flex: 1,
   },
   container: {
-    backgroundColor: '#1a1a1a',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: '#111',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     overflow: 'hidden',
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#222',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    borderBottomColor: '#1e1e1e',
   },
   title: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
     color: '#fff',
+    letterSpacing: 0.2,
   },
   closeButton: {
-    padding: 8,
+    padding: 6,
+    backgroundColor: '#1e1e1e',
+    borderRadius: 20,
   },
   tabContainer: {
     flexDirection: 'row',
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 14,
     gap: 8,
   },
   tab: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 9,
     paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: '#2a2a2a',
+    borderRadius: 10,
+    backgroundColor: '#1a1a1a',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
   },
   activeTab: {
-    backgroundColor: '#007AFF',
+    backgroundColor: 'rgba(76, 175, 80, 0.15)',
+    borderColor: '#4CAF50',
   },
   tabText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#888',
+    color: '#555',
   },
   activeTabText: {
-    color: '#fff',
+    color: '#4CAF50',
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#1a1a1a',
     margin: 16,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     borderRadius: 12,
-    height: 48,
+    height: 46,
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
   },
   searchIcon: {
-    marginRight: 8,
+    marginRight: 10,
   },
   searchInput: {
     flex: 1,
     color: '#fff',
-    fontSize: 16,
+    fontSize: 15,
   },
   scrollContent: {
     paddingBottom: 40,
@@ -385,23 +398,27 @@ const styles = StyleSheet.create({
   recentHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     marginBottom: 12,
   },
   recentTitle: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#888',
+    color: '#555',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
   recentList: {
-    gap: 8,
+    gap: 6,
   },
   recentItem: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
+    width: 76,
+    height: 76,
+    borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#1a1a1a',
+    borderWidth: 1,
+    borderColor: '#2a2a2a',
   },
   recentImage: {
     width: '100%',
@@ -410,24 +427,25 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
   },
   gifItem: {
     width: IMAGE_SIZE,
     height: IMAGE_SIZE,
     margin: 4,
-    borderRadius: 8,
+    borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#1a1a1a',
   },
   gifImage: {
     width: '100%',
     height: '100%',
   },
   loadingContainer: {
-    padding: 40,
+    padding: 48,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 12,
   },
   errorContainer: {
     padding: 40,
@@ -442,7 +460,7 @@ const styles = StyleSheet.create({
   },
   errorSubtext: {
     fontSize: 14,
-    color: '#888',
+    color: '#555',
     textAlign: 'center',
   },
 });

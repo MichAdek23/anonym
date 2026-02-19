@@ -40,7 +40,6 @@ import {
   Copy,
   ArrowLeft,
   Share2,
-  Paperclip,
   ChevronDown,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
@@ -50,7 +49,6 @@ import { ReactionPicker } from '@/components/ReactionPicker';
 import { MediaPreview } from '@/components/MediaPreview';
 import { ShareableMessage } from '@/components/ShareableMessage';
 import { MessageContent } from '@/components/MessageContent';
-import { MediaPickerModal } from '@/components/MediaPickerModal';
 import { StickerPicker } from '@/components/StickerPicker';
 import { GifPicker } from '@/components/GifPicker';
 import { InlineCameraView } from '@/components/InlineCameraView';
@@ -231,7 +229,6 @@ export default function ChatScreen() {
     uri: string;
     type: 'image' | 'video';
   } | null>(null);
-  const [mediaPickerVisible, setMediaPickerVisible] = useState(false);
   const [stickerPickerVisible, setStickerPickerVisible] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
@@ -530,7 +527,6 @@ export default function ChatScreen() {
   };
 
   const handleImagePick = async () => {
-    setMediaPickerVisible(false);
     const image = await MediaService.pickImage();
     if (image) {
       setEditorMedia({ uri: image.uri, type: 'image' });
@@ -539,7 +535,6 @@ export default function ChatScreen() {
   };
 
   const handleVideoPick = async () => {
-    setMediaPickerVisible(false);
     const video = await MediaService.pickVideo();
     if (video) {
       setEditorMedia({ uri: video.uri, type: 'video' });
@@ -548,7 +543,6 @@ export default function ChatScreen() {
   };
 
   const handleCamera = async () => {
-    setMediaPickerVisible(false);
     const photo = await MediaService.takePicture();
     if (photo) {
       setPreviewMedia({ uri: photo.uri, type: 'image' });
@@ -557,7 +551,6 @@ export default function ChatScreen() {
   };
 
   const handleVideoRecord = async () => {
-    setMediaPickerVisible(false);
     const video = await MediaService.recordVideo();
     if (video) {
       setPreviewMedia({ uri: video.uri, type: 'video' });
@@ -995,9 +988,9 @@ export default function ChatScreen() {
         )}
         <View style={styles.inputRow}>
           <TouchableOpacity
-            onPress={() => setMediaPickerVisible(true)}
+            onPress={() => setGifPickerVisible(true)}
             style={styles.attachButton}>
-            <Paperclip size={22} color="#4CAF50" />
+            <Text style={styles.gifButtonText}>GIF</Text>
           </TouchableOpacity>
           <View style={styles.inputWrapper}>
             <TextInput
@@ -1057,15 +1050,6 @@ export default function ChatScreen() {
           onCancel={handlePreviewCancel}
         />
       )}
-
-      <MediaPickerModal
-        visible={mediaPickerVisible}
-        onClose={() => setMediaPickerVisible(false)}
-        onGif={() => {
-          setMediaPickerVisible(false);
-          setGifPickerVisible(true);
-        }}
-      />
 
       <StickerPicker
         visible={stickerPickerVisible}
@@ -1360,9 +1344,20 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   attachButton: {
-    padding: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     alignSelf: 'flex-end',
-    marginBottom: 8,
+    marginBottom: 10,
+    backgroundColor: 'rgba(76, 175, 80, 0.12)',
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: '#4CAF50',
+  },
+  gifButtonText: {
+    color: '#4CAF50',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   inputRow: {
     flexDirection: 'row',
