@@ -11,6 +11,10 @@ import { Video, ResizeMode } from 'expo-av';
 import { Play } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 
+const MAX_WIDTH = 280;
+const MIN_ASPECT = 9 / 16;
+const MAX_ASPECT = 16 / 9;
+
 interface MediaMessageProps {
   mediaUrl: string;
   mediaType: 'image' | 'video';
@@ -22,6 +26,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [cachedUrl, setCachedUrl] = useState<string>(mediaUrl);
+  const [aspectRatio, setAspectRatio] = useState<number>(1);
 
   useEffect(() => {
     let mounted = true;
@@ -30,16 +35,13 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
       try {
         setLoading(true);
         setError(false);
-        console.log('Loading media:', mediaUrl);
 
         const cached = await MediaCacheService.getCachedMedia(mediaUrl);
 
         if (cached && mounted) {
-          console.log('Using cached media:', cached);
           setCachedUrl(cached);
           setLoading(false);
         } else {
-          console.log('Caching media from URL:', mediaUrl);
           const expiresAt = new Date();
           expiresAt.setDate(expiresAt.getDate() + 7);
 
@@ -50,7 +52,6 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
           );
 
           if (mounted) {
-            console.log('Downloaded path:', downloadedPath);
             setCachedUrl(downloadedPath);
             setLoading(false);
           }
@@ -58,7 +59,6 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
       } catch (err) {
         console.error('Error loading cached media:', err);
         if (mounted) {
-          console.log('Falling back to direct URL');
           setCachedUrl(mediaUrl);
           setLoading(false);
         }
@@ -72,6 +72,20 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
     };
   }, [mediaUrl, mediaType]);
 
+  useEffect(() => {
+    if (mediaType !== 'image' || !cachedUrl) return;
+    RNImage.getSize(
+      cachedUrl,
+      (w, h) => {
+        if (w > 0 && h > 0) {
+          const raw = w / h;
+          setAspectRatio(Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, raw)));
+        }
+      },
+      () => {}
+    );
+  }, [cachedUrl, mediaType]);
+
   if (error) {
     return (
       <View style={styles.errorContainer}>
@@ -82,7 +96,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
 
   return (
     <TouchableOpacity
-      style={styles.container}
+      style={[styles.container, { aspectRatio }]}
       onPress={onPress}
       activeOpacity={0.9}>
       {loading && (
@@ -95,7 +109,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
         <RNImage
           source={{ uri: cachedUrl }}
           style={styles.media}
-          resizeMode="contain"
+          resizeMode="cover"
           onLoadEnd={() => {
             setLoading(false);
             onMediaLoaded?.();
@@ -111,7 +125,14 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
             source={{ uri: cachedUrl }}
             style={styles.media}
             resizeMode={ResizeMode.CONTAIN}
-            onLoad={() => {
+            onLoad={(status: any) => {
+              if (status?.naturalSize) {
+                const { width: w, height: h } = status.naturalSize;
+                if (w > 0 && h > 0) {
+                  const raw = w / h;
+                  setAspectRatio(Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, raw)));
+                }
+              }
               setLoading(false);
               onMediaLoaded?.();
             }}
@@ -137,8 +158,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    maxWidth: 280,
-    aspectRatio: 1,
+    maxWidth: MAX_WIDTH,
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#0a0a0a',
@@ -182,7 +202,7 @@ const styles = StyleSheet.create({
   },
   errorContainer: {
     width: '100%',
-    maxWidth: 280,
+    maxWidth: MAX_WIDTH,
     aspectRatio: 1,
     borderRadius: 12,
     backgroundColor: '#1a1a1a',
