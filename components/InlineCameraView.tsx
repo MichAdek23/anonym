@@ -118,7 +118,7 @@ export function InlineCameraView({
       return;
     }
 
-    if (recordingDurationRef.current < 1) {
+    if (recordingDurationRef.current < 0) {
       cancelledEarlyRef.current = true;
     }
 
@@ -286,7 +286,7 @@ export function InlineCameraView({
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container}>
-        <CameraView ref={cameraRef} style={styles.camera} facing={facing}>
+        <CameraView ref={cameraRef} style={styles.camera} facing={facing} mode="video">
           <View style={styles.header}>
             <TouchableOpacity style={styles.headerButton} onPress={onClose}>
               <X size={28} color="#fff" />

@@ -107,6 +107,19 @@ export class MediaService {
     return manipResult.uri;
   }
 
+  static getVideoExtension(uri: string): string {
+    const lower = uri.toLowerCase();
+    if (lower.includes('.mov')) return 'mov';
+    if (lower.includes('.webm')) return 'webm';
+    return 'mp4';
+  }
+
+  static getVideoContentType(ext: string): string {
+    if (ext === 'mov') return 'video/quicktime';
+    if (ext === 'webm') return 'video/webm';
+    return 'video/mp4';
+  }
+
   static async uploadMedia(
     uri: string,
     type: 'image' | 'video'
@@ -118,7 +131,8 @@ export class MediaService {
         uploadUri = await this.compressImage(uri);
       }
 
-      const fileExt = type === 'image' ? 'jpg' : 'mp4';
+      const fileExt = type === 'image' ? 'jpg' : this.getVideoExtension(uri);
+      const contentType = type === 'image' ? 'image/jpeg' : this.getVideoContentType(fileExt);
       const fileName = `${Date.now()}-${Math.random()
         .toString(36)
         .substring(7)}.${fileExt}`;
@@ -130,9 +144,7 @@ export class MediaService {
 
         const { data, error } = await supabase.storage
           .from('chat-media')
-          .upload(filePath, blob, {
-            contentType: type === 'image' ? 'image/jpeg' : 'video/mp4',
-          });
+          .upload(filePath, blob, { contentType });
 
         if (error) {
           console.error('Upload error:', error);
@@ -145,6 +157,12 @@ export class MediaService {
 
         return publicUrl;
       } else {
+        const fileInfo = await FileSystem.getInfoAsync(uploadUri);
+        if (!fileInfo.exists) {
+          console.error('File does not exist:', uploadUri);
+          return null;
+        }
+
         const base64 = await FileSystem.readAsStringAsync(uploadUri, {
           encoding: FileSystem.EncodingType.Base64,
         });
@@ -153,9 +171,7 @@ export class MediaService {
 
         const { data, error } = await supabase.storage
           .from('chat-media')
-          .upload(filePath, arrayBuffer, {
-            contentType: type === 'image' ? 'image/jpeg' : 'video/mp4',
-          });
+          .upload(filePath, arrayBuffer, { contentType });
 
         if (error) {
           console.error('Upload error:', error);

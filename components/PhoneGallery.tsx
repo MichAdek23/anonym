@@ -30,7 +30,7 @@ interface PhoneGalleryProps {
 interface MediaItem {
   id: string;
   uri: string;
-  mediaType: 'photo' | 'video';
+  mediaType: 'photo' | 'video' | 'camera';
   duration?: number;
 }
 
@@ -127,36 +127,24 @@ export function PhoneGallery({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const renderMediaItem = ({ item, index }: { item: MediaItem; index: number }) => {
-    if (index === 0) {
-      return (
-        <View style={styles.firstRow}>
-          <TouchableOpacity
-            style={styles.cameraButton}
-            onPress={() => {
-              onClose();
-              onOpenCamera();
-            }}
-            activeOpacity={0.8}>
-            <Camera size={40} color="#fff" />
-            <Text style={styles.cameraText}>Camera</Text>
-          </TouchableOpacity>
+  const galleryData: MediaItem[] = [
+    { id: 'camera-button', uri: '', mediaType: 'camera' },
+    ...mediaItems,
+  ];
 
-          <TouchableOpacity
-            style={styles.mediaItem}
-            onPress={() => handleMediaPress(item)}
-            activeOpacity={0.8}>
-            <Image source={{ uri: item.uri }} style={styles.mediaImage} resizeMode="cover" />
-            {item.mediaType === 'video' && (
-              <View style={styles.videoOverlay}>
-                <VideoIcon size={24} color="#fff" />
-                {item.duration && (
-                  <Text style={styles.durationText}>{formatDuration(item.duration)}</Text>
-                )}
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
+  const renderMediaItem = ({ item }: { item: MediaItem }) => {
+    if (item.mediaType === 'camera') {
+      return (
+        <TouchableOpacity
+          style={styles.cameraButton}
+          onPress={() => {
+            onClose();
+            onOpenCamera();
+          }}
+          activeOpacity={0.8}>
+          <Camera size={40} color="#fff" />
+          <Text style={styles.cameraText}>Camera</Text>
+        </TouchableOpacity>
       );
     }
 
@@ -201,7 +189,7 @@ export function PhoneGallery({
           </View>
         ) : (
           <FlatList
-            data={mediaItems}
+            data={galleryData}
             renderItem={renderMediaItem}
             keyExtractor={(item) => item.id}
             numColumns={3}
@@ -263,10 +251,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: 0,
-  },
-  firstRow: {
-    flexDirection: 'row',
-    width: SCREEN_WIDTH,
   },
   cameraButton: {
     width: ITEM_SIZE,
