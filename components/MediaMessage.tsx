@@ -5,8 +5,9 @@ import {
   ActivityIndicator,
   Image as RNImage,
   Text,
+  Platform,
 } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { Play } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
@@ -14,6 +15,11 @@ import { MediaCacheService } from '@/lib/mediaCacheService';
 const MAX_WIDTH = 280;
 const MIN_ASPECT = 9 / 16;
 const MAX_ASPECT = 16 / 9;
+
+function clampAspect(w: number, h: number): number {
+  if (w <= 0 || h <= 0) return 1;
+  return Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, w / h));
+}
 
 interface MediaMessageProps {
   mediaUrl: string;
@@ -26,7 +32,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [cachedUrl, setCachedUrl] = useState<string>(mediaUrl);
-  const [aspectRatio, setAspectRatio] = useState<number>(1);
+  const [aspectRatio, setAspectRatio] = useState<number | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -74,17 +80,32 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
 
   useEffect(() => {
     if (mediaType !== 'image' || !cachedUrl) return;
-    RNImage.getSize(
-      cachedUrl,
-      (w, h) => {
-        if (w > 0 && h > 0) {
-          const raw = w / h;
-          setAspectRatio(Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, raw)));
-        }
-      },
-      () => {}
-    );
+
+    if (Platform.OS === 'web') {
+      const img = new window.Image();
+      img.onload = () => {
+        setAspectRatio(clampAspect(img.naturalWidth, img.naturalHeight));
+      };
+      img.src = cachedUrl;
+    } else {
+      RNImage.getSize(
+        cachedUrl,
+        (w, h) => setAspectRatio(clampAspect(w, h)),
+        () => {}
+      );
+    }
   }, [cachedUrl, mediaType]);
+
+  const handleImageLoad = useCallback((e: any) => {
+    if (aspectRatio === null) {
+      const source = e?.nativeEvent?.source;
+      if (source?.width && source?.height) {
+        setAspectRatio(clampAspect(source.width, source.height));
+      }
+    }
+    setLoading(false);
+    onMediaLoaded?.();
+  }, [aspectRatio, onMediaLoaded]);
 
   if (error) {
     return (
@@ -96,7 +117,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
 
   return (
     <TouchableOpacity
-      style={[styles.container, { aspectRatio }]}
+      style={[styles.container, { aspectRatio: aspectRatio ?? 1 }]}
       onPress={onPress}
       activeOpacity={0.9}>
       {loading && (
@@ -110,10 +131,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
           source={{ uri: cachedUrl }}
           style={styles.media}
           resizeMode="cover"
-          onLoadEnd={() => {
-            setLoading(false);
-            onMediaLoaded?.();
-          }}
+          onLoad={handleImageLoad}
           onError={() => {
             setLoading(false);
             setError(true);
@@ -128,10 +146,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
             onLoad={(status: any) => {
               if (status?.naturalSize) {
                 const { width: w, height: h } = status.naturalSize;
-                if (w > 0 && h > 0) {
-                  const raw = w / h;
-                  setAspectRatio(Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, raw)));
-                }
+                setAspectRatio(clampAspect(w, h));
               }
               setLoading(false);
               onMediaLoaded?.();

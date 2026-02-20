@@ -97,7 +97,7 @@ export class MediaService {
   static async compressImage(uri: string): Promise<string> {
     const manipResult = await ImageManipulator.manipulateAsync(
       uri,
-      [{ resize: { width: MAX_IMAGE_WIDTH, height: MAX_IMAGE_HEIGHT } }],
+      [{ resize: { width: MAX_IMAGE_WIDTH } }],
       {
         compress: IMAGE_QUALITY,
         format: ImageManipulator.SaveFormat.JPEG,
