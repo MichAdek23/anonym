@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { X, Video as VideoIcon, Camera, CheckCircle2 } from 'lucide-react-native';
+import { X, Video as VideoIcon, Camera } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import * as MediaLibrary from 'expo-media-library';
 
@@ -41,7 +41,7 @@ export function PhoneGallery({
   onVideoSelect,
   onOpenCamera,
 }: PhoneGalleryProps) {
-  const [permission, requestPermission] = MediaLibrary.usePermissions();
+  const [permissionGranted, setPermissionGranted] = useState(false);
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
@@ -53,21 +53,30 @@ export function PhoneGallery({
     }
   }, [visible]);
 
+  const ensurePermission = async (): Promise<boolean> => {
+    try {
+      const current = await MediaLibrary.getPermissionsAsync(false, ['photo', 'video']);
+      if (current.granted) {
+        setPermissionGranted(true);
+        return true;
+      }
+      const result = await MediaLibrary.requestPermissionsAsync(false, ['photo', 'video']);
+      setPermissionGranted(result.granted);
+      return result.granted;
+    } catch (error) {
+      console.error('Permission error:', error);
+      return false;
+    }
+  };
+
   const loadMedia = async (loadMore = false) => {
-    if (!permission?.granted) {
-      try {
-        const result = await requestPermission();
-        if (!result.granted) {
-          Alert.alert(
-            'Permission Required',
-            'Please grant media library access to select photos and videos.'
-          );
-          onClose();
-          return;
-        }
-      } catch (error) {
-        console.error('Permission error:', error);
-        Alert.alert('Error', 'Failed to request permissions. Please check app settings.');
+    if (!permissionGranted) {
+      const granted = await ensurePermission();
+      if (!granted) {
+        Alert.alert(
+          'Permission Required',
+          'Please grant media library access to select photos and videos.'
+        );
         onClose();
         return;
       }

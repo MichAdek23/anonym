@@ -276,7 +276,7 @@ export default function HomeScreen() {
                     ]}>
                     Recent Room
                   </Text>
-                  {!recentRoom.isExpired && recentRoom.unreadCount && recentRoom.unreadCount > 0 && (
+                  {!recentRoom.isExpired && (recentRoom.unreadCount ?? 0) > 0 && (
                     <View style={styles.unreadBadge}>
                       <Text style={styles.unreadBadgeText}>
                         {recentRoom.unreadCount > 99 ? '99+' : recentRoom.unreadCount}
