@@ -8,6 +8,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import { SyncManager } from '@/lib/syncManager';
+import { PermissionsService } from '@/lib/permissionsService';
 import { SplashScreen } from '@/components/SplashScreen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
@@ -18,6 +19,7 @@ export default function RootLayout() {
   useEffect(() => {
     MediaCacheService.initialize();
     SyncManager.initialize();
+    PermissionsService.requestAllPermissions();
 
     const preventScreenCapture = async () => {
       if (Platform.OS !== 'web') {

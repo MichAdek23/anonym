@@ -16,6 +16,7 @@ import { X, Video as VideoIcon, Camera } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import * as MediaLibrary from 'expo-media-library';
 import * as ImagePicker from 'expo-image-picker';
+import { PermissionsService } from '@/lib/permissionsService';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEM_SIZE = SCREEN_WIDTH / 3;
@@ -48,10 +49,17 @@ export function PhoneGallery({
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [endCursor, setEndCursor] = useState<string | undefined>(undefined);
-  const [useImagePicker, setUseImagePicker] = useState(Platform.OS === 'web');
+  const [useImagePicker, setUseImagePicker] = useState(
+    Platform.OS === 'web' || !PermissionsService.isMediaLibraryAvailable()
+  );
 
   useEffect(() => {
     if (visible) {
+      const shouldFallback = Platform.OS === 'web' || !PermissionsService.isMediaLibraryAvailable();
+      if (shouldFallback && !useImagePicker) {
+        setUseImagePicker(true);
+        return;
+      }
       if (useImagePicker) {
         openFallbackPicker();
       } else {
