@@ -10,10 +10,12 @@ import {
   Dimensions,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
 import { X, Video as VideoIcon, Camera } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import * as MediaLibrary from 'expo-media-library';
+import * as ImagePicker from 'expo-image-picker';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEM_SIZE = SCREEN_WIDTH / 3;
@@ -46,12 +48,37 @@ export function PhoneGallery({
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [endCursor, setEndCursor] = useState<string | undefined>(undefined);
+  const [useImagePicker, setUseImagePicker] = useState(Platform.OS === 'web');
 
   useEffect(() => {
     if (visible) {
-      loadMedia();
+      if (useImagePicker) {
+        openFallbackPicker();
+      } else {
+        loadMedia();
+      }
     }
-  }, [visible]);
+  }, [visible, useImagePicker]);
+
+  const openFallbackPicker = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        const asset = result.assets[0];
+        if (asset.type === 'video') {
+          onVideoSelect(asset.uri);
+        } else {
+          onImageSelect(asset.uri);
+        }
+      }
+    } catch (error) {
+      console.error('Image picker error:', error);
+    }
+    onClose();
+  };
 
   const ensurePermission = async (): Promise<boolean> => {
     try {
@@ -65,6 +92,7 @@ export function PhoneGallery({
       return result.granted;
     } catch (error) {
       console.error('Permission error:', error);
+      setUseImagePicker(true);
       return false;
     }
   };
@@ -73,6 +101,7 @@ export function PhoneGallery({
     if (!permissionGranted) {
       const granted = await ensurePermission();
       if (!granted) {
+        if (useImagePicker) return;
         Alert.alert(
           'Permission Required',
           'Please grant media library access to select photos and videos.'
@@ -116,7 +145,7 @@ export function PhoneGallery({
     } catch (error) {
       console.error('Error loading media:', error);
       setLoading(false);
-      Alert.alert('Error', 'Failed to load media from your gallery.');
+      setUseImagePicker(true);
     }
   };
 
@@ -180,6 +209,10 @@ export function PhoneGallery({
       loadMedia(true);
     }
   };
+
+  if (useImagePicker) {
+    return null;
+  }
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
