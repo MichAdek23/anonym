@@ -41,6 +41,7 @@ import {
   ArrowLeft,
   Share2,
   ChevronDown,
+  QrCode,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
@@ -54,6 +55,7 @@ import { GifPicker } from '@/components/GifPicker';
 import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
 import { PhoneGallery } from '@/components/PhoneGallery';
+import { QRCodeModal } from '@/components/QRCodeModal';
 
 // Replace this with your actual domain once you set it up
 // Example: https://anonym.chat
@@ -238,6 +240,7 @@ export default function ChatScreen() {
   const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
   const [editorMedia, setEditorMedia] = useState<{ uri: string; type: 'image' | 'video' } | null>(null);
   const [phoneGalleryVisible, setPhoneGalleryVisible] = useState(false);
+  const [qrModalVisible, setQrModalVisible] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -941,6 +944,9 @@ export default function ChatScreen() {
           <TouchableOpacity onPress={copyRoomCode} style={styles.headerButton}>
             <Copy size={22} color="#4CAF50" />
           </TouchableOpacity>
+          <TouchableOpacity onPress={() => setQrModalVisible(true)} style={styles.headerButton}>
+            <QrCode size={22} color="#4CAF50" />
+          </TouchableOpacity>
           <TouchableOpacity onPress={handleShareRoom} style={styles.headerButton}>
             <Share2 size={22} color="#4CAF50" />
           </TouchableOpacity>
@@ -1214,6 +1220,15 @@ export default function ChatScreen() {
               Alert.alert('Error', 'Failed to send media');
             }
           }}
+        />
+      )}
+
+      {room && (
+        <QRCodeModal
+          visible={qrModalVisible}
+          onClose={() => setQrModalVisible(false)}
+          roomCode={room.room_code}
+          joinUrl={`${DEEP_LINK_DOMAIN}/join/${room.room_code}`}
         />
       )}
     </KeyboardAvoidingView>
