@@ -11,8 +11,8 @@ When you deploy your web app, you need to host these files at your domain root:
 **File:** `apple-app-site-association` (no extension!)
 
 **Location:**
-- `https://yourdomain.com/.well-known/apple-app-site-association`
-- `https://yourdomain.com/apple-app-site-association`
+- `http://manonym.buzz/.well-known/apple-app-site-association`
+- `http://manonym.buzz/apple-app-site-association`
 
 **Setup:**
 1. Copy `apple-app-site-association.example`
@@ -25,7 +25,7 @@ When you deploy your web app, you need to host these files at your domain root:
 **File:** `assetlinks.json`
 
 **Location:**
-- `https://yourdomain.com/.well-known/assetlinks.json`
+- `http://manonym.buzz/.well-known/assetlinks.json`
 
 **Setup:**
 1. Copy `assetlinks.json.example`
@@ -52,6 +52,6 @@ keytool -list -v -keystore YOUR_KEYSTORE.keystore
 https://search.developer.apple.com/appsearch-validation-tool/
 
 ### Android
-https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://yourdomain.com
+https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=http://manonym.buzz
 
 See the main DEEP_LINK_SETUP.md file for complete instructions.
