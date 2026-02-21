@@ -6,7 +6,6 @@ import {
   StyleSheet,
   useWindowDimensions,
   Animated,
-  Linking,
   Platform,
 } from 'react-native';
 import { useEffect, useRef } from 'react';
@@ -14,10 +13,11 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, Monitor } from 'lucide-react-native';
 
-const APP_STORE_URL = 'https://apps.apple.com/app/manonym';
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.anonymouschat.app';
+interface HeroSectionProps {
+  onDownloadPress: () => void;
+}
 
-export function HeroSection() {
+export function HeroSection({ onDownloadPress }: HeroSectionProps) {
   const { width, height } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
@@ -84,7 +84,7 @@ export function HeroSection() {
           )}
           <TouchableOpacity
             style={styles.downloadNavBtn}
-            onPress={() => Linking.openURL(APP_STORE_URL)}
+            onPress={onDownloadPress}
           >
             <Text style={styles.downloadNavBtnText}>Download</Text>
           </TouchableOpacity>
@@ -116,7 +116,7 @@ export function HeroSection() {
           <View style={[styles.ctaRow, !isTablet && styles.ctaRowMobile]}>
             <TouchableOpacity
               style={styles.primaryCta}
-              onPress={() => Linking.openURL(APP_STORE_URL)}
+              onPress={onDownloadPress}
               activeOpacity={0.8}
             >
               <Text style={styles.primaryCtaText}>Download for iOS</Text>
@@ -124,7 +124,7 @@ export function HeroSection() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.secondaryCta}
-              onPress={() => Linking.openURL(PLAY_STORE_URL)}
+              onPress={onDownloadPress}
               activeOpacity={0.8}
             >
               <Text style={styles.secondaryCtaText}>Get on Android</Text>

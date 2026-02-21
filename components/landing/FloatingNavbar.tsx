@@ -6,19 +6,17 @@ import {
   StyleSheet,
   useWindowDimensions,
   Animated,
-  Linking,
 } from 'react-native';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { Monitor } from 'lucide-react-native';
 
-const APP_STORE_URL = 'https://apps.apple.com/app/manonym';
-
 interface FloatingNavbarProps {
   visible: boolean;
+  onDownloadPress: () => void;
 }
 
-export function FloatingNavbar({ visible }: FloatingNavbarProps) {
+export function FloatingNavbar({ visible, onDownloadPress }: FloatingNavbarProps) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 640;
   const router = useRouter();
@@ -65,7 +63,7 @@ export function FloatingNavbar({ visible }: FloatingNavbarProps) {
           )}
           <TouchableOpacity
             style={styles.downloadBtn}
-            onPress={() => Linking.openURL(APP_STORE_URL)}
+            onPress={onDownloadPress}
             activeOpacity={0.8}
           >
             <Text style={styles.downloadBtnText}>Download</Text>

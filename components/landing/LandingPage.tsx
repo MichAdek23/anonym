@@ -5,11 +5,15 @@ import { FeaturesSection } from './FeaturesSection';
 import { StepsSection } from './StepsSection';
 import { LandingFooter } from './LandingFooter';
 import { FloatingNavbar } from './FloatingNavbar';
+import { WaitlistModal } from '@/components/WaitlistModal';
 
 const SCROLL_THRESHOLD = 120;
 
 export function LandingPage() {
   const [showFloatingNav, setShowFloatingNav] = useState(false);
+  const [waitlistVisible, setWaitlistVisible] = useState(false);
+
+  const openWaitlist = useCallback(() => setWaitlistVisible(true), []);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
@@ -24,12 +28,13 @@ export function LandingPage() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <HeroSection />
+        <HeroSection onDownloadPress={openWaitlist} />
         <FeaturesSection />
-        <StepsSection />
+        <StepsSection onDownloadPress={openWaitlist} />
         <LandingFooter />
       </ScrollView>
-      <FloatingNavbar visible={showFloatingNav} />
+      <FloatingNavbar visible={showFloatingNav} onDownloadPress={openWaitlist} />
+      <WaitlistModal visible={waitlistVisible} onClose={() => setWaitlistVisible(false)} />
     </View>
   );
 }

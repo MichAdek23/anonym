@@ -4,13 +4,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   useWindowDimensions,
-  Linking,
 } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-
-const APP_STORE_URL = 'https://apps.apple.com/app/manonym';
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.anonymouschat.app';
 
 const STEPS = [
   {
@@ -30,7 +26,11 @@ const STEPS = [
   },
 ];
 
-export function StepsSection() {
+interface StepsSectionProps {
+  onDownloadPress: () => void;
+}
+
+export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
@@ -71,7 +71,7 @@ export function StepsSection() {
             <View style={[styles.ctaButtons, !isTablet && styles.ctaButtonsMobile]}>
               <TouchableOpacity
                 style={styles.ctaPrimary}
-                onPress={() => Linking.openURL(APP_STORE_URL)}
+                onPress={onDownloadPress}
                 activeOpacity={0.8}
               >
                 <Text style={styles.ctaPrimaryText}>Download for iOS</Text>
@@ -79,7 +79,7 @@ export function StepsSection() {
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.ctaSecondary}
-                onPress={() => Linking.openURL(PLAY_STORE_URL)}
+                onPress={onDownloadPress}
                 activeOpacity={0.8}
               >
                 <Text style={styles.ctaSecondaryText}>Get on Android</Text>
