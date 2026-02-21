@@ -46,8 +46,8 @@ Replace all instances of `yourdomain.com` with your actual domain:
 **For iOS (associatedDomains):**
 ```json
 "associatedDomains": [
-  "applinks:anonym.chat",
-  "applinks:www.anonym.chat"
+  "applinks:manonym.buzz",
+  "applinks:www.manonym.buzz"
 ]
 ```
 
@@ -56,12 +56,12 @@ Replace all instances of `yourdomain.com` with your actual domain:
 "data": [
   {
     "scheme": "https",
-    "host": "anonym.chat",
+    "host": "manonym.buzz",
     "pathPrefix": "/join"
   },
   {
     "scheme": "https",
-    "host": "www.anonym.chat",
+    "host": "www.manonym.buzz",
     "pathPrefix": "/join"
   }
 ]
