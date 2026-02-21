@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     paddingHorizontal: 28,
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 50,
     minWidth: 200,
   },
   ctaPrimaryText: {
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(76, 175, 80, 0.3)',
     paddingHorizontal: 28,
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 50,
     minWidth: 200,
   },
   ctaSecondaryText: {

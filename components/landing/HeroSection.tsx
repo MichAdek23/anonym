@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: 50,
   },
   downloadNavBtnText: {
     fontSize: 14,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     paddingHorizontal: 28,
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 50,
     minWidth: 200,
   },
   primaryCtaText: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     borderColor: '#333',
     paddingHorizontal: 28,
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 50,
     minWidth: 200,
   },
   secondaryCtaText: {
