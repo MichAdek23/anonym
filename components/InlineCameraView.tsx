@@ -58,6 +58,8 @@ export function InlineCameraView({
   const cancelledEarlyRef = useRef(false);
   const isLockedRef = useRef(false);
   const recordingDurationRef = useRef(0);
+  const [cameraMode, setCameraMode] = useState<'picture' | 'video'>('picture');
+  const pendingRecordRef = useRef(false);
 
   useEffect(() => {
     if (!visible) {
@@ -68,6 +70,8 @@ export function InlineCameraView({
       }
       setRecordingDuration(0);
       setIsLocked(false);
+      setCameraMode('picture');
+      pendingRecordRef.current = false;
       slideAnim.setValue(0);
       lockOpacity.setValue(0);
     }
@@ -83,6 +87,18 @@ export function InlineCameraView({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (cameraMode === 'video' && pendingRecordRef.current) {
+      const timer = setTimeout(() => {
+        if (pendingRecordRef.current) {
+          pendingRecordRef.current = false;
+          startRecordingRef.current();
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [cameraMode]);
 
   const takePicture = useCallback(async () => {
     if (cameraRef.current) {
@@ -104,6 +120,8 @@ export function InlineCameraView({
     setIsLocked(false);
     isLockedRef.current = false;
     recordingDurationRef.current = 0;
+    pendingRecordRef.current = false;
+    setCameraMode('picture');
     if (recordingTimerRef.current) {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
@@ -195,7 +213,8 @@ export function InlineCameraView({
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: () => {
           longPressTimerRef.current = setTimeout(() => {
-            startRecordingRef.current();
+            pendingRecordRef.current = true;
+            setCameraMode('video');
             Animated.timing(lockOpacity, {
               toValue: 1,
               duration: 200,
@@ -230,9 +249,29 @@ export function InlineCameraView({
             clearTimeout(longPressTimerRef.current);
           }
 
+          if (pendingRecordRef.current && !recordingActiveRef.current) {
+            pendingRecordRef.current = false;
+            setCameraMode('picture');
+            Animated.parallel([
+              Animated.timing(slideAnim, {
+                toValue: 0,
+                duration: 200,
+                useNativeDriver: true,
+              }),
+              Animated.timing(lockOpacity, {
+                toValue: 0,
+                duration: 200,
+                useNativeDriver: true,
+              }),
+            ]).start();
+            return;
+          }
+
           if (!recordingActiveRef.current) {
             takePictureRef.current();
-          } else if (!isLockedRef.current) {
+          } else if (isLockedRef.current) {
+            stopRecordingRef.current?.();
+          } else {
             stopRecordingRef.current?.();
             Animated.parallel([
               Animated.timing(slideAnim, {
@@ -286,7 +325,7 @@ export function InlineCameraView({
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container}>
-        <CameraView ref={cameraRef} style={styles.camera} facing={facing} mode="video">
+        <CameraView ref={cameraRef} style={styles.camera} facing={facing} mode={cameraMode}>
           <View style={styles.header}>
             <TouchableOpacity style={styles.headerButton} onPress={onClose}>
               <X size={28} color="#fff" />
