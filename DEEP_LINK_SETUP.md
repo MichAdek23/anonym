@@ -21,13 +21,13 @@ The app is configured to use universal/app links that:
 Replace the domain constant with your actual domain:
 
 ```typescript
-const DEEP_LINK_DOMAIN = 'https://yourdomain.com';
+const DEEP_LINK_DOMAIN = 'https://manonym.buzz';
 ```
 
 Change to:
 
 ```typescript
-const DEEP_LINK_DOMAIN = 'https://anonym.chat';  // Your actual domain
+const DEEP_LINK_DOMAIN = 'https://manonym.buzz';  // Your actual domain
 ```
 
 ### 2.2 Update `app/join/[code].tsx`
@@ -92,8 +92,8 @@ Replace `TEAMID` with your Apple Developer Team ID.
 ### 3.2 Host the File
 
 Upload this file to your web server at:
-- `https://yourdomain.com/.well-known/apple-app-site-association`
-- `https://yourdomain.com/apple-app-site-association`
+- `https://manonym.buzz/.well-known/apple-app-site-association`
+- `https://manonym.buzz/apple-app-site-association`
 
 **Important:** The file must:
 - Be served with `Content-Type: application/json`
@@ -130,7 +130,7 @@ keytool -list -v -keystore YOUR_KEYSTORE.keystore
 
 ### 4.2 Host the File
 
-Upload to: `https://yourdomain.com/.well-known/assetlinks.json`
+Upload to: `https://manonym.buzz/.well-known/assetlinks.json`
 
 **Important:** The file must:
 - Be served with `Content-Type: application/json`
@@ -138,7 +138,7 @@ Upload to: `https://yourdomain.com/.well-known/assetlinks.json`
 
 ### 4.3 Verify Android Setup
 
-Test at: https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://yourdomain.com
+Test at: https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://manonym.buzz
 
 ## Step 5: Deploy Your Web App
 
@@ -156,7 +156,7 @@ Upload the contents of the `dist` folder to your web hosting.
 
 When sharing a room, users will receive a link like:
 ```
-https://yourdomain.com/join/ABC123
+https://manonym.buzz/join/ABC123
 ```
 
 ### Testing Scenarios
@@ -209,7 +209,7 @@ Make sure to configure the "Universal Links" or "App Links" in your app store li
 ## How It Works
 
 1. User shares a room using the share button
-2. Share dialog shows: `https://yourdomain.com/join/ABC123`
+2. Share dialog shows: `https://manonym.buzz/join/ABC123`
 3. Recipient clicks the link:
    - **If app is installed:** OS detects the universal/app link and opens the app directly to the room
    - **If app is not installed:** Web page opens, detects no app, and redirects to the appropriate app store

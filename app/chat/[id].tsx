@@ -59,7 +59,7 @@ import { QRCodeModal } from '@/components/QRCodeModal';
 
 // Replace this with your actual domain once you set it up
 // Example: https://anonym.chat
-const DEEP_LINK_DOMAIN = 'https://manonym.online';
+const DEEP_LINK_DOMAIN = 'https://manonym.buzz';
 
 interface MessageItemProps {
   item: Message;
