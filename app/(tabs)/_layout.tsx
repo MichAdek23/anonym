@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { Platform } from 'react-native';
 import { Home, Settings } from 'lucide-react-native';
 
 export default function TabLayout() {
@@ -6,10 +7,12 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: {
-          backgroundColor: '#1a1a1a',
-          borderTopColor: '#333',
-        },
+        tabBarStyle: Platform.OS === 'web'
+          ? { display: 'none' }
+          : {
+              backgroundColor: '#1a1a1a',
+              borderTopColor: '#333',
+            },
         tabBarActiveTintColor: '#4CAF50',
         tabBarInactiveTintColor: '#888',
       }}>
