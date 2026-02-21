@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -36,6 +37,8 @@ interface RecentRoomInfo {
 
 export function HomeScreen() {
   const router = useRouter();
+  const { width: windowWidth } = useWindowDimensions();
+  const isDesktop = windowWidth >= 768;
   const [roomCode, setRoomCode] = useState('');
   const [expirationHours, setExpirationHours] = useState('24');
   const [loading, setLoading] = useState(false);
@@ -248,12 +251,19 @@ export function HomeScreen() {
         <ScrollView
           ref={scrollViewRef}
           style={styles.flex}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            isDesktop && styles.scrollContentDesktop,
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled">
+          <View style={[
+            styles.innerContainer,
+            isDesktop && styles.innerContainerDesktop,
+          ]}>
           <View style={styles.header}>
-            <Text style={styles.title}>Anonym</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, isDesktop && styles.titleDesktop]}>Anonym</Text>
+            <Text style={[styles.subtitle, isDesktop && styles.subtitleDesktop]}>
               Chat freely without identity. Messages disappear automatically.
             </Text>
           </View>
@@ -394,6 +404,7 @@ export function HomeScreen() {
               )}
             </TouchableOpacity>
           </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -414,6 +425,17 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     justifyContent: 'center',
   },
+  scrollContentDesktop: {
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+  innerContainer: {
+    width: '100%',
+  },
+  innerContainerDesktop: {
+    maxWidth: 480,
+    width: '100%',
+  },
   header: {
     marginBottom: 40,
     alignItems: 'center',
@@ -424,11 +446,18 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: 8,
   },
+  titleDesktop: {
+    fontSize: 40,
+  },
   subtitle: {
     fontSize: 16,
     color: '#888',
     textAlign: 'center',
     lineHeight: 24,
+  },
+  subtitleDesktop: {
+    fontSize: 18,
+    lineHeight: 28,
   },
   card: {
     backgroundColor: '#1a1a1a',

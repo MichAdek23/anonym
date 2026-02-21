@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
 import { Message } from '@/types/database';
 import { MediaMessage } from './MediaMessage';
@@ -38,6 +38,8 @@ export function MessageContent({
   onReplyPress,
 }: MessageContentProps) {
   const [expanded, setExpanded] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
+  const isDesktop = windowWidth >= 768;
 
   const messageStyle = neutral
     ? styles.neutralMessage
@@ -59,7 +61,8 @@ export function MessageContent({
     <View style={[
       styles.messageContainer,
       messageStyle,
-      isPending && styles.pendingMessage
+      isPending && styles.pendingMessage,
+      isDesktop && { maxWidth: 420 },
     ]}>
       {message.reply_to && (
         <TouchableOpacity

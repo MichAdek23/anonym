@@ -14,6 +14,7 @@ import {
   PanResponder,
   ImageBackground,
   Keyboard,
+  useWindowDimensions,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -212,6 +213,8 @@ export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const isDesktop = windowWidth >= 768;
   const [messages, setMessages] = useState<Message[]>([]);
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [inputText, setInputText] = useState('');
@@ -911,11 +914,12 @@ export default function ChatScreen() {
   }
 
   return (
+    <View style={[styles.desktopOuter, isDesktop && styles.desktopOuterActive]}>
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, isDesktop && styles.containerDesktop]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }, isDesktop && styles.headerDesktop]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
@@ -1232,13 +1236,30 @@ export default function ChatScreen() {
         />
       )}
     </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  desktopOuter: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+  },
+  desktopOuterActive: {
+    alignItems: 'center',
+    backgroundColor: '#050505',
+    paddingVertical: 0,
+  },
   container: {
     flex: 1,
     backgroundColor: '#0a0a0a',
+    width: '100%',
+  },
+  containerDesktop: {
+    maxWidth: 720,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#222',
   },
   loadingContainer: {
     flex: 1,
@@ -1253,6 +1274,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     borderBottomWidth: 1,
     borderBottomColor: '#333',
+  },
+  headerDesktop: {
+    paddingTop: 16,
   },
   backButton: {
     marginRight: 12,
