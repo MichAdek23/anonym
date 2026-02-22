@@ -1054,6 +1054,7 @@ export default function ChatScreen() {
               placeholder="Type a message..."
               placeholderTextColor="#666"
               multiline
+              numberOfLines={1}
               onFocus={handleInputFocus}
             />
             {!inputText.trim() && (
@@ -1466,6 +1467,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 16,
     color: '#fff',
+    height: 40,
     maxHeight: 100,
   },
   cameraIconButton: {
