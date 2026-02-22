@@ -12,8 +12,7 @@ interface SEOConfig {
 }
 
 const BASE_URL = 'https://manonym.buzz';
-const DEFAULT_OG_IMAGE =
-  'https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop';
+const DEFAULT_OG_IMAGE = 'https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png';
 
 function setMetaTag(property: string, content: string, isProperty = false) {
   const attr = isProperty ? 'property' : 'name';

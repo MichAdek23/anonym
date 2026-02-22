@@ -17,11 +17,15 @@ const SEO_TAGS = `
     <meta property="og:site_name" content="Manonym" />
     <meta property="og:title" content="Manonym - Anonymous Messaging | Private Conversations, Zero Footprint" />
     <meta property="og:description" content="Truly anonymous messaging. No accounts, no tracking, no trace. Self-destructing chat rooms with complete privacy. Free on iOS, Android, and web." />
-    <meta property="og:image" content="https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="800" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content="Manonym - Private anonymous messaging with self-destructing conversations" />
+    <meta property="og:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(1).png" />
+    <meta property="og:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(2).png" />
+    <meta property="og:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(3).png" />
+    <meta property="og:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(4).png" />
     <meta property="og:url" content="https://manonym.buzz" />
     <meta property="og:locale" content="en_US" />
 
@@ -30,7 +34,7 @@ const SEO_TAGS = `
     <meta name="twitter:creator" content="@manonymapp" />
     <meta name="twitter:title" content="Manonym - Anonymous Messaging | Private Conversations, Zero Footprint" />
     <meta name="twitter:description" content="Truly anonymous messaging. No accounts, no tracking, no trace. Self-destructing chat rooms with complete privacy." />
-    <meta name="twitter:image" content="https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop" />
+    <meta name="twitter:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png" />
     <meta name="twitter:image:alt" content="Manonym - Private anonymous messaging with self-destructing conversations" />
 
     <meta name="application-name" content="Manonym" />
@@ -84,7 +88,7 @@ const SEO_TAGS = `
           "inLanguage": "en-US",
           "primaryImageOfPage": {
             "@type": "ImageObject",
-            "url": "https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop"
+            "url": "https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png"
           }
         },
         {
@@ -112,10 +116,33 @@ const SEO_TAGS = `
             "Media sharing with photos, videos, and GIFs",
             "Message reactions and replies"
           ],
-          "screenshot": {
-            "@type": "ImageObject",
-            "url": "https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop"
-          }
+          "screenshot": [
+            {
+              "@type": "ImageObject",
+              "url": "https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png",
+              "caption": "Manonym hero - Private conversations, zero footprint"
+            },
+            {
+              "@type": "ImageObject",
+              "url": "https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(1).png",
+              "caption": "Manonym features - Built for privacy"
+            },
+            {
+              "@type": "ImageObject",
+              "url": "https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(2).png",
+              "caption": "Manonym - How it works in three simple steps"
+            },
+            {
+              "@type": "ImageObject",
+              "url": "https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(3).png",
+              "caption": "Manonym footer and download section"
+            },
+            {
+              "@type": "ImageObject",
+              "url": "https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max)_(4).png",
+              "caption": "Manonym app interface - Create and join chat rooms"
+            }
+          ]
         },
         {
           "@type": "FAQPage",
