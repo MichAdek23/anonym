@@ -42,7 +42,9 @@ const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const { width } = Dimensions.get('window');
 const COLUMN_COUNT = 4;
-const IMAGE_SIZE = (width - 52) / COLUMN_COUNT;
+const GAP = 4;
+const PADDING = 10;
+const IMAGE_SIZE = Math.floor((width - PADDING * 2 - GAP * (COLUMN_COUNT + 1)) / COLUMN_COUNT);
 
 export function GifPicker({
   visible,
@@ -427,12 +429,12 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 10,
+    paddingHorizontal: PADDING,
+    gap: GAP,
   },
   gifItem: {
     width: IMAGE_SIZE,
     height: IMAGE_SIZE,
-    margin: 4,
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
