@@ -4,6 +4,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Platform,
+  useWindowDimensions,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
@@ -11,6 +14,9 @@ import { useSEO } from '@/lib/useSEO';
 
 export default function TermsOfServiceScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isWeb = Platform.OS === 'web';
+  const isDesktop = width >= 768;
 
   useSEO({
     title: 'Terms of Service',
@@ -23,15 +29,25 @@ export default function TermsOfServiceScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <ArrowLeft size={24} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Terms of Service</Text>
+      <View style={[styles.header, isWeb && styles.headerWeb, isWeb && isDesktop && styles.headerWebDesktop]}>
+        <View style={[styles.headerInner, isWeb && isDesktop && styles.headerInnerDesktop]}>
+          {isWeb && (
+            <TouchableOpacity onPress={() => router.push('/')} style={styles.logoLink}>
+              <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
+              <Text style={styles.navBrand}>Manonym</Text>
+            </TouchableOpacity>
+          )}
+          {!isWeb && (
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+              <ArrowLeft size={24} color="#fff" />
+            </TouchableOpacity>
+          )}
+          <Text style={styles.headerTitle}>Terms of Service</Text>
+        </View>
       </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={styles.content}>
+        <View style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}>
           <Text style={styles.lastUpdated}>Last Updated: February 3, 2026</Text>
 
           <View style={styles.section}>
@@ -407,6 +423,42 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#333',
   },
+  headerWeb: {
+    paddingTop: 0,
+    paddingBottom: 0,
+    paddingHorizontal: 24,
+    justifyContent: 'center',
+  },
+  headerWebDesktop: {
+    paddingHorizontal: 40,
+  },
+  headerInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  headerInnerDesktop: {
+    maxWidth: 900,
+    alignSelf: 'center',
+    width: '100%',
+  },
+  logoLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginRight: 20,
+    paddingVertical: 16,
+  },
+  navLogo: {
+    width: 28,
+    height: 28,
+  },
+  navBrand: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#fff',
+    letterSpacing: 0.3,
+  },
   backButton: {
     marginRight: 16,
   },
@@ -420,6 +472,13 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+  },
+  contentDesktop: {
+    maxWidth: 900,
+    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: 40,
+    paddingVertical: 40,
   },
   lastUpdated: {
     fontSize: 14,

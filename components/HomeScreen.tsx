@@ -10,6 +10,7 @@ import {
   Alert,
   ScrollView,
   useWindowDimensions,
+  Image,
 } from 'react-native';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -263,7 +264,7 @@ export function HomeScreen() {
             isDesktop && styles.innerContainerDesktop,
           ]}>
           <Animated.View entering={FadeInDown.duration(500).delay(100)} style={styles.header}>
-            <Text style={[styles.title, isDesktop && styles.titleDesktop]}>Anonym</Text>
+            <Image source={require('@/assets/m.png')} style={[styles.logo, isDesktop && styles.logoDesktop]} resizeMode="contain" />
             <Text style={[styles.subtitle, isDesktop && styles.subtitleDesktop]}>
               Chat freely without identity. Messages disappear automatically.
             </Text>
@@ -443,14 +444,14 @@ const styles = StyleSheet.create({
     marginBottom: 40,
     alignItems: 'center',
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 8,
+  logo: {
+    width: 80,
+    height: 80,
+    marginBottom: 12,
   },
-  titleDesktop: {
-    fontSize: 40,
+  logoDesktop: {
+    width: 100,
+    height: 100,
   },
   subtitle: {
     fontSize: 16,
