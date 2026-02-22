@@ -16,6 +16,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenCapture from 'expo-screen-capture';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
@@ -45,7 +46,7 @@ export function HomeScreen() {
   const [recentRoom, setRecentRoom] = useState<RecentRoomInfo | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
-  const joinCardRef = useRef<View>(null);
+  const joinCardRef = useRef<Animated.View>(null);
 
   const loadRecentRoom = useCallback(async () => {
     const room = await SessionManager.getLastVisitedRoom();
@@ -261,89 +262,91 @@ export function HomeScreen() {
             styles.innerContainer,
             isDesktop && styles.innerContainerDesktop,
           ]}>
-          <View style={styles.header}>
+          <Animated.View entering={FadeInDown.duration(500).delay(100)} style={styles.header}>
             <Text style={[styles.title, isDesktop && styles.titleDesktop]}>Anonym</Text>
             <Text style={[styles.subtitle, isDesktop && styles.subtitleDesktop]}>
               Chat freely without identity. Messages disappear automatically.
             </Text>
-          </View>
+          </Animated.View>
 
           {recentRoom && (
-            <TouchableOpacity
-              style={[
-                styles.lastRoomCard,
-                recentRoom.isExpired && styles.lastRoomCardExpired,
-              ]}
-              onPress={handleRejoinLastRoom}
-              disabled={recentRoom.isExpired}>
-              <View style={styles.lastRoomHeader}>
-                <View style={styles.lastRoomHeaderLeft}>
-                  <Clock size={20} color={recentRoom.isExpired ? '#666' : '#4CAF50'} />
-                  <Text
-                    style={[
-                      styles.lastRoomTitle,
-                      recentRoom.isExpired && styles.lastRoomTitleExpired,
-                    ]}>
-                    Recent Room
-                  </Text>
-                  {!recentRoom.isExpired && (recentRoom.unreadCount ?? 0) > 0 && (
-                    <View style={styles.unreadBadge}>
-                      <Text style={styles.unreadBadgeText}>
-                        {recentRoom.unreadCount! > 99 ? '99+' : recentRoom.unreadCount}
-                      </Text>
+            <Animated.View entering={FadeInDown.duration(500).delay(200)}>
+              <TouchableOpacity
+                style={[
+                  styles.lastRoomCard,
+                  recentRoom.isExpired && styles.lastRoomCardExpired,
+                ]}
+                onPress={handleRejoinLastRoom}
+                disabled={recentRoom.isExpired}>
+                <View style={styles.lastRoomHeader}>
+                  <View style={styles.lastRoomHeaderLeft}>
+                    <Clock size={20} color={recentRoom.isExpired ? '#666' : '#4CAF50'} />
+                    <Text
+                      style={[
+                        styles.lastRoomTitle,
+                        recentRoom.isExpired && styles.lastRoomTitleExpired,
+                      ]}>
+                      Recent Room
+                    </Text>
+                    {!recentRoom.isExpired && (recentRoom.unreadCount ?? 0) > 0 && (
+                      <View style={styles.unreadBadge}>
+                        <Text style={styles.unreadBadgeText}>
+                          {recentRoom.unreadCount! > 99 ? '99+' : recentRoom.unreadCount}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                  {!recentRoom.isExpired && recentRoom.lastActivity && (
+                    <View style={styles.liveBadge}>
+                      <View style={styles.liveDot} />
+                      <Text style={styles.liveText}>Live</Text>
+                    </View>
+                  )}
+                  {recentRoom.isExpired && (
+                    <View style={styles.expiredBadge}>
+                      <Text style={styles.expiredBadgeText}>Expired</Text>
                     </View>
                   )}
                 </View>
-                {!recentRoom.isExpired && recentRoom.lastActivity && (
-                  <View style={styles.liveBadge}>
-                    <View style={styles.liveDot} />
-                    <Text style={styles.liveText}>Live</Text>
-                  </View>
-                )}
-                {recentRoom.isExpired && (
-                  <View style={styles.expiredBadge}>
-                    <Text style={styles.expiredBadgeText}>Expired</Text>
-                  </View>
-                )}
-              </View>
-              <Text
-                style={[
-                  styles.lastRoomCode,
-                  recentRoom.isExpired && styles.lastRoomCodeExpired,
-                ]}>
-                {recentRoom.roomCode}
-              </Text>
-              <View style={styles.lastRoomStats}>
-                <View style={styles.statItem}>
-                  <MessageCircle size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
-                  <Text
-                    style={[
-                      styles.statText,
-                      recentRoom.isExpired && styles.statTextExpired,
-                    ]}>
-                    {recentRoom.messageCount} messages
-                  </Text>
-                </View>
-                {recentRoom.lastActivity && (
+                <Text
+                  style={[
+                    styles.lastRoomCode,
+                    recentRoom.isExpired && styles.lastRoomCodeExpired,
+                  ]}>
+                  {recentRoom.roomCode}
+                </Text>
+                <View style={styles.lastRoomStats}>
                   <View style={styles.statItem}>
-                    <Clock size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
+                    <MessageCircle size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
                     <Text
                       style={[
                         styles.statText,
                         recentRoom.isExpired && styles.statTextExpired,
                       ]}>
-                      {formatTimeAgo(recentRoom.lastActivity)}
+                      {recentRoom.messageCount} messages
                     </Text>
                   </View>
+                  {recentRoom.lastActivity && (
+                    <View style={styles.statItem}>
+                      <Clock size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
+                      <Text
+                        style={[
+                          styles.statText,
+                          recentRoom.isExpired && styles.statTextExpired,
+                        ]}>
+                        {formatTimeAgo(recentRoom.lastActivity)}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                {!recentRoom.isExpired && (
+                  <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
                 )}
-              </View>
-              {!recentRoom.isExpired && (
-                <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
-              )}
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </Animated.View>
           )}
 
-          <View style={styles.card}>
+          <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.card}>
             <Text style={styles.cardTitle}>Create New Room</Text>
             <Text style={styles.label}>Message expiration (hours)</Text>
             <TextInput
@@ -367,15 +370,15 @@ export function HomeScreen() {
                 </>
               )}
             </TouchableOpacity>
-          </View>
+          </Animated.View>
 
-          <View style={styles.divider}>
+          <Animated.View entering={FadeInDown.duration(400).delay(400)} style={styles.divider}>
             <View style={styles.dividerLine} />
             <Text style={styles.dividerText}>OR</Text>
             <View style={styles.dividerLine} />
-          </View>
+          </Animated.View>
 
-          <View ref={joinCardRef} style={styles.card}>
+          <Animated.View entering={FadeInDown.duration(500).delay(500)} ref={joinCardRef} style={styles.card}>
             <Text style={styles.cardTitle}>Join Existing Room</Text>
             <Text style={styles.label}>Room Code</Text>
             <TextInput
@@ -403,7 +406,7 @@ export function HomeScreen() {
                 </>
               )}
             </TouchableOpacity>
-          </View>
+          </Animated.View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

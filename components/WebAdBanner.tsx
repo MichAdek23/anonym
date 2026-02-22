@@ -104,7 +104,7 @@ export function ChatAdMessage() {
   );
 }
 
-export const AD_INSERT_INTERVAL = 8;
+export const AD_INSERT_INTERVAL = 10;
 
 const styles = StyleSheet.create({
   sidebar: {
