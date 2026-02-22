@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { View, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 
-export const AD_PUBLISHER_ID = 'ca-pub-XXXXXXXXXX';
+export const AD_PUBLISHER_ID = 'ca-pub-9427942116395472';
 
 type AdVariant = 'sidebar' | 'banner';
 

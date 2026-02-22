@@ -57,7 +57,7 @@ import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
 import { PhoneGallery } from '@/components/PhoneGallery';
 import { QRCodeModal } from '@/components/QRCodeModal';
-import { AdSidebar } from '@/components/WebAdBanner';
+import { AdSidebar, WebAdBanner } from '@/components/WebAdBanner';
 
 // Replace this with your actual domain once you set it up
 // Example: https://anonym.chat
@@ -968,6 +968,8 @@ export default function ChatScreen() {
           </Text>
         </View>
       )}
+
+      {!isDesktop && <WebAdBanner variant="banner" adSlot="CHAT_MOBILE_BANNER" />}
 
       <FlatList
         ref={flatListRef}

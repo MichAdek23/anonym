@@ -6,7 +6,6 @@ import { StepsSection } from './StepsSection';
 import { LandingFooter } from './LandingFooter';
 import { FloatingNavbar } from './FloatingNavbar';
 import { WaitlistModal } from '@/components/WaitlistModal';
-import { WebAdBanner, AdSidebar } from '@/components/WebAdBanner';
 
 const SCROLL_THRESHOLD = 120;
 
@@ -23,8 +22,6 @@ export function LandingPage() {
 
   return (
     <View style={styles.container}>
-      <AdSidebar side="left" adSlot="LANDING_LEFT_SLOT" />
-      <AdSidebar side="right" adSlot="LANDING_RIGHT_SLOT" />
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -33,7 +30,6 @@ export function LandingPage() {
       >
         <HeroSection onDownloadPress={openWaitlist} />
         <FeaturesSection />
-        <WebAdBanner variant="banner" adSlot="LANDING_MOBILE_SLOT" />
         <StepsSection onDownloadPress={openWaitlist} />
         <LandingFooter />
       </ScrollView>
