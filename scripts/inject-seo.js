@@ -176,7 +176,10 @@ let html = fs.readFileSync(DIST_HTML, 'utf-8');
 
 html = html.replace(/<title>[^<]*<\/title>/, '');
 
-html = html.replace('</head>', SEO_TAGS + '\n  </head>');
+const ADSENSE_SCRIPT = `
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXX" crossorigin="anonymous"></script>`;
+
+html = html.replace('</head>', SEO_TAGS + ADSENSE_SCRIPT + '\n  </head>');
 
 html = html.replace('<html>', '<html lang="en">');
 

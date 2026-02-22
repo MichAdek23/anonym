@@ -57,6 +57,7 @@ import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
 import { PhoneGallery } from '@/components/PhoneGallery';
 import { QRCodeModal } from '@/components/QRCodeModal';
+import { AdSidebar } from '@/components/WebAdBanner';
 
 // Replace this with your actual domain once you set it up
 // Example: https://anonym.chat
@@ -916,6 +917,8 @@ export default function ChatScreen() {
 
   return (
     <View style={[styles.desktopOuter, isDesktop && styles.desktopOuterActive]}>
+    <AdSidebar side="left" adSlot="LEFT_SIDEBAR_SLOT" />
+    <AdSidebar side="right" adSlot="RIGHT_SIDEBAR_SLOT" />
     <KeyboardAvoidingView
       style={[styles.container, isDesktop && styles.containerDesktop]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
