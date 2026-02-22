@@ -28,9 +28,10 @@ const STEPS = [
   },
 ];
 
-function useInView(threshold = 0.15) {
+function useInView(threshold = 0.15, settleMs = 800) {
   const ref = useRef<View>(null);
   const [visible, setVisible] = useState(Platform.OS !== 'web');
+  const [settled, setSettled] = useState(Platform.OS !== 'web');
 
   useEffect(() => {
     if (Platform.OS !== 'web' || !ref.current) return;
@@ -47,7 +48,13 @@ function useInView(threshold = 0.15) {
     return () => observer.disconnect();
   }, [threshold]);
 
-  return { ref, visible };
+  useEffect(() => {
+    if (!visible) return;
+    const t = setTimeout(() => setSettled(true), settleMs);
+    return () => clearTimeout(t);
+  }, [visible, settleMs]);
+
+  return { ref, visible, settled };
 }
 
 interface StepsSectionProps {
@@ -58,7 +65,7 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
-  const { ref, visible } = useInView();
+  const { ref, visible, settled } = useInView();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const handleMouseEnter = useCallback((index: number) => {
@@ -106,6 +113,8 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
           {STEPS.map((step, index) => {
             const isHovered = hoveredIndex === index;
             const delay = 0.15 + index * 0.12;
+            const entranceTransition = `opacity 0.5s ease-out ${delay}s, transform 0.5s ease-out ${delay}s, border-color 0.3s ease, background-color 0.3s ease`;
+            const hoverTransition = 'transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease';
             return (
               <View
                 key={index}
@@ -126,7 +135,7 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
                     backgroundColor: isHovered ? '#151515' : '#111',
                   },
                   Platform.OS === 'web' && ({
-                    transition: `opacity 0.5s ease-out ${delay}s, transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease`,
+                    transition: settled ? hoverTransition : entranceTransition,
                     cursor: 'default',
                   } as any),
                 ]}
@@ -156,7 +165,9 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
               transform: [{ translateY: visible ? 0 : 30 }],
             },
             Platform.OS === 'web' && ({
-              transition: 'opacity 0.6s ease-out 0.6s, transform 0.6s ease-out 0.6s',
+              transition: settled
+                ? 'none'
+                : 'opacity 0.6s ease-out 0.6s, transform 0.6s ease-out 0.6s',
             } as any),
           ]}
         >

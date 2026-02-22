@@ -35,9 +35,10 @@ const FEATURES = [
   },
 ];
 
-function useInView(threshold = 0.15) {
+function useInView(threshold = 0.15, settleMs = 800) {
   const ref = useRef<View>(null);
   const [visible, setVisible] = useState(Platform.OS !== 'web');
+  const [settled, setSettled] = useState(Platform.OS !== 'web');
 
   useEffect(() => {
     if (Platform.OS !== 'web' || !ref.current) return;
@@ -54,7 +55,13 @@ function useInView(threshold = 0.15) {
     return () => observer.disconnect();
   }, [threshold]);
 
-  return { ref, visible };
+  useEffect(() => {
+    if (!visible) return;
+    const t = setTimeout(() => setSettled(true), settleMs);
+    return () => clearTimeout(t);
+  }, [visible, settleMs]);
+
+  return { ref, visible, settled };
 }
 
 export function FeaturesSection() {
@@ -62,7 +69,7 @@ export function FeaturesSection() {
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
   const cardWidth = isDesktop ? '30%' : isTablet ? '46%' : '100%';
-  const { ref, visible } = useInView();
+  const { ref, visible, settled } = useInView();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const handleMouseEnter = useCallback((index: number) => {
@@ -111,6 +118,8 @@ export function FeaturesSection() {
             const IconComponent = feature.icon;
             const isHovered = hoveredIndex === index;
             const delay = 0.15 + index * 0.08;
+            const entranceTransition = `opacity 0.5s ease-out ${delay}s, transform 0.5s ease-out ${delay}s, border-color 0.3s ease, background-color 0.3s ease`;
+            const hoverTransition = 'transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease';
             return (
               <View
                 key={index}
@@ -131,7 +140,7 @@ export function FeaturesSection() {
                     backgroundColor: isHovered ? '#151515' : '#111',
                   },
                   Platform.OS === 'web' && ({
-                    transition: `opacity 0.5s ease-out ${delay}s, transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease`,
+                    transition: settled ? hoverTransition : entranceTransition,
                     cursor: 'default',
                   } as any),
                 ]}
