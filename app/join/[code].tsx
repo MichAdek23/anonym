@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Platform, Linking } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Platform, Linking, TouchableOpacity, Image } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ScreenCapture from 'expo-screen-capture';
 import { supabase } from '@/lib/supabase';
 import { SubscriptionService } from '@/lib/subscriptionService';
+import { Home } from 'lucide-react-native';
 
 const APP_STORE_ID = 'YOUR_IOS_APP_ID';
 const PLAY_STORE_ID = 'com.anonymouschat.app';
@@ -27,6 +28,11 @@ export default function JoinRoom() {
         .maybeSingle();
 
       if (error || !room) {
+        setStatus('invalid');
+        return;
+      }
+
+      if (room.expires_at && new Date(room.expires_at) < new Date()) {
         setStatus('invalid');
         return;
       }
@@ -108,13 +114,21 @@ export default function JoinRoom() {
     if (status === 'invalid') {
       return (
         <View style={styles.container}>
+          <Image source={require('@/assets/m.png')} style={styles.logo} resizeMode="contain" />
           <Text style={styles.title}>Room Not Found</Text>
           <Text style={styles.text}>This room doesn't exist or has expired.</Text>
+          <TouchableOpacity
+            style={styles.homeButton}
+            onPress={() => router.replace('/')}
+            activeOpacity={0.8}
+          >
+            <Home size={18} color="#fff" />
+            <Text style={styles.homeButtonText}>Back to Home</Text>
+          </TouchableOpacity>
         </View>
       );
     }
 
-    // If valid, we're redirecting (this shouldn't be visible)
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color="#4CAF50" />
@@ -122,7 +136,6 @@ export default function JoinRoom() {
     );
   }
 
-  // On native apps, show appropriate messages
   return (
     <View style={styles.container}>
       {status === 'checking' && (
@@ -133,8 +146,17 @@ export default function JoinRoom() {
       )}
       {status === 'invalid' && (
         <>
+          <Image source={require('@/assets/m.png')} style={styles.logo} resizeMode="contain" />
           <Text style={styles.title}>Room Not Found</Text>
           <Text style={styles.text}>This room doesn't exist or has expired.</Text>
+          <TouchableOpacity
+            style={styles.homeButton}
+            onPress={() => router.replace('/')}
+            activeOpacity={0.8}
+          >
+            <Home size={18} color="#fff" />
+            <Text style={styles.homeButtonText}>Back to Home</Text>
+          </TouchableOpacity>
         </>
       )}
     </View>
@@ -144,22 +166,44 @@ export default function JoinRoom() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#0a0a0a',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+  },
+  logo: {
+    width: 56,
+    height: 56,
+    opacity: 0.15,
+    marginBottom: 24,
   },
   title: {
     fontSize: 24,
     fontWeight: '700',
     color: '#fff',
-    marginBottom: 16,
+    marginBottom: 12,
     textAlign: 'center',
   },
   text: {
     fontSize: 16,
     color: '#888',
-    marginTop: 16,
+    marginTop: 4,
+    marginBottom: 32,
     textAlign: 'center',
+    lineHeight: 24,
+  },
+  homeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+    borderRadius: 50,
+  },
+  homeButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
   },
 });

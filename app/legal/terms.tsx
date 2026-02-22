@@ -29,22 +29,28 @@ export default function TermsOfServiceScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, isWeb && styles.headerWeb, isWeb && isDesktop && styles.headerWebDesktop]}>
-        <View style={[styles.headerInner, isWeb && isDesktop && styles.headerInnerDesktop]}>
-          {isWeb && (
-            <TouchableOpacity onPress={() => router.push('/')} style={styles.logoLink}>
+      {isWeb ? (
+        <View style={styles.navbar}>
+          <View style={[styles.navInner, isDesktop && styles.navInnerDesktop]}>
+            <TouchableOpacity onPress={() => router.push('/')} style={styles.navLeft}>
               <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
               <Text style={styles.navBrand}>Manonym</Text>
             </TouchableOpacity>
-          )}
-          {!isWeb && (
-            <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <ArrowLeft size={24} color="#fff" />
-            </TouchableOpacity>
-          )}
+            <View style={styles.navRight}>
+              <View style={styles.pageBadge}>
+                <Text style={styles.pageBadgeText}>Terms of Service</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <ArrowLeft size={24} color="#fff" />
+          </TouchableOpacity>
           <Text style={styles.headerTitle}>Terms of Service</Text>
         </View>
-      </View>
+      )}
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}>
@@ -413,6 +419,54 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#0a0a0a',
   },
+  navbar: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+    paddingHorizontal: 24,
+  },
+  navInner: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+    width: '100%',
+  },
+  navInnerDesktop: {
+    maxWidth: 1200,
+    alignSelf: 'center',
+  },
+  navLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  navRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  navLogo: {
+    width: 32,
+    height: 32,
+  },
+  navBrand: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#fff',
+    letterSpacing: 0.3,
+  },
+  pageBadge: {
+    backgroundColor: 'rgba(76, 175, 80, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 175, 80, 0.25)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 50,
+  },
+  pageBadgeText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#4CAF50',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -422,42 +476,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     borderBottomWidth: 1,
     borderBottomColor: '#333',
-  },
-  headerWeb: {
-    paddingTop: 0,
-    paddingBottom: 0,
-    paddingHorizontal: 24,
-    justifyContent: 'center',
-  },
-  headerWebDesktop: {
-    paddingHorizontal: 40,
-  },
-  headerInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  headerInnerDesktop: {
-    maxWidth: 900,
-    alignSelf: 'center',
-    width: '100%',
-  },
-  logoLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginRight: 20,
-    paddingVertical: 16,
-  },
-  navLogo: {
-    width: 28,
-    height: 28,
-  },
-  navBrand: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-    letterSpacing: 0.3,
   },
   backButton: {
     marginRight: 16,

@@ -57,7 +57,7 @@ import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
 import { PhoneGallery } from '@/components/PhoneGallery';
 import { QRCodeModal } from '@/components/QRCodeModal';
-import { AdSidebar, WebAdBanner } from '@/components/WebAdBanner';
+import { AdSidebar, ChatAdMessage, AD_INSERT_INTERVAL } from '@/components/WebAdBanner';
 
 // Replace this with your actual domain once you set it up
 // Example: https://anonym.chat
@@ -341,8 +341,7 @@ export default function ChatScreen() {
 
           if (data && data.expires_at && new Date(data.expires_at) < new Date()) {
             setLoading(false);
-            Alert.alert('Room Expired', 'This room has expired and is no longer available.');
-            router.back();
+            router.replace('/');
             return;
           }
 
@@ -364,8 +363,7 @@ export default function ChatScreen() {
 
       if (!roomToUse) {
         setLoading(false);
-        Alert.alert('Room Not Found', 'This room does not exist.');
-        router.back();
+        router.replace('/');
         return;
       }
 
@@ -892,17 +890,38 @@ export default function ChatScreen() {
     checkClipboardForMedia();
   }, [checkClipboardForMedia]);
 
-  const renderMessage = ({ item }: { item: Message }) => {
+  type FeedItem = (Message & { _type?: 'message' }) | { _type: 'ad'; id: string };
+
+  const feedData: FeedItem[] = (() => {
+    if (!isDesktop && Platform.OS === 'web' && messages.length >= AD_INSERT_INTERVAL) {
+      const result: FeedItem[] = [];
+      let adCount = 0;
+      for (let i = 0; i < messages.length; i++) {
+        result.push({ ...messages[i], _type: 'message' });
+        if ((i + 1) % AD_INSERT_INTERVAL === 0 && i < messages.length - 1) {
+          result.push({ _type: 'ad', id: `ad-${adCount++}` });
+        }
+      }
+      return result;
+    }
+    return messages.map((m) => ({ ...m, _type: 'message' as const }));
+  })();
+
+  const renderFeedItem = ({ item }: { item: FeedItem }) => {
+    if (item._type === 'ad') {
+      return <ChatAdMessage />;
+    }
+    const msg = item as Message;
     return (
       <MessageItem
-        item={item}
+        item={msg}
         sessionId={sessionId}
         onReply={handleReply}
         onReaction={handleMessageReaction}
         onMediaPress={openMediaViewer}
         onReactionSelect={handleReactionSelect}
         onReplyPress={handleReplyPress}
-        highlighted={highlightedMessageId === item.id}
+        highlighted={highlightedMessageId === msg.id}
       />
     );
   };
@@ -969,12 +988,10 @@ export default function ChatScreen() {
         </View>
       )}
 
-      {!isDesktop && <WebAdBanner variant="banner" adSlot="CHAT_MOBILE_BANNER" />}
-
       <FlatList
         ref={flatListRef}
-        data={messages}
-        renderItem={renderMessage}
+        data={feedData}
+        renderItem={renderFeedItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={messages.length === 0 ? styles.emptyList : styles.messagesList}
         showsVerticalScrollIndicator={false}
