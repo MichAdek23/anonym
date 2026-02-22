@@ -42,10 +42,10 @@ const SEO_TAGS = `
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#007bff" />
+    <meta name="theme-color" content="#4CAF50" />
     <meta name="color-scheme" content="dark" />
-    <meta name="msapplication-TileColor" content="#007bff" />
-    <meta name="msapplication-navbutton-color" content="#007bff" />
+    <meta name="msapplication-TileColor" content="#4CAF50" />
+    <meta name="msapplication-navbutton-color" content="#4CAF50" />
     <meta name="format-detection" content="telephone=no" />
     <meta http-equiv="Content-Language" content="en" />
 
