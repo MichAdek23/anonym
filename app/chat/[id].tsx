@@ -31,7 +31,7 @@ import { Message, ChatRoom } from '@/types/database';
 import { useOnlineStatus, OfflineService } from '@/lib/offlineService';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import * as ScreenCapture from 'expo-screen-capture';
+import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import * as ImageManipulator from 'expo-image-manipulator';
 import {
   Send,
@@ -246,6 +246,7 @@ export default function ChatScreen() {
   const [editorMedia, setEditorMedia] = useState<{ uri: string; type: 'image' | 'video' } | null>(null);
   const [phoneGalleryVisible, setPhoneGalleryVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
@@ -441,30 +442,10 @@ export default function ChatScreen() {
     reconnect();
   }, [isOnline, room?.id]);
 
+  useScreenshotProtection();
+
   useEffect(() => {
-    const manageScreenshotProtection = async () => {
-      if (Platform.OS !== 'web') {
-        try {
-          const hasPremium = await SubscriptionService.hasActiveSubscription();
-
-          if (hasPremium) {
-            await ScreenCapture.allowScreenCaptureAsync();
-          } else {
-            await ScreenCapture.preventScreenCaptureAsync();
-          }
-        } catch (error) {
-          console.log('Screenshot protection not available on this device');
-        }
-      }
-    };
-
-    manageScreenshotProtection();
-
-    return () => {
-      if (Platform.OS !== 'web') {
-        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
-      }
-    };
+    SubscriptionService.hasActiveSubscription().then(setIsPremium);
   }, []);
 
   useEffect(() => {
@@ -893,7 +874,7 @@ export default function ChatScreen() {
   type FeedItem = (Message & { _type?: 'message' }) | { _type: 'ad'; id: string };
 
   const feedData: FeedItem[] = (() => {
-    if (!isDesktop && Platform.OS === 'web' && messages.length >= AD_INSERT_INTERVAL) {
+    if (!isPremium && !isDesktop && Platform.OS === 'web' && messages.length >= AD_INSERT_INTERVAL) {
       const result: FeedItem[] = [];
       let adCount = 0;
       for (let i = 0; i < messages.length; i++) {
@@ -936,8 +917,8 @@ export default function ChatScreen() {
 
   return (
     <View style={[styles.desktopOuter, isDesktop && styles.desktopOuterActive]}>
-    <AdSidebar side="left" adSlot="LEFT_SIDEBAR_SLOT" />
-    <AdSidebar side="right" adSlot="RIGHT_SIDEBAR_SLOT" />
+    {!isPremium && <AdSidebar side="left" adSlot="LEFT_SIDEBAR_SLOT" />}
+    {!isPremium && <AdSidebar side="right" adSlot="RIGHT_SIDEBAR_SLOT" />}
     <KeyboardAvoidingView
       style={[styles.container, isDesktop && styles.containerDesktop]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}

@@ -8,7 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { useState, useEffect } from 'react';
-import * as ScreenCapture from 'expo-screen-capture';
+import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { Crown, Shield, Zap, Info, FileText, Lock, Scale } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -22,31 +22,7 @@ export default function SettingsScreen() {
     checkSubscription();
   }, []);
 
-  useEffect(() => {
-    const manageScreenshotProtection = async () => {
-      if (Platform.OS !== 'web') {
-        try {
-          const hasPremium = await SubscriptionService.hasActiveSubscription();
-
-          if (hasPremium) {
-            await ScreenCapture.allowScreenCaptureAsync();
-          } else {
-            await ScreenCapture.preventScreenCaptureAsync();
-          }
-        } catch (error) {
-          console.log('Screenshot protection not available on this device');
-        }
-      }
-    };
-
-    manageScreenshotProtection();
-
-    return () => {
-      if (Platform.OS !== 'web') {
-        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
-      }
-    };
-  }, []);
+  useScreenshotProtection();
 
   const checkSubscription = async () => {
     const status = await SubscriptionService.hasActiveSubscription();

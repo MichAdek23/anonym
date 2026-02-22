@@ -13,7 +13,7 @@ import {
 import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
-import * as ScreenCapture from 'expo-screen-capture';
+import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { PaystackService } from '@/lib/paystackService';
 import { Crown, Check, ArrowLeft, X } from 'lucide-react-native';
@@ -27,31 +27,7 @@ export default function PaymentScreen() {
   const [paymentUrl, setPaymentUrl] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
 
-  useEffect(() => {
-    const manageScreenshotProtection = async () => {
-      if (Platform.OS !== 'web') {
-        try {
-          const hasPremium = await SubscriptionService.hasActiveSubscription();
-
-          if (hasPremium) {
-            await ScreenCapture.allowScreenCaptureAsync();
-          } else {
-            await ScreenCapture.preventScreenCaptureAsync();
-          }
-        } catch (error) {
-          console.log('Screenshot protection not available on this device');
-        }
-      }
-    };
-
-    manageScreenshotProtection();
-
-    return () => {
-      if (Platform.OS !== 'web') {
-        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
-      }
-    };
-  }, []);
+  useScreenshotProtection();
 
   const handlePayment = () => {
     setShowEmailModal(true);

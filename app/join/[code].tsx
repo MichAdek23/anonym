@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Platform, Linking, TouchableOpacity, Image } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as ScreenCapture from 'expo-screen-capture';
+import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { supabase } from '@/lib/supabase';
-import { SubscriptionService } from '@/lib/subscriptionService';
 import { Home } from 'lucide-react-native';
 
 const APP_STORE_ID = 'YOUR_IOS_APP_ID';
@@ -66,31 +65,7 @@ export default function JoinRoom() {
     handleDeepLink();
   }, [code]);
 
-  useEffect(() => {
-    const manageScreenshotProtection = async () => {
-      if (Platform.OS !== 'web') {
-        try {
-          const hasPremium = await SubscriptionService.hasActiveSubscription();
-
-          if (hasPremium) {
-            await ScreenCapture.allowScreenCaptureAsync();
-          } else {
-            await ScreenCapture.preventScreenCaptureAsync();
-          }
-        } catch (error) {
-          console.log('Screenshot protection not available on this device');
-        }
-      }
-    };
-
-    manageScreenshotProtection();
-
-    return () => {
-      if (Platform.OS !== 'web') {
-        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
-      }
-    };
-  }, []);
+  useScreenshotProtection();
 
   const redirectToStore = () => {
     if (Platform.OS === 'ios') {

@@ -15,7 +15,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { X } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
-import * as ScreenCapture from 'expo-screen-capture';
+import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 
 const { width, height } = Dimensions.get('window');
 
@@ -124,19 +124,7 @@ export function MediaViewer({
     }
   }, [visible, initialIndex, allMedia]);
 
-  useEffect(() => {
-    if (visible && Platform.OS !== 'web') {
-      ScreenCapture.preventScreenCaptureAsync().catch(() => {
-        console.log('Screenshot prevention not available');
-      });
-    }
-
-    return () => {
-      if (visible && Platform.OS !== 'web') {
-        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
-      }
-    };
-  }, [visible]);
+  useScreenshotProtection();
 
   const handleScroll = (event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;

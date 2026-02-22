@@ -4,7 +4,6 @@ import { ChatRoom, Message } from '@/types/database';
 import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
 import { OfflineService } from './offlineService';
-import { RateLimitService } from './rateLimitService';
 
 export class DatabaseService {
 
@@ -12,47 +11,32 @@ export class DatabaseService {
     messageExpirationHours: number = 24
   ): Promise<{ room: ChatRoom | null; rateLimitError?: string }> {
     const sessionId = await SessionManager.getSessionId();
-
-    const rateLimitCheck = await RateLimitService.checkRateLimit(
-      `room_creation_${sessionId}`,
-      {
-        maxAttempts: 5,
-        windowMs: 60 * 60 * 1000,
-      }
-    );
-
-    if (!rateLimitCheck.allowed) {
-      const remainingTime = rateLimitCheck.resetAt
-        ? RateLimitService.getRemainingTime(rateLimitCheck.resetAt)
-        : '1 hour';
-      return {
-        room: null,
-        rateLimitError: `Too many rooms created. Please wait ${remainingTime} before creating another room.`,
-      };
-    }
-
     const roomCode = await this.generateUniqueRoomCode();
 
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + messageExpirationHours);
-
-    const { data, error } = await supabase
-      .from('chat_rooms')
-      .insert({
-        room_code: roomCode,
-        message_expiration_hours: messageExpirationHours,
-        creator_session_id: sessionId,
-        expires_at: expiresAt.toISOString(),
-      } as any)
-      .select()
-      .maybeSingle();
+    const { data: roomId, error } = await supabase.rpc('create_room_with_rate_limit', {
+      p_room_code: roomCode,
+      p_expiration_hours: messageExpirationHours,
+      p_session_id: sessionId,
+    });
 
     if (error) {
+      if (error.message?.includes('RATE_LIMITED')) {
+        return {
+          room: null,
+          rateLimitError: 'Too many rooms created. Please wait before creating another room.',
+        };
+      }
       console.error('Error creating chat room:', error);
       return { room: null };
     }
 
-    return { room: data };
+    const { data: room } = await supabase
+      .from('chat_rooms')
+      .select('*')
+      .eq('id', roomId)
+      .maybeSingle();
+
+    return { room };
   }
 
   static async getChatRoomByCode(roomCode: string): Promise<ChatRoom | null> {
