@@ -55,8 +55,8 @@ export default function RootLayout() {
 
           <StatusBar
             style="light"
-            hidden={Platform.OS === 'android'}
-            translucent={Platform.OS === 'android'}
+            backgroundColor="#0a0a0a"
+            translucent={false}
           />
         </View>
       </GestureHandlerRootView>

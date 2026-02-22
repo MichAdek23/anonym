@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Modal,
-  Alert,
   Platform,
 } from 'react-native';
 import { useState, useRef } from 'react';
@@ -39,21 +38,20 @@ export function ShareableMessage({
   const screenshotRef = useRef<View>(null);
   const [captureMode, setCaptureMode] = useState(false);
   const [mediaReady, setMediaReady] = useState(false);
+  const [showWebTooltip, setShowWebTooltip] = useState(false);
 
   const handleLongPress = () => {
     setMenuVisible(true);
   };
 
   const handleShareAsImage = async () => {
-    setMenuVisible(false);
-
     if (Platform.OS === 'web') {
-      Alert.alert(
-        'Not Available',
-        'Screenshot sharing is not available on web. Please use the mobile app.'
-      );
+      setShowWebTooltip(true);
+      setTimeout(() => setShowWebTooltip(false), 3000);
       return;
     }
+
+    setMenuVisible(false);
 
     try {
       setSharing(true);
@@ -159,15 +157,22 @@ export function ShareableMessage({
 
             <View style={styles.menuDivider} />
 
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={handleShareAsImage}
-              disabled={sharing}>
-              <Share2 size={20} color="#4CAF50" />
-              <Text style={styles.menuItemText}>
-                {sharing ? 'Preparing...' : 'Share as Image'}
-              </Text>
-            </TouchableOpacity>
+            <View>
+              {showWebTooltip && (
+                <View style={styles.webTooltip}>
+                  <Text style={styles.webTooltipText}>Download the app to share as image</Text>
+                </View>
+              )}
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={handleShareAsImage}
+                disabled={sharing}>
+                <Share2 size={20} color={Platform.OS === 'web' ? '#666' : '#4CAF50'} />
+                <Text style={[styles.menuItemText, Platform.OS === 'web' && styles.menuItemTextDisabled]}>
+                  {sharing ? 'Preparing...' : 'Share as Image'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
@@ -213,9 +218,27 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
+  menuItemTextDisabled: {
+    color: '#666',
+  },
   menuDivider: {
     height: 1,
     backgroundColor: '#333',
     marginVertical: 4,
+  },
+  webTooltip: {
+    backgroundColor: '#0a0a0a',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: '#333',
+    marginHorizontal: 8,
+    marginBottom: 4,
+  },
+  webTooltipText: {
+    color: '#ccc',
+    fontSize: 12,
+    textAlign: 'center',
   },
 });
