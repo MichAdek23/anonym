@@ -9,7 +9,7 @@ Disallow: /join/
 Disallow: /payment
 Disallow: /open
 
-Sitemap: https://manonym.app/sitemap.xml
+Sitemap: https://manonym.buzz/sitemap.xml
 
 User-agent: Googlebot
 Allow: /

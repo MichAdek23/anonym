@@ -11,7 +11,7 @@ interface SEOConfig {
   noIndex?: boolean;
 }
 
-const BASE_URL = 'https://manonym.app';
+const BASE_URL = 'https://manonym.buzz';
 const DEFAULT_OG_IMAGE =
   'https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop';
 

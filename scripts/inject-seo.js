@@ -11,7 +11,7 @@ const SEO_TAGS = `
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
     <meta name="bingbot" content="index, follow" />
-    <link rel="canonical" href="https://manonym.app" />
+    <link rel="canonical" href="https://manonym.buzz" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Manonym" />
@@ -22,12 +22,12 @@ const SEO_TAGS = `
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:alt" content="Manonym - Private anonymous messaging with self-destructing conversations" />
-    <meta property="og:url" content="https://manonym.app" />
+    <meta property="og:url" content="https://manonym.buzz" />
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@manonym" />
-    <meta name="twitter:creator" content="@manonym" />
+    <meta name="twitter:site" content="@manonymapp" />
+    <meta name="twitter:creator" content="@manonymapp" />
     <meta name="twitter:title" content="Manonym - Anonymous Messaging | Private Conversations, Zero Footprint" />
     <meta name="twitter:description" content="Truly anonymous messaging. No accounts, no tracking, no trace. Self-destructing chat rooms with complete privacy." />
     <meta name="twitter:image" content="https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop" />
@@ -54,33 +54,33 @@ const SEO_TAGS = `
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://manonym.app/#website",
+          "@id": "https://manonym.buzz/#website",
           "name": "Manonym",
-          "url": "https://manonym.app",
+          "url": "https://manonym.buzz",
           "description": "Anonymous messaging platform with self-destructing chat rooms",
           "inLanguage": "en-US",
-          "publisher": { "@id": "https://manonym.app/#organization" }
+          "publisher": { "@id": "https://manonym.buzz/#organization" }
         },
         {
           "@type": "Organization",
-          "@id": "https://manonym.app/#organization",
+          "@id": "https://manonym.buzz/#organization",
           "name": "Manonym",
-          "url": "https://manonym.app",
+          "url": "https://manonym.buzz",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://manonym.app/assets/favicon.png",
+            "url": "https://manonym.buzz/assets/favicon.png",
             "width": 512,
             "height": 512
           }
         },
         {
           "@type": "WebPage",
-          "@id": "https://manonym.app/#webpage",
-          "url": "https://manonym.app",
+          "@id": "https://manonym.buzz/#webpage",
+          "url": "https://manonym.buzz",
           "name": "Manonym - Anonymous Messaging | Private Conversations, Zero Footprint",
           "description": "Experience truly anonymous messaging with Manonym. No accounts, no tracking, no trace. Create self-destructing chat rooms and communicate privately.",
-          "isPartOf": { "@id": "https://manonym.app/#website" },
-          "about": { "@id": "https://manonym.app/#organization" },
+          "isPartOf": { "@id": "https://manonym.buzz/#website" },
+          "about": { "@id": "https://manonym.buzz/#organization" },
           "inLanguage": "en-US",
           "primaryImageOfPage": {
             "@type": "ImageObject",
@@ -89,7 +89,7 @@ const SEO_TAGS = `
         },
         {
           "@type": "SoftwareApplication",
-          "@id": "https://manonym.app/#app",
+          "@id": "https://manonym.buzz/#app",
           "name": "Manonym",
           "operatingSystem": "iOS, Android, Web",
           "applicationCategory": "CommunicationApplication",
@@ -119,7 +119,7 @@ const SEO_TAGS = `
         },
         {
           "@type": "FAQPage",
-          "@id": "https://manonym.app/#faq",
+          "@id": "https://manonym.buzz/#faq",
           "mainEntity": [
             {
               "@type": "Question",
