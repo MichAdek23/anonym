@@ -7,9 +7,19 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
+import { useSEO } from '@/lib/useSEO';
 
 export default function PrivacyPolicyScreen() {
   const router = useRouter();
+
+  useSEO({
+    title: 'Privacy Policy',
+    description:
+      'Manonym Privacy Policy. Learn how we protect your anonymity and handle data in our anonymous messaging platform. No personal data collected, no tracking, complete privacy.',
+    path: '/legal/privacy',
+    ogType: 'article',
+    keywords: 'manonym privacy policy, anonymous messaging privacy, data protection, no tracking policy',
+  });
 
   return (
     <View style={styles.container}>

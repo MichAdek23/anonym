@@ -7,9 +7,19 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
+import { useSEO } from '@/lib/useSEO';
 
 export default function RefundPolicyScreen() {
   const router = useRouter();
+
+  useSEO({
+    title: 'Refund Policy',
+    description:
+      'Manonym Refund Policy. Understand our refund process and eligibility criteria for premium features on our anonymous messaging platform.',
+    path: '/legal/refund',
+    ogType: 'article',
+    keywords: 'manonym refund policy, anonymous chat refund, messaging app refund',
+  });
 
   return (
     <View style={styles.container}>

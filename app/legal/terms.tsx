@@ -7,9 +7,19 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
+import { useSEO } from '@/lib/useSEO';
 
 export default function TermsOfServiceScreen() {
   const router = useRouter();
+
+  useSEO({
+    title: 'Terms of Service',
+    description:
+      'Manonym Terms of Service. Read the terms and conditions for using our anonymous messaging platform including user responsibilities and service guidelines.',
+    path: '/legal/terms',
+    ogType: 'article',
+    keywords: 'manonym terms of service, anonymous chat terms, messaging app terms and conditions',
+  });
 
   return (
     <View style={styles.container}>
