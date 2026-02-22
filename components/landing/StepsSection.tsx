@@ -4,8 +4,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -27,6 +28,28 @@ const STEPS = [
   },
 ];
 
+function useInView(threshold = 0.15) {
+  const ref = useRef<View>(null);
+  const [visible, setVisible] = useState(Platform.OS !== 'web');
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold }
+    );
+    observer.observe(ref.current as unknown as Element);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return { ref, visible };
+}
+
 interface StepsSectionProps {
   onDownloadPress: () => void;
 }
@@ -35,28 +58,108 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
+  const { ref, visible } = useInView();
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const handleMouseEnter = useCallback((index: number) => {
+    setHoveredIndex(index);
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setHoveredIndex(null);
+  }, []);
 
   return (
     <View style={styles.container}>
-      <View style={[styles.inner, { maxWidth: 1200 }]}>
-        <Animated.Text entering={FadeInDown.duration(500).delay(100)} style={[styles.sectionTitle, isDesktop && styles.sectionTitleDesktop]}>
+      <View ref={ref} style={[styles.inner, { maxWidth: 1200 }]}>
+        <Text
+          style={[
+            styles.sectionTitle,
+            isDesktop && styles.sectionTitleDesktop,
+            {
+              opacity: visible ? 1 : 0,
+              transform: [{ translateY: visible ? 0 : 30 }],
+            },
+            Platform.OS === 'web' && ({
+              transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
+            } as any),
+          ]}
+        >
           How It Works
-        </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(500).delay(200)} style={styles.sectionSubtitle}>
+        </Text>
+        <Text
+          style={[
+            styles.sectionSubtitle,
+            {
+              opacity: visible ? 1 : 0,
+              transform: [{ translateY: visible ? 0 : 30 }],
+            },
+            Platform.OS === 'web' && ({
+              transition: 'opacity 0.6s ease-out 0.1s, transform 0.6s ease-out 0.1s',
+            } as any),
+          ]}
+        >
           Start a private conversation in three simple steps
-        </Animated.Text>
+        </Text>
 
         <View style={[styles.stepsRow, !isTablet && styles.stepsRowMobile]}>
-          {STEPS.map((step, index) => (
-            <Animated.View key={index} entering={FadeInDown.duration(500).delay(300 + index * 150)} style={[styles.stepCard, isTablet && styles.stepCardFlex]}>
-              <Text style={styles.stepNumber}>{step.number}</Text>
-              <Text style={styles.stepTitle}>{step.title}</Text>
-              <Text style={styles.stepDescription}>{step.description}</Text>
-            </Animated.View>
-          ))}
+          {STEPS.map((step, index) => {
+            const isHovered = hoveredIndex === index;
+            const delay = 0.15 + index * 0.12;
+            return (
+              <View
+                key={index}
+                // @ts-ignore
+                onMouseEnter={() => handleMouseEnter(index)}
+                // @ts-ignore
+                onMouseLeave={handleMouseLeave}
+                style={[
+                  styles.stepCard,
+                  isTablet && styles.stepCardFlex,
+                  {
+                    opacity: visible ? 1 : 0,
+                    transform: [
+                      { translateY: visible ? (isHovered ? -6 : 0) : 30 },
+                      { scale: isHovered ? 1.02 : 1 },
+                    ],
+                    borderColor: isHovered ? 'rgba(76, 175, 80, 0.3)' : '#1a1a1a',
+                    backgroundColor: isHovered ? '#151515' : '#111',
+                  },
+                  Platform.OS === 'web' && ({
+                    transition: `opacity 0.5s ease-out ${delay}s, transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease`,
+                    cursor: 'default',
+                  } as any),
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.stepNumber,
+                    isHovered && { color: '#66BB6A' },
+                    Platform.OS === 'web' && ({
+                      transition: 'color 0.3s ease',
+                    } as any),
+                  ]}
+                >
+                  {step.number}
+                </Text>
+                <Text style={styles.stepTitle}>{step.title}</Text>
+                <Text style={styles.stepDescription}>{step.description}</Text>
+              </View>
+            );
+          })}
         </View>
 
-        <Animated.View entering={FadeInDown.duration(600).delay(750)}>
+        <View
+          style={[
+            {
+              opacity: visible ? 1 : 0,
+              transform: [{ translateY: visible ? 0 : 30 }],
+            },
+            Platform.OS === 'web' && ({
+              transition: 'opacity 0.6s ease-out 0.6s, transform 0.6s ease-out 0.6s',
+            } as any),
+          ]}
+        >
           <LinearGradient
             colors={['#152415', '#0f1c0f']}
             style={styles.ctaBanner}
@@ -89,7 +192,7 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
               </View>
             </View>
           </LinearGradient>
-        </Animated.View>
+        </View>
       </View>
     </View>
   );
@@ -131,9 +234,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   stepCard: {
-    backgroundColor: '#111',
     borderWidth: 1,
-    borderColor: '#1a1a1a',
     borderRadius: 16,
     padding: 28,
   },

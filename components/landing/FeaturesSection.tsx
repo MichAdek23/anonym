@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { View, Text, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { UserX, Clock, EyeOff, Lock, Zap, Smartphone } from 'lucide-react-native';
 
 const FEATURES = [
@@ -35,34 +35,121 @@ const FEATURES = [
   },
 ];
 
+function useInView(threshold = 0.15) {
+  const ref = useRef<View>(null);
+  const [visible, setVisible] = useState(Platform.OS !== 'web');
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold }
+    );
+    observer.observe(ref.current as unknown as Element);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return { ref, visible };
+}
+
 export function FeaturesSection() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
-
   const cardWidth = isDesktop ? '30%' : isTablet ? '46%' : '100%';
+  const { ref, visible } = useInView();
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const handleMouseEnter = useCallback((index: number) => {
+    setHoveredIndex(index);
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setHoveredIndex(null);
+  }, []);
 
   return (
     <View style={styles.container}>
-      <View style={[styles.inner, { maxWidth: 1200 }]}>
-        <Animated.Text entering={FadeInDown.duration(500).delay(100)} style={[styles.sectionTitle, isDesktop && styles.sectionTitleDesktop]}>
+      <View ref={ref} style={[styles.inner, { maxWidth: 1200 }]}>
+        <Text
+          style={[
+            styles.sectionTitle,
+            isDesktop && styles.sectionTitleDesktop,
+            {
+              opacity: visible ? 1 : 0,
+              transform: [{ translateY: visible ? 0 : 30 }],
+            },
+            Platform.OS === 'web' && ({
+              transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
+            } as any),
+          ]}
+        >
           Built for Privacy
-        </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(500).delay(200)} style={styles.sectionSubtitle}>
+        </Text>
+        <Text
+          style={[
+            styles.sectionSubtitle,
+            {
+              opacity: visible ? 1 : 0,
+              transform: [{ translateY: visible ? 0 : 30 }],
+            },
+            Platform.OS === 'web' && ({
+              transition: 'opacity 0.6s ease-out 0.1s, transform 0.6s ease-out 0.1s',
+            } as any),
+          ]}
+        >
           Every feature designed to keep your conversations truly private
-        </Animated.Text>
+        </Text>
 
         <View style={styles.grid}>
           {FEATURES.map((feature, index) => {
             const IconComponent = feature.icon;
+            const isHovered = hoveredIndex === index;
+            const delay = 0.15 + index * 0.08;
             return (
-              <Animated.View key={index} entering={FadeInDown.duration(500).delay(300 + index * 100)} style={[styles.card, { width: cardWidth as any }]}>
-                <View style={styles.iconContainer}>
+              <View
+                key={index}
+                // @ts-ignore
+                onMouseEnter={() => handleMouseEnter(index)}
+                // @ts-ignore
+                onMouseLeave={handleMouseLeave}
+                style={[
+                  styles.card,
+                  { width: cardWidth as any },
+                  {
+                    opacity: visible ? 1 : 0,
+                    transform: [
+                      { translateY: visible ? (isHovered ? -6 : 0) : 30 },
+                      { scale: isHovered ? 1.02 : 1 },
+                    ],
+                    borderColor: isHovered ? 'rgba(76, 175, 80, 0.3)' : '#1a1a1a',
+                    backgroundColor: isHovered ? '#151515' : '#111',
+                  },
+                  Platform.OS === 'web' && ({
+                    transition: `opacity 0.5s ease-out ${delay}s, transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease`,
+                    cursor: 'default',
+                  } as any),
+                ]}
+              >
+                <View
+                  style={[
+                    styles.iconContainer,
+                    isHovered && styles.iconContainerHovered,
+                    Platform.OS === 'web' && ({
+                      transition: 'background-color 0.3s ease',
+                    } as any),
+                  ]}
+                >
                   <IconComponent size={24} color="#4CAF50" />
                 </View>
                 <Text style={styles.cardTitle}>{feature.title}</Text>
                 <Text style={styles.cardDescription}>{feature.description}</Text>
-              </Animated.View>
+              </View>
             );
           })}
         </View>
@@ -105,9 +192,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   card: {
-    backgroundColor: '#111',
     borderWidth: 1,
-    borderColor: '#1a1a1a',
     borderRadius: 16,
     padding: 28,
   },
@@ -119,6 +204,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
+  },
+  iconContainerHovered: {
+    backgroundColor: 'rgba(76, 175, 80, 0.15)',
   },
   cardTitle: {
     fontSize: 18,
