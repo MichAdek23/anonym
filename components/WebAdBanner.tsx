@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { View, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 
 const AD_CLIENT = 'ca-pub-9427942116395472';
 const AD_SLOT = '4509003175';
 const AD_LAYOUT_KEY = '-fb+5w+4e-db+86';
 
 interface WebAdBannerProps {
-  variant: 'sidebar' | 'inline';
+  variant: 'sidebar' | 'inline' | 'message';
+  adSlot?: string;
 }
 
 export function WebAdBanner({ variant }: WebAdBannerProps) {
@@ -39,7 +40,6 @@ export function WebAdBanner({ variant }: WebAdBannerProps) {
         ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
         adInitialized.current = true;
       } catch {
-        // AdSense not ready
       }
     }, 300);
 
@@ -48,10 +48,16 @@ export function WebAdBanner({ variant }: WebAdBannerProps) {
 
   if (Platform.OS !== 'web') return null;
 
+  const styleMap = {
+    sidebar: styles.sidebar,
+    inline: styles.inline,
+    message: styles.messageAd,
+  };
+
   return (
     <View
       ref={containerRef}
-      style={variant === 'sidebar' ? styles.sidebar : styles.inline}
+      style={styleMap[variant] || styles.inline}
     />
   );
 }
@@ -80,6 +86,26 @@ export function InlineAdBanner() {
   );
 }
 
+export function ChatAdMessage() {
+  if (Platform.OS !== 'web') return null;
+
+  return (
+    <View style={styles.chatAdWrapper}>
+      <View style={styles.chatAdBubble}>
+        <View style={styles.chatAdHeader}>
+          <View style={styles.chatAdAvatar}>
+            <Text style={styles.chatAdAvatarText}>Ad</Text>
+          </View>
+          <Text style={styles.chatAdLabel}>Sponsored</Text>
+        </View>
+        <WebAdBanner variant="message" />
+      </View>
+    </View>
+  );
+}
+
+export const AD_INSERT_INTERVAL = 8;
+
 const styles = StyleSheet.create({
   sidebar: {
     width: 160,
@@ -89,6 +115,11 @@ const styles = StyleSheet.create({
   inline: {
     width: '100%',
     minHeight: 90,
+    backgroundColor: 'transparent',
+  },
+  messageAd: {
+    width: '100%',
+    minHeight: 60,
     backgroundColor: 'transparent',
   },
   sidebarContainer: {
@@ -111,5 +142,45 @@ const styles = StyleSheet.create({
   inlineContainerDesktop: {
     maxWidth: 728,
     alignSelf: 'center',
+  },
+  chatAdWrapper: {
+    marginBottom: 12,
+    paddingHorizontal: 16,
+    alignItems: 'flex-start',
+  },
+  chatAdBubble: {
+    maxWidth: '85%',
+    minWidth: 100,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    padding: 12,
+    alignSelf: 'flex-start',
+  },
+  chatAdHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  chatAdAvatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'rgba(76, 175, 80, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 6,
+  },
+  chatAdAvatarText: {
+    fontSize: 8,
+    fontWeight: '700',
+    color: '#4CAF50',
+    letterSpacing: 0.3,
+  },
+  chatAdLabel: {
+    fontSize: 10,
+    color: '#666',
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase' as const,
   },
 });
