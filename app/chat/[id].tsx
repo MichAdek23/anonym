@@ -240,6 +240,7 @@ export default function ChatScreen() {
   const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
+  const [showMediaTooltip, setShowMediaTooltip] = useState(false);
   const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
   const [editorMedia, setEditorMedia] = useState<{ uri: string; type: 'image' | 'video' } | null>(null);
   const [phoneGalleryVisible, setPhoneGalleryVisible] = useState(false);
@@ -1053,11 +1054,25 @@ export default function ChatScreen() {
               onFocus={handleInputFocus}
             />
             {!inputText.trim() && (
-              <TouchableOpacity
-                style={styles.cameraIconButton}
-                onPress={() => setInlineCameraVisible(true)}>
-                <Camera size={22} color="#4CAF50" />
-              </TouchableOpacity>
+              <View>
+                {showMediaTooltip && Platform.OS === 'web' && (
+                  <View style={styles.mediaTooltip}>
+                    <Text style={styles.mediaTooltipText}>Download the app to send media</Text>
+                  </View>
+                )}
+                <TouchableOpacity
+                  style={styles.cameraIconButton}
+                  onPress={() => {
+                    if (Platform.OS === 'web') {
+                      setShowMediaTooltip(true);
+                      setTimeout(() => setShowMediaTooltip(false), 3000);
+                    } else {
+                      setInlineCameraVisible(true);
+                    }
+                  }}>
+                  <Camera size={22} color={Platform.OS === 'web' ? '#666' : '#4CAF50'} />
+                </TouchableOpacity>
+              </View>
             )}
           </View>
           <TouchableOpacity
@@ -1466,6 +1481,24 @@ const styles = StyleSheet.create({
     right: 12,
     bottom: 10,
     padding: 4,
+  },
+  mediaTooltip: {
+    position: 'absolute',
+    bottom: 40,
+    right: 0,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: '#333',
+    zIndex: 10,
+    width: 200,
+  },
+  mediaTooltipText: {
+    color: '#ccc',
+    fontSize: 12,
+    textAlign: 'center',
   },
   sendButton: {
     backgroundColor: '#4CAF50',
