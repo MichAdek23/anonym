@@ -1044,7 +1044,7 @@ export default function ChatScreen() {
           <TouchableOpacity
             onPress={() => setGifPickerVisible(true)}
             style={styles.attachButton}>
-            <Text style={styles.gifButtonText}>GIF</Text>
+            <Text style={styles.gifButtonText}>😀</Text>
           </TouchableOpacity>
           <View style={styles.inputWrapper}>
             <TextInput
@@ -1435,26 +1435,15 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   inputContainer: {
-    backgroundColor: '#1a1a1a',
-    borderTopWidth: 1,
-    borderTopColor: '#333',
+    backgroundColor: 'transparent',
     padding: 12,
   },
   attachButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
     alignSelf: 'flex-end',
-    marginBottom: 10,
-    backgroundColor: 'rgba(76, 175, 80, 0.12)',
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: '#4CAF50',
+    marginBottom: 8,
   },
   gifButtonText: {
-    color: '#4CAF50',
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontSize: 24,
   },
   inputRow: {
     flexDirection: 'row',
