@@ -5,6 +5,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ArrowRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -38,55 +39,57 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   return (
     <View style={styles.container}>
       <View style={[styles.inner, { maxWidth: 1200 }]}>
-        <Text style={[styles.sectionTitle, isDesktop && styles.sectionTitleDesktop]}>
+        <Animated.Text entering={FadeInDown.duration(500).delay(100)} style={[styles.sectionTitle, isDesktop && styles.sectionTitleDesktop]}>
           How It Works
-        </Text>
-        <Text style={styles.sectionSubtitle}>
+        </Animated.Text>
+        <Animated.Text entering={FadeInDown.duration(500).delay(200)} style={styles.sectionSubtitle}>
           Start a private conversation in three simple steps
-        </Text>
+        </Animated.Text>
 
         <View style={[styles.stepsRow, !isTablet && styles.stepsRowMobile]}>
           {STEPS.map((step, index) => (
-            <View key={index} style={[styles.stepCard, isTablet && styles.stepCardFlex]}>
+            <Animated.View key={index} entering={FadeInDown.duration(500).delay(300 + index * 150)} style={[styles.stepCard, isTablet && styles.stepCardFlex]}>
               <Text style={styles.stepNumber}>{step.number}</Text>
               <Text style={styles.stepTitle}>{step.title}</Text>
               <Text style={styles.stepDescription}>{step.description}</Text>
-            </View>
+            </Animated.View>
           ))}
         </View>
 
-        <LinearGradient
-          colors={['#152415', '#0f1c0f']}
-          style={styles.ctaBanner}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          <View style={styles.ctaBannerContent}>
-            <Text style={[styles.ctaTitle, isDesktop && styles.ctaTitleDesktop]}>
-              Ready to chat without a trace?
-            </Text>
-            <Text style={styles.ctaSubtitle}>
-              Download Manonym and start your first anonymous conversation in under 30 seconds.
-            </Text>
-            <View style={[styles.ctaButtons, !isTablet && styles.ctaButtonsMobile]}>
-              <TouchableOpacity
-                style={styles.ctaPrimary}
-                onPress={onDownloadPress}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.ctaPrimaryText}>Download for iOS</Text>
-                <ArrowRight size={18} color="#fff" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.ctaSecondary}
-                onPress={onDownloadPress}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.ctaSecondaryText}>Get on Android</Text>
-              </TouchableOpacity>
+        <Animated.View entering={FadeInDown.duration(600).delay(750)}>
+          <LinearGradient
+            colors={['#152415', '#0f1c0f']}
+            style={styles.ctaBanner}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <View style={styles.ctaBannerContent}>
+              <Text style={[styles.ctaTitle, isDesktop && styles.ctaTitleDesktop]}>
+                Ready to chat without a trace?
+              </Text>
+              <Text style={styles.ctaSubtitle}>
+                Download Manonym and start your first anonymous conversation in under 30 seconds.
+              </Text>
+              <View style={[styles.ctaButtons, !isTablet && styles.ctaButtonsMobile]}>
+                <TouchableOpacity
+                  style={styles.ctaPrimary}
+                  onPress={onDownloadPress}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.ctaPrimaryText}>Download for iOS</Text>
+                  <ArrowRight size={18} color="#fff" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.ctaSecondary}
+                  onPress={onDownloadPress}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.ctaSecondaryText}>Get on Android</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        </LinearGradient>
+          </LinearGradient>
+        </Animated.View>
       </View>
     </View>
   );
