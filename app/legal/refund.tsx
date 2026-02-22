@@ -54,7 +54,7 @@ export default function RefundPolicyScreen() {
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}>
-          <Text style={styles.lastUpdated}>Last Updated: February 3, 2026</Text>
+          <Text style={styles.lastUpdated}>Last Updated: February 22, 2026</Text>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Overview</Text>
@@ -70,7 +70,7 @@ export default function RefundPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>2. Premium Subscription Pricing</Text>
+            <Text style={styles.sectionTitle}>2. Premium Subscription Details</Text>
             <Text style={styles.paragraph}>
               The Manonym Premium subscription is offered as:
             </Text>
@@ -78,13 +78,19 @@ export default function RefundPolicyScreen() {
               • One-time payment: ₦5,000 (Nigerian Naira)
             </Text>
             <Text style={styles.bulletPoint}>
-              • Lifetime ad-free access
+              • Lifetime ad-free access across all platforms
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Unlocks screenshot and screen recording capability on iOS and Android
             </Text>
             <Text style={styles.bulletPoint}>
               • No recurring charges
             </Text>
             <Text style={styles.bulletPoint}>
               • Tied to your device session
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Activated immediately upon successful payment verification
             </Text>
           </View>
 
@@ -122,16 +128,16 @@ export default function RefundPolicyScreen() {
               • You simply changed your mind after using Premium features
             </Text>
             <Text style={styles.bulletPoint}>
-              • You uninstalled the app (Premium is device-specific)
+              • You uninstalled the app (Premium is device-specific and lost on reinstall)
             </Text>
             <Text style={styles.bulletPoint}>
               • You violated our Terms of Service
             </Text>
             <Text style={styles.bulletPoint}>
-              • Your account was terminated for misuse
+              • Your session was terminated for misuse
             </Text>
             <Text style={styles.bulletPoint}>
-              • You purchased on a different platform and want to transfer
+              • You purchased on a different device and want to transfer Premium status
             </Text>
           </View>
 
@@ -295,25 +301,29 @@ export default function RefundPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>13. App Uninstallation</Text>
+            <Text style={styles.sectionTitle}>13. App Uninstallation and Data Clearing</Text>
             <Text style={styles.paragraph}>
-              Important: Uninstalling the app removes your Premium status permanently.
+              Important: Uninstalling the app or clearing app data removes your Premium
+              status permanently.
             </Text>
             <Text style={styles.bulletPoint}>
-              • Premium is tied to your anonymous session ID
+              • Premium is tied to your anonymous session ID stored on your device
             </Text>
             <Text style={styles.bulletPoint}>
-              • Reinstalling creates a new session (no Premium)
+              • Reinstalling the app generates a new session with no Premium status
             </Text>
             <Text style={styles.bulletPoint}>
-              • We cannot restore Premium after uninstallation
+              • Clearing app data in device settings has the same effect as uninstalling
             </Text>
             <Text style={styles.bulletPoint}>
-              • No refunds are given for uninstallation
+              • We cannot restore Premium after uninstallation or data clearing
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • No refunds are given for loss of Premium status due to uninstallation or data clearing
             </Text>
             <Text style={styles.paragraph}>
-              Think carefully before uninstalling if you have an active Premium
-              subscription.
+              Think carefully before uninstalling or clearing app data if you have an
+              active Premium subscription.
             </Text>
           </View>
 
