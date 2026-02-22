@@ -1020,7 +1020,7 @@ export default function ChatScreen() {
               resizeMode="contain"
               imageStyle={styles.brandingImage}>
               <BlurView intensity={80} style={styles.blurContainer}>
-                <Text style={styles.watermarkText}>ANONYM</Text>
+                <Text style={styles.watermarkText}>MANONYM</Text>
                 <Text style={styles.watermarkSubtext}>Private. Temporary. Secure.</Text>
               </BlurView>
             </ImageBackground>

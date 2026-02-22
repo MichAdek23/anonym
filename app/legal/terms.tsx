@@ -59,20 +59,19 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Acceptance of Terms</Text>
             <Text style={styles.paragraph}>
-              By downloading, installing, or using Anonymous Chat, you agree to be bound
+              By downloading, installing, or using Manonym, you agree to be bound
               by these Terms of Service. If you do not agree to these terms, do not use
               the application.
             </Text>
             <Text style={styles.paragraph}>
-              These terms constitute a legally binding agreement between you and Anonymous
-              Chat. We reserve the right to modify these terms at any time.
+              These terms constitute a legally binding agreement between you and Manonym. We reserve the right to modify these terms at any time.
             </Text>
           </View>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>2. Description of Service</Text>
             <Text style={styles.paragraph}>
-              Anonymous Chat is a privacy-focused messaging application that allows users
+              Manonym is a privacy-focused messaging application that allows users
               to communicate anonymously. Key features include:
             </Text>
             <Text style={styles.bulletPoint}>
@@ -98,7 +97,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>3. User Responsibilities</Text>
             <Text style={styles.paragraph}>
-              You agree to use Anonymous Chat responsibly and lawfully. You must NOT:
+              You agree to use Manonym responsibly and lawfully. You must NOT:
             </Text>
             <Text style={styles.bulletPoint}>
               • Use the service for any illegal activities
@@ -167,7 +166,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>5. Age Requirements</Text>
             <Text style={styles.paragraph}>
-              You must be at least 13 years old to use Anonymous Chat. If you are under
+              You must be at least 13 years old to use Manonym. If you are under
               18, you must have permission from a parent or guardian. We do not knowingly
               collect information from children under 13.
             </Text>
@@ -180,7 +179,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>6. Account and Sessions</Text>
             <Text style={styles.paragraph}>
-              Anonymous Chat does not require account creation. Instead:
+              Manonym does not require account creation. Instead:
             </Text>
             <Text style={styles.bulletPoint}>
               • Each installation generates a random anonymous session ID
@@ -199,7 +198,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>7. Premium Subscription</Text>
             <Text style={styles.paragraph}>
-              Anonymous Chat offers a Premium subscription:
+              Manonym offers a Premium subscription:
             </Text>
             <Text style={styles.bulletPoint}>
               • One-time payment of ₦5,000 (Nigerian Naira)
@@ -225,7 +224,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>8. Message Expiration</Text>
             <Text style={styles.paragraph}>
-              All messages in Anonymous Chat are temporary:
+              All messages in Manonym are temporary:
             </Text>
             <Text style={styles.bulletPoint}>
               • Messages automatically expire based on room settings (1-72 hours)
@@ -267,7 +266,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>10. Intellectual Property</Text>
             <Text style={styles.paragraph}>
-              All content, features, and functionality of Anonymous Chat are owned by us
+              All content, features, and functionality of Manonym are owned by us
               and are protected by copyright, trademark, and other intellectual property
               laws.
             </Text>
@@ -281,7 +280,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>11. Disclaimers</Text>
             <Text style={styles.paragraph}>
-              ANONYMOUS CHAT IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES
+              MANONYM IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES
               OF ANY KIND, EITHER EXPRESS OR IMPLIED.
             </Text>
             <Text style={styles.paragraph}>
@@ -330,7 +329,7 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>13. Indemnification</Text>
             <Text style={styles.paragraph}>
-              You agree to indemnify and hold harmless Anonymous Chat from any claims,
+              You agree to indemnify and hold harmless Manonym from any claims,
               damages, losses, and expenses (including legal fees) arising from:
             </Text>
             <Text style={styles.bulletPoint}>
@@ -398,13 +397,13 @@ export default function TermsOfServiceScreen() {
             <Text style={styles.sectionTitle}>18. Entire Agreement</Text>
             <Text style={styles.paragraph}>
               These Terms of Service, along with our Privacy Policy and Refund Policy,
-              constitute the entire agreement between you and Anonymous Chat.
+              constitute the entire agreement between you and Manonym.
             </Text>
           </View>
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>
-              By using Anonymous Chat, you acknowledge that you have read, understood,
+              By using Manonym, you acknowledge that you have read, understood,
               and agree to be bound by these Terms of Service.
             </Text>
           </View>

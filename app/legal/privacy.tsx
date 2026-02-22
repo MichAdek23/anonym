@@ -59,7 +59,7 @@ export default function PrivacyPolicyScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Introduction</Text>
             <Text style={styles.paragraph}>
-              Welcome to Anonymous Chat. We are committed to protecting your privacy and
+              Welcome to Manonym. We are committed to protecting your privacy and
               ensuring your anonymity. This Privacy Policy explains how our application
               works and what limited information we handle.
             </Text>
@@ -87,7 +87,7 @@ export default function PrivacyPolicyScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>3. How Messages Work</Text>
             <Text style={styles.paragraph}>
-              All messages in Anonymous Chat are:
+              All messages in Manonym are:
             </Text>
             <Text style={styles.bulletPoint}>
               • Temporarily stored in encrypted form on secure servers
@@ -278,7 +278,7 @@ export default function PrivacyPolicyScreen() {
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>
-              By using Anonymous Chat, you agree to this Privacy Policy.
+              By using Manonym, you agree to this Privacy Policy.
             </Text>
           </View>
         </View>

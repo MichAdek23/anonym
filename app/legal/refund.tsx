@@ -59,7 +59,7 @@ export default function RefundPolicyScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Overview</Text>
             <Text style={styles.paragraph}>
-              At Anonymous Chat, we strive to provide excellent service and value. This
+              At Manonym, we strive to provide excellent service and value. This
               Refund Policy explains our approach to refunds for Premium subscription
               purchases.
             </Text>
@@ -72,7 +72,7 @@ export default function RefundPolicyScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>2. Premium Subscription Pricing</Text>
             <Text style={styles.paragraph}>
-              The Anonymous Chat Premium subscription is offered as:
+              The Manonym Premium subscription is offered as:
             </Text>
             <Text style={styles.bulletPoint}>
               • One-time payment: ₦5,000 (Nigerian Naira)

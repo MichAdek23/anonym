@@ -68,7 +68,7 @@ export default function SettingsScreen() {
         <View style={styles.infoCard}>
           <Info size={24} color="#4CAF50" />
           <View style={styles.infoContent}>
-            <Text style={styles.infoTitle}>About Anonymous Chat</Text>
+            <Text style={styles.infoTitle}>About Manonym</Text>
             <Text style={styles.infoText}>
               Experience true privacy with our completely anonymous messaging platform.
               No phone numbers, no emails, no accounts required. Just pure, secure communication.
