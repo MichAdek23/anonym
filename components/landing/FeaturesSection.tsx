@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions, Platform, Animated } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { UserX, Clock, EyeOff, Lock, Zap, Smartphone } from 'lucide-react-native';
 
@@ -72,6 +72,55 @@ export function FeaturesSection() {
   const { ref, visible, settled } = useInView();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  const glowX = useRef(new Animated.Value(0)).current;
+  const glowY = useRef(new Animated.Value(0)).current;
+  const glowScale = useRef(new Animated.Value(1)).current;
+  const sectionRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+
+    const MAX_OFFSET = 50;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const el = sectionRef.current as unknown as HTMLElement;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (
+        e.clientY < rect.top || e.clientY > rect.bottom ||
+        e.clientX < rect.left || e.clientX > rect.right
+      ) return;
+
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+      Animated.spring(glowX, {
+        toValue: nx * MAX_OFFSET,
+        useNativeDriver: true,
+        tension: 40,
+        friction: 15,
+      }).start();
+
+      Animated.spring(glowY, {
+        toValue: ny * MAX_OFFSET,
+        useNativeDriver: true,
+        tension: 40,
+        friction: 15,
+      }).start();
+
+      const dist = Math.sqrt(nx * nx + ny * ny);
+      Animated.spring(glowScale, {
+        toValue: 1 + dist * 0.12,
+        useNativeDriver: true,
+        tension: 40,
+        friction: 15,
+      }).start();
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   const handleMouseEnter = useCallback((index: number) => {
     setHoveredIndex(index);
   }, []);
@@ -81,7 +130,22 @@ export function FeaturesSection() {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View ref={sectionRef} style={styles.container}>
+      <Animated.View
+        style={[
+          styles.sectionGlow,
+          {
+            transform: [
+              { translateX: glowX },
+              { translateY: glowY },
+              { scale: glowScale },
+            ],
+          },
+        ]}
+      >
+        <View style={styles.sectionGlowInner} />
+      </Animated.View>
+
       <View ref={ref} style={[styles.inner, { maxWidth: 1200 }]}>
         <Text
           style={[
@@ -172,6 +236,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#060606',
     paddingVertical: 80,
     paddingHorizontal: 24,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  sectionGlow: {
+    position: 'absolute',
+    top: '30%',
+    left: '50%',
+    width: 500,
+    height: 500,
+    marginLeft: -250,
+  },
+  sectionGlowInner: {
+    width: 500,
+    height: 500,
+    borderRadius: 250,
+    backgroundColor: '#4CAF50',
+    opacity: 0.035,
   },
   inner: {
     alignSelf: 'center',
