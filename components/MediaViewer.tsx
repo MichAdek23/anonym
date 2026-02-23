@@ -12,12 +12,8 @@ import {
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Video, ResizeMode } from 'expo-av';
-import { X, Download, Share2, Play, Pause } from 'lucide-react-native';
-import * as FileSystem from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library';
-import * as Sharing from 'expo-sharing';
+import { X, Play, Pause } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
-import { PermissionsService } from '@/lib/permissionsService';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 
 function useWebProtect(ref: React.RefObject<View | null>) {
@@ -216,7 +212,6 @@ export function MediaViewer({
 }: MediaViewerProps) {
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [saving, setSaving] = useState(false);
   const mediaList = allMedia || [{ url: mediaUrl, type: mediaType }];
 
   useScreenshotProtection();
@@ -240,53 +235,6 @@ export function MediaViewer({
       setCurrentIndex(index);
     }
   }, [mediaList.length]);
-
-  const currentItem = mediaList[currentIndex];
-
-  const handleSave = async () => {
-    if (!currentItem || saving) return;
-    setSaving(true);
-    try {
-      if (Platform.OS === 'web') {
-        const link = document.createElement('a');
-        link.href = currentItem.url;
-        link.download = `media_${Date.now()}.${currentItem.type === 'video' ? 'mp4' : 'jpg'}`;
-        link.target = '_blank';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } else if (PermissionsService.isMediaLibraryAvailable()) {
-        const ext = currentItem.type === 'video' ? 'mp4' : 'jpg';
-        const localUri = `${FileSystem.cacheDirectory}save_${Date.now()}.${ext}`;
-        await FileSystem.downloadAsync(currentItem.url, localUri);
-        await MediaLibrary.saveToLibraryAsync(localUri);
-        await FileSystem.deleteAsync(localUri, { idempotent: true });
-      }
-    } catch (err) {
-      console.error('Save failed:', err);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleShare = async () => {
-    if (!currentItem) return;
-    try {
-      if (Platform.OS === 'web') {
-        if (navigator.share) {
-          await navigator.share({ url: currentItem.url });
-        }
-      } else {
-        const ext = currentItem.type === 'video' ? 'mp4' : 'jpg';
-        const localUri = `${FileSystem.cacheDirectory}share_${Date.now()}.${ext}`;
-        await FileSystem.downloadAsync(currentItem.url, localUri);
-        await Sharing.shareAsync(localUri);
-        await FileSystem.deleteAsync(localUri, { idempotent: true });
-      }
-    } catch (err) {
-      console.error('Share failed:', err);
-    }
-  };
 
   const renderItem = useCallback(({ item, index }: { item: MediaItem; index: number }) => {
     const isActive = index === currentIndex;
@@ -316,27 +264,7 @@ export function MediaViewer({
             </View>
           )}
 
-          <View style={styles.toolbarRight}>
-            <TouchableOpacity
-              style={styles.toolbarBtn}
-              onPress={handleShare}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Share2 size={20} color="#fff" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.toolbarBtn, { marginLeft: 10 }]}
-              onPress={handleSave}
-              disabled={saving}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              {saving ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Download size={20} color="#fff" />
-              )}
-            </TouchableOpacity>
-          </View>
+          <View style={{ width: 40 }} />
         </View>
 
         <View style={styles.galleryWrap}>
@@ -409,10 +337,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
-  },
-  toolbarRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   galleryWrap: {
     flex: 1,
