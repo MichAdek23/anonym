@@ -1,843 +1,728 @@
-# ANONYM
+# Manonym
 
-**Private. Temporary. Secure.**
+**Private conversations. Zero footprint.**
 
-A fully anonymous, ephemeral chat application built with Expo and Supabase. Messages automatically delete after a configurable time period, and users remain completely anonymous. No registration, no tracking, no permanent records.
+Manonym is a fully anonymous, ephemeral chat application built with Expo and Supabase. Users create or join temporary chat rooms using a 6-digit code -- no sign-up, no login, no personal data collected. Messages automatically self-destruct after a configurable time period, and all media files are permanently removed alongside them.
 
-## ✨ Features
+---
 
-### 🎭 Complete Anonymity
-- **No sign-up or login required** - Start chatting instantly
-- **Anonymous sessions** - Each device gets a unique ID, no personal data collected
-- **No user profiles** - Everyone remains completely anonymous
-- **Privacy first** - We don't know who you are, and we like it that way
+## Table of Contents
 
-### ⏱️ Ephemeral Messages
-- **Auto-deletion** - Messages expire automatically (6-72 hours)
-- **Configurable expiration** - Room creator sets the lifetime
-- **Automatic cleanup** - Server removes expired messages and media
-- **No permanent storage** - Everything disappears when it expires
+- [Features](#features)
+- [How It Works](#how-it-works)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Database Schema](#database-schema)
+- [Edge Functions](#edge-functions)
+- [Landing Page](#landing-page)
+- [Deep Linking](#deep-linking)
+- [Payment Integration](#payment-integration)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
 
-### 💬 Rich Messaging
-- **Text messages** - Send instant text messages
-- **Reactions** - React to messages with emojis (👍, ❤️, 😂, 😮, 😢, 🙏)
-- **Replies** - Thread conversations by replying to specific messages
-- **Media sharing** - Images, videos, GIFs, and stickers
-- **Real-time delivery** - Messages appear instantly using Supabase Realtime
+---
 
-### 📸 Media Support & Editing
-- **Image sharing** - Upload photos from gallery or take new ones
-- **Video sharing** - Share video clips with automatic compression
-- **GIF picker** - Browse and send animated GIFs via Giphy
-- **Sticker library** - Express yourself with fun stickers
-- **Text overlay** - Add custom text to images with color, size, and alignment options
-- **Drawing tools** - Draw directly on images with multiple colors and brush sizes
-- **Smart compression** - Media is optimized for fast delivery
-- **Media viewer** - Full-screen view with zoom and sharing
+## Features
 
-### 🔒 Security & Privacy
-- **Screenshot protection** - Prevents screenshots on supported platforms
-- **Screen recording block** - Stops screen recording attempts
-- **Encrypted storage** - All data encrypted in transit and at rest
-- **No personal data** - Zero collection of names, emails, or identifiers
-- **Secure deletion** - Expired content is permanently removed
+### Complete Anonymity
 
-### 📱 Smart Features
-- **Offline support** - Queue messages when offline, sync when back online
-- **Local caching** - Fast loading with SQLite caching
-- **Share messages** - Export messages as images to share outside the app
-- **Copy to clipboard** - Copy message text with one tap
-- **Swipe to reply** - Natural gesture to reply to messages
-- **Long press actions** - Quick access to reactions and more
+- No sign-up, login, or email required
+- Anonymous session IDs generated per device -- no personal data collected
+- No user profiles, no tracking pixels, no behavioral analytics
+- The platform never knows who you are
 
-### 💰 Ad-Free Option
-- **Free tier** - Use with occasional ads
-- **Premium upgrade** - One-time payment for lifetime ad-free experience
-- **Ad triggers**: Every 10 minutes or after 200 messages
-- **Paystack integration** - Secure payment processing
+### Self-Destructing Messages
 
-### 🔗 Smart Deep Linking
-- **Universal links** - Share rooms with custom domain links
-- **App detection** - Automatically opens in app if installed
-- **App store redirect** - Sends to iOS/Android store if app not installed
-- **Web fallback** - Works seamlessly in browsers
-- **One-click join** - Recipients join rooms instantly via shared link
+- Messages auto-delete after a configurable window (6, 12, 24, 48, or 72 hours)
+- Room creator sets the message lifetime at room creation
+- Server-side cleanup permanently removes expired messages and associated media
+- Past messages cannot be recovered once expired
 
-> 📖 **Setting up custom domain deep links?** See [DEEP_LINK_SETUP.md](DEEP_LINK_SETUP.md) for complete configuration guide.
+### Rich Messaging
 
-## 📱 How to Use
+- Real-time message delivery via Supabase Realtime (WebSocket)
+- Emoji reactions on any message (thumbs up, heart, laugh, wow, sad, pray)
+- Threaded replies -- swipe to reply to specific messages
+- Copy message text to clipboard with one tap
+- Long-press context menu for reactions, replies, copy, and share
 
-### Getting Started
+### Media Support and Editing
 
-#### Creating a Room
-1. Open the app
+- Share images from gallery or take photos inline with the built-in camera
+- Share video clips with automatic compression
+- Browse and send GIFs via GIPHY integration (proxied through an edge function)
+- Sticker picker with a curated emoji sticker library
+- Media editor before sending:
+  - Text overlay with custom color, size, background, and alignment
+  - Drawing tools with multiple colors and brush sizes
+  - Sticker placement on images
+  - Video trimming
+- Full-screen media viewer with pinch-to-zoom and sharing
+
+### Security and Privacy
+
+- Screenshot protection -- prevents captures on supported platforms
+- Screen recording blocking on iOS and Android native builds
+- All data encrypted in transit (HTTPS/WSS) and at rest (Supabase)
+- No permanent storage -- everything expires and is permanently deleted
+- Room access requires the 6-character code
+
+### Offline Support
+
+- Messages sent while offline are queued locally
+- Orange banner indicates offline status
+- Queued messages auto-sync when connectivity returns
+- Previously loaded messages remain viewable offline
+- Failed messages show a retry option
+
+### Smart Room Management
+
+- Recent room quick-access on the home screen with unread message badges
+- Live/offline status indicators for active rooms
+- Last viewed message tracking across sessions
+- QR code generation for easy room sharing
+- Native share sheet integration for distributing room codes
+
+### Cross-Platform
+
+- Runs on iOS, Android, and Web from a single codebase
+- Responsive landing page for web visitors
+- Platform-specific optimizations (haptics on mobile, mouse interactions on web)
+- Deep linking with app detection and store redirects
+
+### Premium Upgrade
+
+- Free tier with full functionality
+- One-time premium payment via Paystack removes ads
+- Premium subscribers can optionally toggle screenshot/recording protection
+- Payment verification handled server-side via edge function webhook
+
+---
+
+## How It Works
+
+### Creating a Room
+
+1. Open the app (or visit the web version)
 2. Select message expiration time (6, 12, 24, 48, or 72 hours)
-3. Tap **"Create Room"**
-4. Share the 6-character room code with others
-5. Wait for others to join and start chatting
+3. Tap "Create Room"
+4. Share the generated 6-character code with others via text, QR code, or deep link
+5. Wait for participants to join and start chatting
 
-#### Joining a Room
-1. Get a room code from someone
-2. Enter the code in the **"Join Room"** field
-3. Tap **"Join"**
-4. Start chatting instantly - no account needed!
+### Joining a Room
 
-### Chatting Features
+1. Receive a room code from someone (text, QR code, or deep link)
+2. Enter the code in the "Join Room" field
+3. Tap "Join"
+4. Start chatting instantly -- no account creation needed
 
-#### Sending Messages
-1. **Text**: Type in the message box and tap the send button
-2. **Media**: Tap the paperclip icon (📎) to open media options
-   - **Camera**: Take a photo instantly
-   - **Gallery Images**: Choose from your photo library
-   - **Gallery Videos**: Select a video to share
-   - **GIFs**: Browse trending GIFs from Giphy
-   - **Stickers**: Pick from fun stickers
+### Sending Messages
 
-#### Editing Photos & Videos
-After selecting media, you can edit before sending:
-1. **Add Text** - Tap the Text (T) button to add custom text
-   - Choose text color and background
-   - Adjust font size (18-48pt)
-   - Set text alignment (left, center, right)
-   - Drag text to reposition
-2. **Add Stickers** - Tap the Stickers (😊) button to add emoji stickers
-   - Choose from a variety of emojis
-   - Drag to position anywhere on the image
-3. **Draw** - Tap the Draw (✏️) button to draw on images
-   - Select from 10 different colors
-   - Choose brush size (2-16pt)
-   - Undo or clear your drawings
-4. **Trim Videos** - For videos, tap Trim (✂️) to adjust length
+- **Text**: Type in the message input and tap send
+- **Media**: Tap the attachment icon to access:
+  - Camera (take a photo inline)
+  - Gallery images
+  - Gallery videos
+  - GIF browser (powered by GIPHY)
+  - Sticker picker
+- **Edit before sending**: Add text overlays, draw on images, place stickers, or trim videos
 
-#### Reacting to Messages
-1. **Long press** any message
-2. Choose from 6 reactions: 👍 ❤️ 😂 😮 😢 🙏
-3. Reactions appear below the message
-4. Tap a reaction on a message to add your own
+### Reactions and Replies
 
-#### Replying to Messages
-1. **Swipe right** on any message (or swipe left on your own messages)
-2. The message appears in a reply preview at the bottom
-3. Type your reply and send
-4. The reply shows the original message context
-5. Tap **"✕"** to cancel replying
+- Long-press any message to access the reaction picker
+- Swipe right on a message to reply (swipe left on your own messages)
+- Tap an existing reaction on a message to add your own
+- Replies show the original message context inline
 
-#### Message Actions (Long Press)
-- **React** - Add emoji reactions
-- **Reply** - Start a threaded conversation
-- **Copy** - Copy message text to clipboard
-- **Share** - Export message as image
+---
 
-#### Media Viewing
-1. Tap any image or video in chat
-2. Full-screen viewer opens
-3. Pinch to zoom on images
-4. Tap **share icon** to export media
-5. Swipe down or tap **"✕"** to close
-
-### Room Management
-
-#### Room Info (Header)
-- **Room code** - Displayed at the top, tap to copy
-- **Expiration time** - Shows when messages will be deleted
-- **Active status** - Green dot indicates room is active
-- **Back button** - Return to room list
-
-#### Sharing Room Code
-1. Tap the **"Share"** button (Share2 icon) in header
-2. Share via your device's native share menu
-3. Others can join using the code
-
-### Settings
-
-#### Premium Upgrade
-1. Go to **Settings** tab
-2. Tap **"Upgrade to Premium"**
-3. Complete payment (₹2,000 one-time)
-4. Enjoy ad-free experience forever
-
-#### App Information
-- View privacy policy
-- Read terms of service
-- Check refund policy
-- See app version and legal info
-
-### Privacy Features
-
-#### Screenshot Protection
-- Automatically enabled in all chat rooms
-- Prevents screenshots and screen recordings
-- Viewers see a black screen if attempted
-- Works on Android and iOS native builds
-
-#### Message Expiration
-- Each message shows time until deletion
-- Hours remaining displayed on messages
-- Expired messages automatically removed
-- Media files also deleted with messages
-
-### Offline Mode
-
-#### How It Works
-- Messages sent offline are queued locally
-- Orange banner shows offline status
-- When back online, messages auto-sync
-- Failed messages show retry option
-
-#### Using Offline
-1. Messages queue automatically when offline
-2. Continue chatting - they'll send when connected
-3. View previously loaded messages anytime
-4. New messages sync when you reconnect
-
-## 🎨 Design & Branding
-
-### Visual Identity
-- **Name**: ANONYM
-- **Tagline**: "Private. Temporary. Secure."
-- **Logo**: Minimalist "M" icon with blur effects
-- **Color Scheme**: Dark mode with green accents (#4CAF50)
-- **Typography**: Bold, spaced letters for impact
-
-### Empty State Branding
-- Blurred logo background (15% opacity)
-- Large "ANONYM" text watermark
-- Subtle tagline display
-- Professional, modern aesthetic
-
-### UI/UX Philosophy
-- **Minimal friction** - No signup barriers
-- **Clear feedback** - Visual indicators for all actions
-- **Privacy-first** - Screenshot protection and ephemeral design
-- **Accessible** - Gestures and buttons for all interactions
-- **Native feel** - Platform-appropriate interactions
-
-## 🛠️ Tech Stack
+## Tech Stack
 
 ### Frontend
-- **Expo SDK 54** - React Native framework
-- **Expo Router** - File-based navigation
-- **React Native** - Cross-platform mobile development
-- **TypeScript** - Type-safe code
+
+| Technology | Version | Purpose |
+|---|---|---|
+| React Native | 0.81.5 | Cross-platform mobile framework |
+| Expo SDK | 54.0.33 | Managed React Native workflow |
+| Expo Router | 6.0.23 | File-based navigation |
+| React | 19.1.0 | UI library |
+| TypeScript | 5.9.2 | Type safety |
+| React Native Web | 0.21.2 | Web platform support |
+| React Native Reanimated | 4.1.1 | High-performance animations |
+| React Native Gesture Handler | 2.28.0 | Native gesture handling |
+| Lucide React Native | 0.544.0 | Icon library |
+| Expo Linear Gradient | 15.0.8 | Gradient effects |
+| Expo Blur | 15.0.8 | Blur effects |
 
 ### Backend
-- **Supabase** - Backend as a service
-- **PostgreSQL** - Relational database
-- **Supabase Storage** - Media file storage
-- **Supabase Realtime** - WebSocket connections
-- **Edge Functions** - Serverless functions (Deno)
 
-### Key Libraries
-- **expo-blur** - Blur effects for branding
-- **expo-camera** - Camera integration
-- **expo-image-picker** - Media selection
-- **expo-image-manipulator** - Image compression
-- **react-native-view-shot** - Screenshot capture
-- **expo-screen-capture** - Screenshot prevention
-- **@react-native-async-storage** - Local storage
-- **expo-sqlite** - Local database caching
-- **@react-native-community/netinfo** - Network status
-- **lucide-react-native** - Icon library
+| Technology | Purpose |
+|---|---|
+| Supabase | Backend as a service (PostgreSQL, Auth, Storage, Realtime) |
+| PostgreSQL | Relational database |
+| Supabase Storage | Media file storage with automatic cleanup |
+| Supabase Realtime | WebSocket-based live message delivery |
+| Supabase Edge Functions | Serverless functions (Deno runtime) |
 
-### Payment & Monetization
-- **Paystack** - Payment processing (₹2,000 premium)
-- **Google AdMob** - Ad delivery (free tier)
+### Media and Camera
 
-## 🗄️ Database Schema
+| Library | Purpose |
+|---|---|
+| expo-camera | Inline camera capture |
+| expo-image-picker | Photo and video selection from gallery |
+| expo-image-manipulator | Image compression and manipulation |
+| expo-media-library | Gallery access and media saving |
+| expo-av | Video playback |
+| react-native-view-shot | Message export as images |
+| expo-screen-capture | Screenshot and recording prevention |
+
+### Networking and Storage
+
+| Library | Purpose |
+|---|---|
+| @supabase/supabase-js | Supabase client |
+| @react-native-async-storage/async-storage | Local key-value storage |
+| @react-native-community/netinfo | Network connectivity detection |
+| expo-file-system | Local file operations and media caching |
+| base64-arraybuffer | Binary data encoding for uploads |
+
+### Other
+
+| Library | Purpose |
+|---|---|
+| react-native-qrcode-svg | QR code generation for room sharing |
+| expo-clipboard | Copy-to-clipboard support |
+| expo-haptics | Haptic feedback on mobile |
+| expo-linking | URL handling and deep linking |
+| expo-web-browser | In-app browser for external links |
+| react-native-webview | Paystack payment WebView |
+| react-native-svg | SVG rendering |
+
+---
+
+## Project Structure
+
+```
+manonym/
+├── app/                          # Expo Router pages (file-based routing)
+│   ├── _layout.tsx               # Root layout with Stack navigator
+│   ├── +not-found.tsx            # 404 fallback screen
+│   ├── open.tsx                  # Browser-based home screen
+│   ├── payment.tsx               # Premium subscription payment flow
+│   ├── (tabs)/                   # Tab navigation group
+│   │   ├── _layout.tsx           # Tab bar configuration
+│   │   ├── index.tsx             # Home tab (rooms list / landing page)
+│   │   └── settings.tsx          # Settings tab
+│   ├── chat/
+│   │   └── [id].tsx              # Chat room screen (dynamic route)
+│   ├── join/
+│   │   └── [code].tsx            # Deep link handler for room invites
+│   └── legal/
+│       ├── privacy.tsx           # Privacy policy
+│       ├── terms.tsx             # Terms of service
+│       └── refund.tsx            # Refund policy
+├── components/                   # Reusable UI components
+│   ├── landing/                  # Landing page components (web)
+│   │   ├── LandingPage.tsx       # Landing page container
+│   │   ├── HeroSection.tsx       # Hero with animated glow effects
+│   │   ├── FeaturesSection.tsx   # Feature cards grid
+│   │   ├── StepsSection.tsx      # How-it-works steps
+│   │   ├── FloatingNavbar.tsx    # Sticky navigation bar
+│   │   └── LandingFooter.tsx     # Footer with legal links
+│   ├── HomeScreen.tsx            # Mobile home screen (rooms list)
+│   ├── DrawingCanvas.tsx         # Freehand drawing on media
+│   ├── ErrorBoundary.tsx         # Error boundary wrapper
+│   ├── GifPicker.tsx             # GIPHY search and selection
+│   ├── ImageCropEditor.tsx       # Image cropping interface
+│   ├── InlineCameraView.tsx      # In-chat camera capture
+│   ├── MediaEditor.tsx           # Pre-send media editing
+│   ├── MediaMessage.tsx          # Media display in chat bubbles
+│   ├── MediaPickerModal.tsx      # Media source selection modal
+│   ├── MediaPreview.tsx          # Media preview before sending
+│   ├── MediaStickerPicker.tsx    # Sticker overlay on media
+│   ├── MediaViewer.tsx           # Full-screen media viewer
+│   ├── MessageContent.tsx        # Message text and metadata rendering
+│   ├── PhoneGallery.tsx          # Native photo library browser
+│   ├── QRCodeModal.tsx           # QR code display for room sharing
+│   ├── ReactionPicker.tsx        # Emoji reaction selector
+│   ├── ScreenshotWrapper.tsx     # Screenshot protection wrapper
+│   ├── ShareableMessage.tsx      # Message export as image
+│   ├── SplashScreen.tsx          # Animated loading screen
+│   ├── StickerPicker.tsx         # Sticker browser and selector
+│   ├── TextOverlay.tsx           # Text overlay editor for media
+│   ├── VideoTrimmer.tsx          # Video trimming interface
+│   ├── WaitlistModal.tsx         # Pre-launch email signup
+│   └── WebAdBanner.tsx           # Ad banner for free tier
+├── lib/                          # Business logic and services
+│   ├── supabase.ts               # Supabase client singleton
+│   ├── database.ts               # Database CRUD operations and queries
+│   ├── sessionManager.ts         # Anonymous session ID management
+│   ├── mediaService.ts           # Media upload, compression, and storage
+│   ├── mediaCacheService.ts      # Local media caching and storage management
+│   ├── gifCacheService.ts        # GIPHY result caching
+│   ├── offlineService.ts         # Network connectivity detection
+│   ├── syncManager.ts            # Offline message sync on reconnect
+│   ├── messageQueue.ts           # Offline message queue
+│   ├── subscriptionService.ts    # Premium subscription status checking
+│   ├── paystackService.ts        # Paystack payment integration
+│   ├── lastViewedService.ts      # Unread message and last-viewed tracking
+│   ├── localStorageService.ts    # Persistent user preferences
+│   ├── permissionsService.ts     # Camera, gallery, microphone permissions
+│   ├── rateLimitService.ts       # Server-side rate limiting
+│   ├── toast.ts                  # Web toast notifications
+│   └── useSEO.ts                 # Page metadata for web SEO
+├── hooks/                        # Custom React hooks
+│   ├── useFrameworkReady.ts      # Required framework initialization hook
+│   └── useScreenshotProtection.ts # Screenshot prevention hook
+├── types/                        # TypeScript type definitions
+│   └── database.ts               # Supabase database types
+├── supabase/                     # Supabase backend
+│   ├── migrations/               # Database migration files (15 total)
+│   └── functions/                # Edge functions (Deno)
+│       ├── cleanup-messages/     # Expired content cleanup
+│       ├── verify-payment/       # Paystack webhook handler
+│       └── giphy-proxy/          # GIPHY API proxy
+├── assets/                       # Static assets (icons, images)
+├── public/                       # Web public assets (robots.txt, sitemap, ads.txt)
+├── scripts/                      # Build scripts
+│   └── inject-seo.js            # Post-build SEO meta tag injection
+├── android/                      # Android native configuration
+├── app.json                      # Expo configuration
+├── package.json                  # Dependencies and scripts
+├── tsconfig.json                 # TypeScript configuration
+├── metro.config.js               # Metro bundler configuration
+├── babel.config.js               # Babel configuration
+└── netlify.toml                  # Netlify deployment configuration
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+ (LTS recommended)
+- npm 9+ or yarn 1.22+
+- Expo CLI (installed globally or via npx)
+- A Supabase project (for backend services)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd manonym
+
+# Install dependencies
+npm install
+```
+
+### Environment Configuration
+
+Create a `.env` file in the project root with the following variables:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY=your_paystack_public_key
+PAYSTACK_SECRET_KEY=your_paystack_secret_key
+GIPHY_API_KEY=your_giphy_api_key
+```
+
+### Database Setup
+
+Run all migration files located in `supabase/migrations/` against your Supabase project in chronological order. Migrations handle table creation, RLS policies, storage buckets, realtime configuration, and cleanup functions.
+
+### Development Commands
+
+```bash
+# Start Expo development server
+npm run dev
+
+# Type checking
+npm run typecheck
+
+# Linting
+npm run lint
+
+# Build for web (with SEO injection)
+npm run build:web
+
+# Build for Android
+npm run android
+
+# Build for iOS
+npm run ios
+```
+
+### Platform Testing
+
+**Web**: Press `w` after starting the dev server. Most features work except screenshot protection (native only) and camera (requires device).
+
+**Mobile (Expo Go)**: Scan the QR code with the Expo Go app. Basic features work, but screenshot protection, ads, and some native modules require a development build.
+
+**Mobile (Development Build)**:
+```bash
+npm install -g eas-cli
+eas build --profile development --platform android
+eas build --profile development --platform ios
+```
+
+---
+
+## Database Schema
 
 ### Tables
 
 #### `chat_rooms`
-Stores chat room information and settings.
-```sql
-- id (uuid, primary key)
-- code (text, unique) - 6-character room code
-- expires_at (timestamptz) - When room expires
-- message_lifetime_hours (integer) - Message expiration time
-- created_at (timestamptz)
-```
+Stores chat room configuration and expiration metadata.
+
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique room identifier |
+| room_code | text (unique) | 6-character alphanumeric room code |
+| message_expiration_hours | integer | How long messages persist (6-72 hours) |
+| creator_session_id | text | Anonymous session ID of room creator |
+| expires_at | timestamptz | When the room itself expires |
+| created_at | timestamptz | Room creation timestamp |
 
 #### `messages`
-Stores all chat messages with expiration.
-```sql
-- id (uuid, primary key)
-- room_id (uuid, foreign key)
-- session_id (text) - Anonymous user identifier
-- content (text) - Message text
-- media_url (text, nullable) - URL to media file
-- media_type (text, nullable) - 'image', 'video', 'gif', 'sticker'
-- reply_to_id (uuid, nullable) - Parent message for replies
-- reactions (jsonb) - Emoji reactions {emoji: count}
-- expires_at (timestamptz) - Auto-delete time
-- created_at (timestamptz)
-```
+Stores chat messages with automatic expiration.
 
-#### `subscriptions`
-Tracks premium subscriptions and payments.
-```sql
-- id (uuid, primary key)
-- session_id (text, unique) - Device identifier
-- payment_reference (text) - Paystack reference
-- amount (numeric) - Payment amount
-- status (text) - 'pending', 'completed', 'failed'
-- payment_method (text) - Payment provider
-- created_at (timestamptz)
-```
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique message identifier |
+| room_id | uuid (FK) | Reference to chat_rooms |
+| session_id | text | Anonymous sender identifier |
+| content | text (nullable) | Message text content |
+| media_url | text (nullable) | URL to uploaded media file |
+| media_type | text (nullable) | Media type: image, video, gif, sticker |
+| reply_to_id | uuid (nullable) | Self-reference for threaded replies |
+| expires_at | timestamptz | Auto-delete timestamp |
+| created_at | timestamptz | Message creation timestamp |
+
+#### `message_reactions`
+Stores emoji reactions on messages with one-reaction-per-emoji-per-user constraint.
+
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique reaction identifier |
+| message_id | uuid (FK) | Reference to messages |
+| session_id | text | Anonymous reactor identifier |
+| emoji | text | The emoji used |
+| created_at | timestamptz | Reaction timestamp |
+
+Unique constraint on `(message_id, session_id, emoji)`.
+
+#### `premium_subscriptions`
+Tracks premium payment status and verification.
+
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique subscription identifier |
+| session_id | text | Device session identifier |
+| payment_reference | text (unique) | Paystack payment reference |
+| amount | integer | Payment amount in kobo |
+| status | text | Payment status: pending, success, failed |
+| payment_email | text (nullable) | Customer email from Paystack |
+| metadata | jsonb | Additional payment metadata |
+| verified_at | timestamptz (nullable) | When payment was verified |
+| created_at | timestamptz | Record creation timestamp |
 
 #### `ad_tracking`
-Monitors ad display frequency per session.
-```sql
-- id (uuid, primary key)
-- session_id (text)
-- last_ad_time (timestamptz) - Last ad shown
-- message_count (integer) - Messages read
-- created_at (timestamptz)
-- updated_at (timestamptz)
-```
+Monitors ad display frequency per user session.
 
-### Row Level Security (RLS)
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique tracking identifier |
+| session_id | text | Device session identifier |
+| room_id | uuid | Reference to chat_rooms |
+| messages_read_count | integer | Messages read since last ad |
+| last_ad_shown_at | timestamptz (nullable) | Last ad display time |
+| updated_at | timestamptz | Last update timestamp |
 
-All tables have RLS enabled with policies:
-- **Public read** - Anyone can view active data
-- **Authenticated write** - Based on session_id
-- **Automatic cleanup** - Expired data is inaccessible
+#### `last_viewed_messages`
+Tracks the last message each user viewed in each room for unread badge calculations.
 
-### Storage Buckets
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique record identifier |
+| session_id | text | Device session identifier |
+| room_id | uuid (FK) | Reference to chat_rooms |
+| last_message_id | uuid (nullable) | Last viewed message reference |
+| last_viewed_at | timestamptz | When user last viewed the room |
+| created_at | timestamptz | Record creation timestamp |
+| updated_at | timestamptz | Last update timestamp |
 
-#### `chat-media`
+#### `waitlist`
+Pre-launch email signups collected through the waitlist modal.
+
+| Column | Type | Description |
+|---|---|---|
+| id | uuid (PK) | Unique entry identifier |
+| name | text | Subscriber name |
+| email | text (unique) | Subscriber email |
+| created_at | timestamptz | Signup timestamp |
+
+### Row Level Security
+
+All tables have RLS enabled. Policies enforce:
+
+- Public read access for active room and message data
+- Session-based write permissions (users can only create/modify their own data)
+- Automatic inaccessibility of expired content
+- Authenticated insert for waitlist entries
+
+### Storage
+
+#### `chat-media` Bucket
 Stores uploaded images and videos.
-- **Public read access** - Anyone with URL can view
-- **Authenticated upload** - Any session can upload
-- **Automatic deletion** - Files removed with expired messages
-- **Size limits** - Enforced at application level
 
-### Automatic Cleanup
+- Public read access (anyone with the URL can view)
+- Authenticated upload (any session can upload)
+- Automatic deletion when associated messages expire
+- Size limits enforced at the application level
 
-#### Edge Function: `cleanup-messages`
-Runs periodically to delete expired content.
+### Database Functions
 
-**What it does:**
-1. Finds all expired messages
-2. Deletes associated media files from storage
-3. Removes message records from database
-4. Cleans up orphaned room data
+- **`generate_room_code()`** -- Generates unique 6-character alphanumeric room codes
+- **`delete_expired_messages()`** -- Server-side cleanup of expired messages and associated storage files
 
-**Manual trigger:**
+---
+
+## Edge Functions
+
+Three Deno-based edge functions are deployed on Supabase:
+
+### `cleanup-messages`
+Runs periodically to permanently remove expired content.
+
+- Finds all expired messages and rooms
+- Deletes associated media files from the `chat-media` storage bucket
+- Removes expired message records from the database
+- Cleans up orphaned room data
+
+Can be triggered manually or scheduled via pg_cron, GitHub Actions, or an external cron service.
+
+### `verify-payment`
+Handles Paystack payment webhooks for premium subscriptions.
+
+- Receives webhook callbacks from Paystack on successful charges
+- Verifies payment authenticity against the Paystack API
+- Updates the `premium_subscriptions` table with verified status
+- Stores payment reference, amount, customer email, and metadata
+
+Supports both GET (direct verification) and POST (webhook) requests.
+
+### `giphy-proxy`
+Proxies GIPHY API requests to keep the API key server-side.
+
+- Supports trending and search endpoints
+- Configurable result limit and content rating
+- Returns GIPHY results without exposing the API key to clients
+
+---
+
+## Landing Page
+
+The web version displays a responsive, animated landing page instead of the mobile home screen. It consists of:
+
+1. **Floating Navbar** -- Sticky navigation bar that appears after scrolling past 120px. Includes the Manonym logo, a "Use in Browser" link, and a download CTA. Semi-transparent with backdrop blur.
+
+2. **Hero Section** -- Main headline ("Private conversations. Zero footprint.") with an animated "100% Anonymous" badge, mouse-tracking glow effect on desktop, and three CTAs: Download for iOS, Get on Android, and Use in Browser.
+
+3. **Features Section** -- "Built for Privacy" heading with a responsive grid of 6 feature cards (Zero Identity, Self-Destructing, Screenshot Blocking, End-to-End Private, Real-Time Sync, Cross-Platform). Cards animate in on scroll and include hover effects with scale and border transitions. A mouse-tracking glow overlay follows the cursor across the section.
+
+4. **Steps Section** -- "How It Works" heading with 3 numbered step cards explaining the room creation, code sharing, and chatting flow. Includes a CTA banner at the bottom with download buttons.
+
+5. **Footer** -- Brand description, legal links (Privacy Policy, Terms of Service, Refund Policy), and copyright notice.
+
+All card animations replay every time the section scrolls into view, not just on the first load.
+
+---
+
+## Deep Linking
+
+Manonym supports deep linking for seamless room sharing across platforms.
+
+### URL Format
+
+```
+https://manonym.buzz/join/<room-code>
+```
+
+### Behavior
+
+- **App installed (mobile)**: Opens the room directly in the native app
+- **App not installed (mobile)**: Redirects to the appropriate app store (iOS/Android)
+- **Web browser**: Redirects to the web chat interface
+
+### Configuration
+
+- **iOS**: Universal Links via Associated Domains (`applinks:yourdomain.com`)
+- **Android**: Intent Filters with auto-verification for `yourdomain.com/join/*`
+- **Custom scheme**: `anonymchat://chat/<room-code>`
+
+See [DEEP_LINK_SETUP.md](DEEP_LINK_SETUP.md) for the complete domain configuration guide including Apple App Site Association and Android Asset Links setup.
+
+---
+
+## Payment Integration
+
+### Paystack (Current Implementation)
+
+Manonym uses Paystack for one-time premium upgrade payments.
+
+**Flow:**
+1. User taps "Upgrade to Premium" in settings
+2. Payment screen opens with a Paystack WebView
+3. User completes payment through Paystack
+4. Paystack sends a webhook to the `verify-payment` edge function
+5. Edge function verifies the payment and updates subscription status
+6. Premium features activate immediately
+
+**Testing:**
+- Use Paystack test keys during development
+- Test card number: `4084 0840 8408 4081`
+- Any CVV and any future expiry date
+
+**Production:**
+- Replace test keys with live keys in environment variables
+- Configure the webhook URL in the Paystack dashboard to point to your `verify-payment` edge function
+- Select the `charge.success` event
+
+### Alternative: RevenueCat (Mobile App Stores)
+
+For App Store and Google Play in-app purchases, RevenueCat is the recommended solution. It requires native code and must be configured outside of Expo Go. See the [RevenueCat Expo guide](https://www.revenuecat.com/docs/getting-started/installation/expo) for setup instructions.
+
+---
+
+## Deployment
+
+### Web
+
 ```bash
-curl -X POST \
-  https://wtacmdlgckblazqzmakr.supabase.co/functions/v1/cleanup-messages \
-  -H "Authorization: Bearer YOUR_ANON_KEY"
-```
-
-**Automatic scheduling options:**
-- Supabase Database Webhooks (pg_cron)
-- External cron services (cron-job.org)
-- CI/CD scheduled workflows (GitHub Actions)
-- Vercel Cron Jobs
-
-#### Edge Function: `verify-payment`
-Validates Paystack payment callbacks.
-
-**What it does:**
-1. Receives webhook from Paystack
-2. Verifies payment authenticity
-3. Updates subscription status
-4. Activates premium features
-
-## 🔐 Privacy & Security
-
-### Data Protection
-- **No Personal Data**: Zero collection of names, emails, phone numbers, or identifiers
-- **Anonymous Sessions**: Each device generates a unique local session ID
-- **No User Tracking**: No analytics, no tracking pixels, no behavioral data
-- **Encrypted Transport**: All data encrypted in transit (HTTPS/WSS)
-- **Encrypted Storage**: Data at rest encrypted by Supabase
-
-### Screenshot Protection
-- **Native Prevention**: Uses platform APIs to block screenshots
-- **Screen Recording Block**: Prevents screen recording on supported platforms
-- **Content Security**: Protects sensitive conversations from capture
-- **Platform Support**: Works on Android and iOS (native builds only)
-
-### Ephemeral Design
-- **Time-Limited Messages**: All messages auto-delete (6-72 hours)
-- **Media Auto-Delete**: Images and videos removed with messages
-- **Room Expiration**: Inactive rooms automatically cleaned up
-- **No Message History**: Past messages cannot be recovered
-- **Server-Side Deletion**: Expired data permanently removed from servers
-
-### Access Control
-- **Room Codes Only**: Access requires 6-character code
-- **No User Authentication**: No passwords, no logins
-- **Temporary Access**: Rooms expire after inactivity
-- **Session-Based**: Access tied to device session only
-
-### Compliance
-- **Privacy by Design**: Built with privacy as core principle
-- **Minimal Data Collection**: Only what's needed for functionality
-- **User Control**: Users decide message lifetime
-- **Transparent**: Open about what data we store (none)
-
-## 💻 Development
-
-### Prerequisites
-- **Node.js** 18+ (LTS recommended)
-- **npm** 9+ or **yarn** 1.22+
-- **Expo CLI** (installed globally or via npx)
-- **Supabase Account** (for backend services)
-- **Git** (for version control)
-
-### Local Setup
-
-#### 1. Clone Repository
-```bash
-git clone <repository-url>
-cd anonym
-```
-
-#### 2. Install Dependencies
-```bash
-npm install
-```
-
-#### 3. Environment Configuration
-All environment variables are pre-configured in `.env`:
-```env
-EXPO_PUBLIC_SUPABASE_URL=your_supabase_url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-```
-
-#### 4. Database Setup
-Migrations are in `supabase/migrations/`:
-1. Create Supabase project
-2. Run migrations in order
-3. Set up storage bucket `chat-media`
-4. Configure RLS policies
-
-#### 5. Run Development Server
-```bash
-npm run dev
-```
-
-Opens Expo DevTools:
-- Press `w` for web
-- Scan QR code for mobile (Expo Go)
-- Press `a` for Android emulator
-- Press `i` for iOS simulator
-
-### Project Structure
-```
-anonym/
-├── app/                    # Expo Router pages
-│   ├── (tabs)/            # Tab navigation screens
-│   │   ├── index.tsx      # Home/Rooms screen
-│   │   └── settings.tsx   # Settings screen
-│   ├── chat/[id].tsx      # Chat room screen
-│   ├── legal/             # Legal documents
-│   └── payment.tsx        # Payment screen
-├── components/            # Reusable components
-│   ├── MediaMessage.tsx
-│   ├── MediaViewer.tsx
-│   ├── ReactionPicker.tsx
-│   └── ...
-├── lib/                   # Business logic
-│   ├── database.ts        # SQLite caching
-│   ├── supabase.ts        # Supabase client
-│   ├── mediaService.ts    # Media handling
-│   ├── offlineService.ts  # Offline queue
-│   └── ...
-├── types/                 # TypeScript types
-├── supabase/             # Backend code
-│   ├── migrations/       # Database migrations
-│   └── functions/        # Edge functions
-└── assets/               # Images, fonts, etc.
-```
-
-### Development Commands
-
-#### Run Development Server
-```bash
-npm run dev
-```
-
-#### Type Checking
-```bash
-npm run typecheck
-```
-
-#### Linting
-```bash
-npm run lint
-```
-
-#### Build for Web
-```bash
+# Build optimized web bundle with SEO meta tags
 npm run build:web
+
+# Output: dist/
 ```
 
-#### Build for Android
-```bash
-npm run android
-```
+Deploy the `dist/` folder to any static hosting provider:
 
-#### Build for iOS
-```bash
-npm run ios
-```
+- **Netlify**: Configuration included in `netlify.toml`
+- **Vercel**: `vercel --prod`
+- **Any static host**: Upload `dist/`, enable HTTPS, configure custom domain
 
-### Testing Locally
+Set the following environment variables on your hosting provider:
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
 
-#### Web Testing
-1. Run `npm run dev`
-2. Press `w` to open in browser
-3. Test all features except:
-   - Screenshot protection (native only)
-   - Camera (requires device)
-   - Push notifications (native only)
+### Mobile
 
-#### Mobile Testing (Expo Go)
-1. Run `npm run dev`
-2. Scan QR code with Expo Go app
-3. Test basic features
-4. Note: Some features require development build:
-   - Screenshot protection
-   - AdMob ads
-   - Native modules
-
-#### Mobile Testing (Development Build)
 ```bash
 # Install EAS CLI
 npm install -g eas-cli
 
-# Build for Android
-eas build --profile development --platform android
-
-# Build for iOS
-eas build --profile development --platform ios
-```
-
-### Code Style
-
-#### TypeScript
-- Strict mode enabled
-- No implicit any
-- Proper type definitions
-
-#### React Native
-- Functional components only
-- Hooks for state management
-- StyleSheet for styling (no NativeWind)
-
-#### File Organization
-- One component per file
-- Related functions in same file
-- Separate business logic from UI
-- Keep files under 300 lines when possible
-
-## 💳 Payment Integration
-
-### Current Implementation: Paystack
-
-The app uses Paystack for payment processing (₹2,000 one-time premium upgrade).
-
-#### How It Works
-1. User taps "Upgrade to Premium" in settings
-2. Payment screen opens with Paystack WebView
-3. User completes payment via Paystack
-4. Webhook triggers `verify-payment` Edge Function
-5. Subscription status updated in database
-6. Premium features activated immediately
-
-#### Configuration
-```typescript
-// lib/paystackService.ts
-const PAYSTACK_PUBLIC_KEY = 'your_public_key';
-const PAYSTACK_SECRET_KEY = 'your_secret_key'; // Edge function only
-```
-
-#### Testing
-1. Use Paystack test keys for development
-2. Use test card: 4084 0840 8408 4081
-3. Any CVV and future expiry date
-
-#### Production Deployment
-1. Replace test keys with live keys
-2. Configure webhook URL in Paystack dashboard
-3. Set webhook URL to your Edge Function
-4. Verify SSL certificate on webhook endpoint
-
-### Alternative Payment Options
-
-#### For Mobile Apps: RevenueCat
-For App Store and Google Play in-app purchases:
-1. Install RevenueCat SDK
-2. Configure products in stores
-3. Update payment flow to use RevenueCat
-4. Docs: https://www.revenuecat.com/docs/getting-started/installation/expo
-
-#### For Web Only: Stripe
-For web-only payment processing:
-1. Install Stripe SDK
-2. Create Edge Function for payment intent
-3. Update payment screen with Stripe Elements
-4. Handle webhooks for confirmation
-
-## 📢 Ad Integration
-
-### Google AdMob Setup
-
-**Current Configuration:**
-- **AdMob App ID**: `ca-app-pub-9427942116395472~4490029758`
-- **Banner Ad Unit**: `ca-app-pub-9427942116395472/3348046898`
-- **Package**: `react-native-google-mobile-ads`
-- **Platform Support**: Android & iOS (native builds only)
-
-#### Ad Display Rules
-- **Time-based**: Show ad every 10 minutes
-- **Message-based**: Show ad after reading 200 messages
-- **Premium bypass**: Subscribers never see ads
-
-#### Configuration Files
-- `app.json` - AdMob plugin and app IDs
-- `lib/admob.ts` - Initialization and ad units (if implemented)
-- Ad modal triggers automatically based on usage
-
-#### Development Testing
-1. Build native app: `eas build --profile development`
-2. AdMob SDK included automatically
-3. Test with real devices (ads won't show in Expo Go)
-4. Use test mode for development
-
-#### Production Notes
-- Replace test IDs with production IDs
-- Configure mediation in AdMob dashboard
-- Monitor fill rates and eCPM
-- Add test devices during QA
-
-## 🚀 Deployment
-
-### Web Deployment
-
-#### Build Process
-```bash
-# Build optimized web bundle
-npm run build:web
-
-# Output directory: dist/
-```
-
-#### Hosting Options
-
-**Vercel** (Recommended)
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel --prod
-```
-
-**Netlify**
-```bash
-# Install Netlify CLI
-npm i -g netlify-cli
-
-# Deploy
-netlify deploy --prod --dir=dist
-```
-
-**Static Hosting**
-- Upload `dist/` folder to any static host
-- Configure custom domain
-- Enable HTTPS
-- Set up CDN for performance
-
-#### Environment Variables
-Set these in hosting provider:
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
-
-### Mobile Deployment
-
-#### Prerequisites
-1. **Expo Account** - Sign up at expo.dev
-2. **EAS CLI** - `npm install -g eas-cli`
-3. **App Store Accounts**
-   - Apple Developer Account ($99/year)
-   - Google Play Console ($25 one-time)
-
-#### Build Configuration
-
-Create `eas.json`:
-```json
-{
-  "build": {
-    "development": {
-      "developmentClient": true,
-      "distribution": "internal"
-    },
-    "preview": {
-      "distribution": "internal"
-    },
-    "production": {
-      "distribution": "store"
-    }
-  }
-}
-```
-
-#### Android Deployment
-
-**1. Build APK/AAB**
-```bash
-# Production build
+# Build for Android (production)
 eas build --platform android --profile production
 
-# Download APK for testing
-eas build --platform android --profile preview
-```
-
-**2. Submit to Google Play**
-```bash
-# Automated submission
-eas submit --platform android
-
-# Or manually upload AAB to Play Console
-```
-
-**3. Play Store Listing**
-- App name, description, screenshots
-- Privacy policy URL
-- Content rating questionnaire
-- Release tracks (internal → closed → open → production)
-
-#### iOS Deployment
-
-**1. Build IPA**
-```bash
-# Production build
+# Build for iOS (production)
 eas build --platform ios --profile production
-```
 
-**2. Submit to App Store**
-```bash
-# Automated submission
+# Submit to stores
+eas submit --platform android
 eas submit --platform ios
-
-# Or use Xcode Transporter
 ```
 
-**3. App Store Listing**
-- App name, subtitle, description
-- Screenshots for all device sizes
-- Privacy policy and terms
-- App Review information
-- Release method (manual or automatic)
+**Requirements:**
+- Expo account (expo.dev)
+- Apple Developer Account ($99/year) for iOS
+- Google Play Console ($25 one-time) for Android
 
-#### Pre-Launch Checklist
-- [ ] Replace all test API keys with production keys
-- [ ] Update Paystack to live mode
-- [ ] Configure AdMob with production IDs
-- [ ] Set up Supabase production environment
-- [ ] Test payment flow end-to-end
-- [ ] Verify screenshot protection works
-- [ ] Test offline mode thoroughly
-- [ ] Check all legal documents (Privacy, Terms, Refund)
-- [ ] Configure app store listings
-- [ ] Set up crash reporting (Sentry)
-- [ ] Configure analytics (if needed)
-- [ ] Test on multiple devices
-- [ ] Verify auto-cleanup Edge Function runs
+### Backend
 
-### Backend Deployment
+Edge functions are deployed via the Supabase MCP tools or dashboard. Database migrations should be applied in chronological order to the production Supabase project.
 
-#### Supabase Setup
-1. **Production Project**
-   - Create new Supabase project
-   - Run all migrations
-   - Set up storage buckets
-   - Configure RLS policies
-
-2. **Edge Functions**
-```bash
-# Deploy cleanup function
-supabase functions deploy cleanup-messages
-
-# Deploy payment verification
-supabase functions deploy verify-payment
-```
-
-3. **Scheduled Jobs**
-Set up cron for message cleanup:
-- Use Supabase pg_cron extension
-- Or external service (GitHub Actions, cron-job.org)
-
-Example GitHub Action (`.github/workflows/cleanup.yml`):
-```yaml
-name: Cleanup Messages
-on:
-  schedule:
-    - cron: '0 * * * *'  # Every hour
-jobs:
-  cleanup:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger cleanup
-        run: |
-          curl -X POST \
-            https://YOUR_PROJECT.supabase.co/functions/v1/cleanup-messages \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
-```
-
-#### Webhook Configuration
-
-**Paystack Webhooks**
-1. Go to Paystack Dashboard → Settings → Webhooks
-2. Add webhook URL: `https://YOUR_PROJECT.supabase.co/functions/v1/verify-payment`
-3. Select events: `charge.success`
-4. Save and test
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-#### Build Errors
-- **Clear cache**: `npm run clean && npm install`
-- **Check Node version**: Use Node 18 LTS
-- **Update dependencies**: `npm update`
-
-#### Supabase Connection
-- Verify `.env` has correct values
-- Check RLS policies allow access
-- Test with Supabase Studio query editor
-
-#### Media Upload Fails
-- Check storage bucket exists: `chat-media`
-- Verify bucket is public for reads
-- Check file size limits (10MB default)
-
-#### Offline Mode Issues
-- Check SQLite database initialization
-- Verify NetInfo detects connection
-- Test queue processing logic
-
-#### Screenshot Protection Not Working
-- Requires native build (not Expo Go)
-- Android: Check MainActivity implementation
-- iOS: Check Info.plist configuration
-
-## 📄 License
-
-Proprietary - All rights reserved
-
-## 🤝 Contributing
-
-This is a private project. Contributions are not accepted at this time.
-
-## 📧 Support
-
-For issues or questions, please contact the project maintainer.
+Set up a recurring job (pg_cron, GitHub Actions, or external cron) to trigger the `cleanup-messages` edge function periodically (recommended: hourly).
 
 ---
 
-Built with ❤️ using Expo and Supabase
+## Troubleshooting
+
+### Build Errors
+- Clear cache: `rm -rf node_modules && npm install`
+- Verify Node.js 18+ is installed
+- Run `npm run typecheck` to identify type issues
+
+### Supabase Connection Issues
+- Verify `.env` contains the correct Supabase URL and anon key
+- Check that RLS policies allow the intended access patterns
+- Test queries directly in Supabase Studio
+
+### Media Upload Failures
+- Confirm the `chat-media` storage bucket exists and is configured
+- Verify the bucket allows public reads
+- Check file size limits at the application level
+
+### Offline Mode Issues
+- Verify NetInfo correctly detects network state
+- Check that AsyncStorage is accessible on the platform
+- Test the message queue processing logic in `syncManager.ts`
+
+### Screenshot Protection Not Working
+- Requires a native development build (does not work in Expo Go or web)
+- Android: Check `MainActivity.kt` for FLAG_SECURE implementation
+- iOS: Verify screen capture prevention configuration
+
+### Deep Links Not Working
+- Verify domain association files are served at `/.well-known/`
+- Check `app.json` for correct `associatedDomains` and `intentFilters`
+- See [DEEP_LINK_SETUP.md](DEEP_LINK_SETUP.md) for complete configuration
+
+---
+
+## Migrations
+
+The project includes 15 database migrations in `supabase/migrations/`:
+
+| Migration | Description |
+|---|---|
+| `create_anonymous_chat_schema` | Core tables: chat_rooms, messages, subscriptions, ad_tracking with RLS |
+| `create_storage_buckets` | Media storage bucket configuration |
+| `enable_realtime_messages` | PostgreSQL realtime subscriptions for messages |
+| `add_payment_tracking` | Premium subscriptions table with payment verification |
+| `add_room_expiration` | Room expiration column and cleanup indexes |
+| `add_reactions_and_replies` | Message reactions table and reply threading |
+| `add_automatic_room_cleanup` | Scheduled deletion of expired rooms |
+| `add_storage_cleanup_trigger` | Trigger to delete media when messages expire |
+| `add_last_viewed_messages` | Unread message tracking per user per room |
+| `fix_storage_delete_function` | Storage deletion function corrections |
+| `enable_realtime_reactions` | Realtime subscriptions for reaction updates |
+| `create_waitlist_table` | Pre-launch email waitlist |
+| `add_server_side_rate_limiting` | Rate limiting at the database level |
+| `fix_storage_delete_trigger` | Storage trigger corrections |
+| `disable_storage_delete_trigger` | Disable problematic storage triggers |
+
+---
+
+## Code Style
+
+- TypeScript strict mode with no implicit any
+- Functional components with hooks for all React code
+- `StyleSheet.create` for all styling (no CSS-in-JS libraries)
+- One component per file with related helpers in the same file
+- Business logic separated from UI components into `/lib` services
+- Files kept under 300 lines where practical
+
+---
+
+## License
+
+Proprietary -- All rights reserved.
+
+---
+
+Built with Expo and Supabase.
