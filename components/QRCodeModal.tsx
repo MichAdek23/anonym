@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity, Modal, StyleSheet, Share, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, StyleSheet, Share } from 'react-native';
+import { Toast } from '@/lib/toast';
 import QRCode from 'react-native-qrcode-svg';
 import * as Clipboard from 'expo-clipboard';
 import { X, Copy, Share2 } from 'lucide-react-native';
@@ -13,7 +14,7 @@ interface QRCodeModalProps {
 export function QRCodeModal({ visible, onClose, roomCode, joinUrl }: QRCodeModalProps) {
   const handleCopy = async () => {
     await Clipboard.setStringAsync(joinUrl);
-    Alert.alert('Copied!', 'Join link copied to clipboard');
+    Toast.show('Copied!', 'Join link copied to clipboard');
   };
 
   const handleShare = async () => {

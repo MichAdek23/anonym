@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
   ScrollView,
   useWindowDimensions,
   Image,
@@ -18,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Toast } from '@/lib/toast';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
@@ -179,11 +179,11 @@ export function HomeScreen() {
     const result = await DatabaseService.createChatRoom(hours);
 
     if (result.rateLimitError) {
-      Alert.alert('Rate Limit Exceeded', result.rateLimitError);
+      Toast.show('Rate Limit Exceeded', result.rateLimitError);
     } else if (result.room) {
       router.push(`/chat/${result.room.id}`);
     } else {
-      Alert.alert('Error', 'Failed to create room. Please try again.');
+      Toast.show('Error', 'Failed to create room. Please try again.');
     }
     setLoading(false);
   };
@@ -204,7 +204,7 @@ export function HomeScreen() {
 
   const handleJoinRoom = async () => {
     if (!roomCode.trim()) {
-      Alert.alert('Error', 'Please enter a room code');
+      Toast.show('Error', 'Please enter a room code');
       return;
     }
 
@@ -214,7 +214,7 @@ export function HomeScreen() {
     if (room) {
       router.push(`/chat/${room.id}`);
     } else {
-      Alert.alert('Error', 'Room not found. Please check the code.');
+      Toast.show('Error', 'Room not found. Please check the code.');
     }
     setLoading(false);
   };

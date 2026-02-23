@@ -4,13 +4,14 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
+  Alert as NativeAlert,
   ActivityIndicator,
   Modal,
   TextInput,
   Platform,
 } from 'react-native';
 import { useState, useEffect } from 'react';
+import { Toast } from '@/lib/toast';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
@@ -35,13 +36,13 @@ export default function PaymentScreen() {
 
   const startPayment = async () => {
     if (!email.trim()) {
-      Alert.alert('Email Required', 'Please enter your email address');
+      Toast.show('Email Required', 'Please enter your email address');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      Alert.alert('Invalid Email', 'Please enter a valid email address');
+      Toast.show('Invalid Email', 'Please enter a valid email address');
       return;
     }
 
@@ -52,7 +53,7 @@ export default function PaymentScreen() {
 
     if (!reference) {
       setProcessing(false);
-      Alert.alert('Error', 'Failed to initialize payment. Please try again.');
+      Toast.show('Error', 'Failed to initialize payment. Please try again.');
       return;
     }
 
@@ -88,27 +89,11 @@ export default function PaymentScreen() {
       setProcessing(false);
 
       if (success) {
-        Alert.alert(
-          'Payment Successful!',
-          'Your Premium subscription has been activated. Enjoy ad-free messaging!',
-          [
-            {
-              text: 'OK',
-              onPress: () => router.replace('/(tabs)/settings'),
-            },
-          ]
-        );
+        Toast.show('Payment Successful!', 'Your Premium subscription has been activated. Enjoy ad-free messaging!');
+        router.replace('/(tabs)/settings');
       } else {
-        Alert.alert(
-          'Verification Pending',
-          'Your payment is being verified. Please check back in a few moments, or contact support if this persists.',
-          [
-            {
-              text: 'OK',
-              onPress: () => router.replace('/(tabs)/settings'),
-            },
-          ]
-        );
+        Toast.show('Verification Pending', 'Your payment is being verified. Please check back in a few moments.');
+        router.replace('/(tabs)/settings');
       }
     }
   };
@@ -271,18 +256,20 @@ export default function PaymentScreen() {
             <Text style={styles.webViewTitle}>Complete Payment</Text>
             <TouchableOpacity
               onPress={() => {
-                Alert.alert(
-                  'Cancel Payment?',
-                  'Are you sure you want to cancel this payment?',
-                  [
-                    { text: 'No', style: 'cancel' },
-                    {
-                      text: 'Yes',
-                      onPress: () => setShowWebView(false),
-                      style: 'destructive',
-                    },
-                  ]
-                );
+                if (Platform.OS === 'web') {
+                  if (window.confirm('Are you sure you want to cancel this payment?')) {
+                    setShowWebView(false);
+                  }
+                } else {
+                  NativeAlert.alert(
+                    'Cancel Payment?',
+                    'Are you sure you want to cancel this payment?',
+                    [
+                      { text: 'No', style: 'cancel' },
+                      { text: 'Yes', onPress: () => setShowWebView(false), style: 'destructive' },
+                    ]
+                  );
+                }
               }}>
               <X size={24} color="#fff" />
             </TouchableOpacity>

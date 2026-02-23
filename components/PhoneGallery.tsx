@@ -9,11 +9,11 @@ import {
   Image,
   Dimensions,
   ActivityIndicator,
-  Alert,
   Platform,
 } from 'react-native';
 import { X, Video as VideoIcon, Camera } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
+import { Toast } from '@/lib/toast';
 import * as MediaLibrary from 'expo-media-library';
 import * as ImagePicker from 'expo-image-picker';
 import { PermissionsService } from '@/lib/permissionsService';
@@ -110,7 +110,7 @@ export function PhoneGallery({
       const granted = await ensurePermission();
       if (!granted) {
         if (useImagePicker) return;
-        Alert.alert(
+        Toast.show(
           'Permission Required',
           'Please grant media library access to select photos and videos.'
         );
@@ -225,12 +225,15 @@ export function PhoneGallery({
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container}>
-        <BlurView intensity={95} tint="dark" style={styles.header}>
+        <View style={[styles.header, Platform.OS === 'web' && { backgroundColor: 'rgba(10,10,10,0.95)' }]}>
+          {Platform.OS !== 'web' ? (
+            <BlurView intensity={95} tint="dark" style={StyleSheet.absoluteFill} />
+          ) : null}
           <Text style={styles.headerTitle}>Gallery</Text>
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
             <X size={28} color="#fff" />
           </TouchableOpacity>
-        </BlurView>
+        </View>
 
         {loading && mediaItems.length === 0 ? (
           <View style={styles.loadingContainer}>

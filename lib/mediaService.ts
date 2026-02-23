@@ -1,7 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
+import { Toast } from './toast';
 import { supabase } from './supabase';
 import { decode } from 'base64-arraybuffer';
 
@@ -14,7 +15,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow access to your photo library');
+      Toast.show('Permission needed', 'Please allow access to your photo library');
       return null;
     }
 
@@ -35,7 +36,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow access to your photo library');
+      Toast.show('Permission needed', 'Please allow access to your photo library');
       return null;
     }
 
@@ -56,7 +57,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow camera access');
+      Toast.show('Permission needed', 'Please allow camera access');
       return null;
     }
 
@@ -76,7 +77,7 @@ export class MediaService {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow camera access');
+      Toast.show('Permission needed', 'Please allow camera access');
       return null;
     }
 

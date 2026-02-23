@@ -8,8 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
-  Share,
+  Alert as NativeAlert,
   Animated,
   PanResponder,
   ImageBackground,
@@ -20,6 +19,21 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
+const WebBlur = ({ children, style }: { children: React.ReactNode; style?: any }) =>
+  Platform.OS === 'web' ? (
+    <View
+      style={[
+        style,
+        // @ts-ignore - web-only CSS property
+        { backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', backgroundColor: 'rgba(10,10,10,0.7)' },
+      ]}>
+      {children}
+    </View>
+  ) : (
+    <BlurView intensity={80} style={style}>
+      {children}
+    </BlurView>
+  );
 import { DatabaseService } from '@/lib/database';
 import { MediaService } from '@/lib/mediaService';
 import { SessionManager } from '@/lib/sessionManager';
@@ -40,7 +54,6 @@ import {
   Camera,
   Copy,
   ArrowLeft,
-  Share2,
   ChevronDown,
   QrCode,
 } from 'lucide-react-native';
@@ -247,12 +260,25 @@ export default function ChatScreen() {
   const [phoneGalleryVisible, setPhoneGalleryVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
+  const [toast, setToast] = useState<{ title: string; message?: string } | null>(null);
+  const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const reactionsChannelRef = useRef<RealtimeChannel | null>(null);
   const isOnline = useOnlineStatus();
   const [timeRemaining, setTimeRemaining] = useState<string>('');
   const lastClipboardCheck = useRef<string>('');
+
+  const showToast = useCallback((title: string, message?: string) => {
+    if (Platform.OS === 'web') {
+      setToast({ title, message });
+      if (toastTimeout.current) clearTimeout(toastTimeout.current);
+      toastTimeout.current = setTimeout(() => setToast(null), 3000);
+    } else {
+      NativeAlert.alert(title, message);
+    }
+  }, []);
+
 
   const subscribeToRealtime = useCallback((roomId: string) => {
     if (channelRef.current) {
@@ -354,7 +380,7 @@ export default function ChatScreen() {
         }
       } else {
         setLoading(false);
-        Alert.alert(
+        showToast(
           'Room Not Available Offline',
           'You need to be online to access this room for the first time.'
         );
@@ -739,29 +765,10 @@ export default function ChatScreen() {
     setPreviewMedia(null);
   };
 
-  const handleShareRoom = async () => {
-    if (room) {
-      // Use web-based deep link that works across platforms
-      const deepLink = `${DEEP_LINK_DOMAIN}/join/${room.room_code}`;
-      const shareText = `Join my anonymous chat!\n\nRoom Code: ${room.room_code}\n\nTap this link: ${deepLink}`;
-      try {
-        await Share.share({
-          message: shareText,
-          url: deepLink,
-        });
-      } catch {
-        try {
-          await Clipboard.setStringAsync(shareText);
-          Alert.alert('Copied!', 'Share link copied to clipboard');
-        } catch {}
-      }
-    }
-  };
-
   const copyRoomCode = async () => {
     if (room) {
       await Clipboard.setStringAsync(room.room_code);
-      Alert.alert('Copied!', `Room code ${room.room_code} copied to clipboard`);
+      showToast('Copied!', `Room code ${room.room_code} copied to clipboard`);
     }
   };
 
@@ -955,9 +962,6 @@ export default function ChatScreen() {
           <TouchableOpacity onPress={() => setQrModalVisible(true)} style={styles.headerButton}>
             <QrCode size={22} color="#4CAF50" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleShareRoom} style={styles.headerButton}>
-            <Share2 size={22} color="#4CAF50" />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -1000,10 +1004,10 @@ export default function ChatScreen() {
               style={styles.brandingBackground}
               resizeMode="contain"
               imageStyle={styles.brandingImage}>
-              <BlurView intensity={80} style={styles.blurContainer}>
+              <WebBlur style={styles.blurContainer}>
                 <Text style={styles.watermarkText}>MANONYM</Text>
                 <Text style={styles.watermarkSubtext}>Private. Temporary. Secure.</Text>
-              </BlurView>
+              </WebBlur>
             </ImageBackground>
           </View>
         }
@@ -1240,7 +1244,7 @@ export default function ChatScreen() {
             } catch (error) {
               console.error('Error sending media:', error);
               setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
-              Alert.alert('Error', 'Failed to send media');
+              showToast('Error', 'Failed to send media');
             }
           }}
         />
@@ -1255,6 +1259,15 @@ export default function ChatScreen() {
         />
       )}
     </KeyboardAvoidingView>
+
+      {toast && (
+        <View style={styles.toastContainer}>
+          <View style={styles.toastContent}>
+            <Text style={styles.toastTitle}>{toast.title}</Text>
+            {toast.message && <Text style={styles.toastMessage}>{toast.message}</Text>}
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -1547,5 +1560,40 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+  },
+  toastContainer: {
+    position: 'absolute',
+    top: 100,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 9999,
+    pointerEvents: 'none',
+  },
+  toastContent: {
+    backgroundColor: '#1a1a1a',
+    borderWidth: 1,
+    borderColor: '#333',
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    maxWidth: 320,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  toastTitle: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  toastMessage: {
+    color: '#aaa',
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 4,
   },
 });

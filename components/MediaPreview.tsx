@@ -142,7 +142,8 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
         )}
 
           <View style={[styles.bottomContainer, keyboardHeight > 0 && { marginBottom: keyboardHeight }]}>
-            <BlurView intensity={100} style={styles.blurContainer}>
+            <View style={[styles.blurContainer, Platform.OS === 'web' && { backgroundColor: 'rgba(10,10,10,0.9)' }]}>
+              {Platform.OS !== 'web' && <BlurView intensity={100} style={StyleSheet.absoluteFill} />}
               {showCaptionInput && (
                 <View style={styles.captionInputContainer}>
                   <TextInput
@@ -186,7 +187,7 @@ export function MediaPreview({ visible, uri, type, onSend, onCancel }: MediaPrev
                   <Send size={24} color="#fff" />
                 </TouchableOpacity>
               </View>
-            </BlurView>
+            </View>
           </View>
         </View>
       </Modal>

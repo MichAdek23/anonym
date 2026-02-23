@@ -7,6 +7,7 @@ import {
   Platform,
 } from 'react-native';
 import { useState, useRef } from 'react';
+import { Toast } from '@/lib/toast';
 import { Share2, Smile } from 'lucide-react-native';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
@@ -94,7 +95,7 @@ export function ShareableMessage({
         }
       }
     } catch (error) {
-      Alert.alert('Error', 'Failed to share message as image');
+      Toast.show('Error', 'Failed to share message as image');
       console.error('Share error:', error);
     } finally {
       setCaptureMode(false);

@@ -7,10 +7,10 @@ import {
   Modal,
   Platform,
   Dimensions,
-  Alert,
   Animated,
   PanResponder,
 } from 'react-native';
+import { Toast } from '@/lib/toast';
 import { CameraView, CameraType, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import {
   X,
@@ -110,7 +110,7 @@ export function InlineCameraView({
         onClose();
       } catch (error) {
         console.error('Error taking picture:', error);
-        Alert.alert('Error', 'Failed to take picture');
+        Toast.show('Error', 'Failed to take picture');
       }
     }
   }, [onPhotoCapture, onClose]);
