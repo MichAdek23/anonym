@@ -7,10 +7,44 @@ import {
   Text,
   Platform,
 } from 'react-native';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Video, ResizeMode } from 'expo-av';
 import { Play } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
+
+function useWebProtect(ref: React.RefObject<View | null>) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ref.current) return;
+    const el = (ref.current as any);
+    if (!el) return;
+    const node = el instanceof HTMLElement ? el : el._nativeTag ?? el;
+    if (!(node instanceof HTMLElement)) return;
+
+    const block = (e: Event) => e.preventDefault();
+    node.addEventListener('contextmenu', block);
+    node.addEventListener('dragstart', block);
+    node.style.userSelect = 'none';
+    node.style.webkitUserSelect = 'none';
+
+    const imgs = node.querySelectorAll('img');
+    imgs.forEach((img: HTMLImageElement) => {
+      img.addEventListener('contextmenu', block);
+      img.addEventListener('dragstart', block);
+      img.style.pointerEvents = 'none';
+    });
+
+    const videos = node.querySelectorAll('video');
+    videos.forEach((vid: HTMLVideoElement) => {
+      vid.addEventListener('contextmenu', block);
+      vid.controlsList?.add('nodownload');
+    });
+
+    return () => {
+      node.removeEventListener('contextmenu', block);
+      node.removeEventListener('dragstart', block);
+    };
+  });
+}
 
 const MAX_WIDTH = 280;
 const MIN_ASPECT = 9 / 16;
@@ -33,6 +67,8 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
   const [error, setError] = useState(false);
   const [cachedUrl, setCachedUrl] = useState<string>(mediaUrl);
   const [aspectRatio, setAspectRatio] = useState<number | null>(null);
+  const containerRef = useRef<View>(null);
+  useWebProtect(containerRef);
 
   useEffect(() => {
     let mounted = true;
@@ -117,6 +153,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
 
   return (
     <TouchableOpacity
+      ref={containerRef as any}
       style={[styles.container, { aspectRatio: aspectRatio ?? 1 }]}
       onPress={onPress}
       activeOpacity={0.9}>

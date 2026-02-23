@@ -37,6 +37,20 @@ export default function RootLayout() {
     SyncManager.initialize();
     PermissionsService.requestAllPermissions();
 
+    if (Platform.OS === 'web') {
+      const style = document.createElement('style');
+      style.textContent = `
+        img, video {
+          -webkit-user-drag: none;
+          user-drag: none;
+        }
+        video::-internal-media-controls-download-button { display: none; }
+        video::-webkit-media-controls-enclosure { overflow: hidden; }
+        video::-webkit-media-controls-panel { width: calc(100% + 30px); }
+      `;
+      document.head.appendChild(style);
+    }
+
     const preventScreenCapture = async () => {
       if (Platform.OS !== 'web') {
         try {

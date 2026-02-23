@@ -17,6 +17,40 @@ import { X } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 
+function useWebProtect(ref: React.RefObject<View | null>) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ref.current) return;
+    const el = (ref.current as any);
+    if (!el) return;
+    const node = el instanceof HTMLElement ? el : el._nativeTag ?? el;
+    if (!(node instanceof HTMLElement)) return;
+
+    const block = (e: Event) => e.preventDefault();
+    node.addEventListener('contextmenu', block);
+    node.addEventListener('dragstart', block);
+    node.style.userSelect = 'none';
+    node.style.webkitUserSelect = 'none';
+
+    const imgs = node.querySelectorAll('img');
+    imgs.forEach((img: HTMLImageElement) => {
+      img.addEventListener('contextmenu', block);
+      img.addEventListener('dragstart', block);
+      img.style.pointerEvents = 'none';
+    });
+
+    const videos = node.querySelectorAll('video');
+    videos.forEach((vid: HTMLVideoElement) => {
+      vid.addEventListener('contextmenu', block);
+      vid.controlsList?.add('nodownload');
+    });
+
+    return () => {
+      node.removeEventListener('contextmenu', block);
+      node.removeEventListener('dragstart', block);
+    };
+  });
+}
+
 const { width, height } = Dimensions.get('window');
 
 interface MediaItem {
@@ -41,6 +75,8 @@ interface MediaItemComponentProps {
 function MediaItemComponent({ item, isActive }: MediaItemComponentProps) {
   const [loading, setLoading] = useState(true);
   const [cachedUrl, setCachedUrl] = useState<string>(item.url);
+  const mediaRef = useRef<View>(null);
+  useWebProtect(mediaRef);
 
   useEffect(() => {
     let mounted = true;
@@ -70,7 +106,7 @@ function MediaItemComponent({ item, isActive }: MediaItemComponentProps) {
   }, [item.url, isActive]);
 
   return (
-    <View style={styles.mediaContainer}>
+    <View ref={mediaRef} style={styles.mediaContainer}>
       {loading && (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#4CAF50" />
