@@ -46,7 +46,9 @@ function useInView(threshold = 0.15, settleMs = 800) {
       ([entry]) => {
         if (entry.isIntersecting) {
           setVisible(true);
-          observer.disconnect();
+        } else {
+          setVisible(false);
+          setSettled(false);
         }
       },
       { threshold }
