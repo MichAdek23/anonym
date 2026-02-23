@@ -5,6 +5,7 @@ import {
   StyleSheet,
   useWindowDimensions,
   Platform,
+  Animated,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowRight } from 'lucide-react-native';
@@ -68,6 +69,61 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   const { ref, visible, settled } = useInView();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  const glowX = useRef(new Animated.Value(0)).current;
+  const glowY = useRef(new Animated.Value(0)).current;
+  const glowOpacity = useRef(new Animated.Value(0)).current;
+  const sectionRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+
+    const GLOW_RADIUS = 250;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const el = sectionRef.current as unknown as HTMLElement;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const inside =
+        e.clientY >= rect.top && e.clientY <= rect.bottom &&
+        e.clientX >= rect.left && e.clientX <= rect.right;
+
+      if (!inside) {
+        Animated.timing(glowOpacity, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+        return;
+      }
+
+      const localX = e.clientX - rect.left - GLOW_RADIUS;
+      const localY = e.clientY - rect.top - GLOW_RADIUS;
+
+      Animated.spring(glowX, {
+        toValue: localX,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 12,
+      }).start();
+
+      Animated.spring(glowY, {
+        toValue: localY,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 12,
+      }).start();
+
+      Animated.timing(glowOpacity, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   const handleMouseEnter = useCallback((index: number) => {
     setHoveredIndex(index);
   }, []);
@@ -77,7 +133,19 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
+      <Animated.View
+        style={[
+          styles.sectionGlow,
+          {
+            opacity: glowOpacity,
+            transform: [
+              { translateX: glowX },
+              { translateY: glowY },
+            ],
+          },
+        ]}
+      />
       <View ref={ref} style={[styles.inner, { maxWidth: 1200 }]}>
         <Text
           style={[
@@ -211,9 +279,24 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#060606',
     paddingVertical: 80,
     paddingHorizontal: 24,
+    position: 'relative',
+    overflow: 'hidden',
+    justifyContent: 'center',
+  },
+  containerDesktop: {
+    minHeight: '100vh' as any,
+  },
+  sectionGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 500,
+    height: 500,
+    borderRadius: 250,
+    backgroundColor: 'rgba(76, 175, 80, 0.045)',
   },
   inner: {
     alignSelf: 'center',
