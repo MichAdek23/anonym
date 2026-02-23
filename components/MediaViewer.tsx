@@ -9,18 +9,21 @@ import {
   Platform,
   FlatList,
   Text,
-  ScrollView,
 } from 'react-native';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Video, ResizeMode } from 'expo-av';
-import { X } from 'lucide-react-native';
+import { X, Download, Share2, Play, Pause } from 'lucide-react-native';
+import * as FileSystem from 'expo-file-system';
+import * as MediaLibrary from 'expo-media-library';
+import * as Sharing from 'expo-sharing';
 import { MediaCacheService } from '@/lib/mediaCacheService';
+import { PermissionsService } from '@/lib/permissionsService';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 
 function useWebProtect(ref: React.RefObject<View | null>) {
   useEffect(() => {
     if (Platform.OS !== 'web' || !ref.current) return;
-    const el = (ref.current as any);
+    const el = ref.current as any;
     if (!el) return;
     const node = el instanceof HTMLElement ? el : el._nativeTag ?? el;
     if (!(node instanceof HTMLElement)) return;
@@ -51,7 +54,7 @@ function useWebProtect(ref: React.RefObject<View | null>) {
   });
 }
 
-const { width, height } = Dimensions.get('window');
+const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
 interface MediaItem {
   url: string;
@@ -67,12 +70,7 @@ interface MediaViewerProps {
   onClose: () => void;
 }
 
-interface MediaItemComponentProps {
-  item: MediaItem;
-  isActive: boolean;
-}
-
-function MediaItemComponent({ item, isActive }: MediaItemComponentProps) {
+function ImageItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
   const [loading, setLoading] = useState(true);
   const [cachedUrl, setCachedUrl] = useState<string>(item.url);
   const mediaRef = useRef<View>(null);
@@ -80,58 +78,130 @@ function MediaItemComponent({ item, isActive }: MediaItemComponentProps) {
 
   useEffect(() => {
     let mounted = true;
-
     const loadMedia = async () => {
       try {
         setLoading(true);
         const cached = await MediaCacheService.getMediaUrl(item.url);
-        if (cached && mounted) {
-          setCachedUrl(cached);
-        }
-      } catch (err) {
-        console.error('Error loading cached media in viewer:', err);
-        if (mounted) {
-          setCachedUrl(item.url);
-        }
+        if (cached && mounted) setCachedUrl(cached);
+      } catch {
+        if (mounted) setCachedUrl(item.url);
       }
     };
-
-    if (isActive) {
-      loadMedia();
-    }
-
-    return () => {
-      mounted = false;
-    };
+    if (isActive) loadMedia();
+    return () => { mounted = false; };
   }, [item.url, isActive]);
 
   return (
-    <View ref={mediaRef} style={styles.mediaContainer}>
+    <View ref={mediaRef} style={styles.itemContainer}>
       {loading && (
-        <View style={styles.loadingContainer}>
+        <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#4CAF50" />
         </View>
       )}
+      <RNImage
+        source={{ uri: cachedUrl }}
+        style={styles.fullMedia}
+        resizeMode="contain"
+        onLoadStart={() => setLoading(true)}
+        onLoadEnd={() => setLoading(false)}
+      />
+    </View>
+  );
+}
 
-      {item.type === 'image' ? (
-        <RNImage
-          source={{ uri: cachedUrl }}
-          style={styles.media}
-          resizeMode="contain"
-          onLoadStart={() => setLoading(true)}
-          onLoadEnd={() => setLoading(false)}
-        />
-      ) : (
+function VideoItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
+  const [loading, setLoading] = useState(true);
+  const [cachedUrl, setCachedUrl] = useState<string>(item.url);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const videoRef = useRef<Video>(null);
+  const containerRef = useRef<View>(null);
+  useWebProtect(containerRef);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadMedia = async () => {
+      try {
+        setLoading(true);
+        const cached = await MediaCacheService.getMediaUrl(item.url);
+        if (cached && mounted) setCachedUrl(cached);
+      } catch {
+        if (mounted) setCachedUrl(item.url);
+      }
+    };
+    if (isActive) loadMedia();
+    return () => { mounted = false; };
+  }, [item.url, isActive]);
+
+  useEffect(() => {
+    if (!isActive && videoRef.current) {
+      videoRef.current.pauseAsync();
+      setIsPlaying(false);
+    }
+  }, [isActive]);
+
+  const togglePlay = async () => {
+    if (!videoRef.current) return;
+    if (isPlaying) {
+      await videoRef.current.pauseAsync();
+      setIsPlaying(false);
+    } else {
+      await videoRef.current.playAsync();
+      setIsPlaying(true);
+    }
+  };
+
+  return (
+    <View ref={containerRef} style={styles.itemContainer}>
+      {loading && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color="#4CAF50" />
+        </View>
+      )}
+      <TouchableOpacity
+        style={styles.videoTouchable}
+        activeOpacity={1}
+        onPress={togglePlay}
+      >
         <Video
+          ref={videoRef}
           source={{ uri: cachedUrl }}
-          style={styles.media}
-          useNativeControls
+          style={styles.videoPlayer}
+          useNativeControls={false}
           resizeMode={ResizeMode.CONTAIN}
           onLoadStart={() => setLoading(true)}
           onLoad={() => setLoading(false)}
-          shouldPlay={isActive}
+          onPlaybackStatusUpdate={(status: any) => {
+            if (status.didJustFinish) setIsPlaying(false);
+          }}
+          shouldPlay={false}
         />
-      )}
+        {!isPlaying && !loading && (
+          <View style={styles.playOverlay}>
+            <View style={styles.playCircle}>
+              <Play size={32} color="#fff" fill="#fff" style={{ marginLeft: 3 }} />
+            </View>
+          </View>
+        )}
+        {isPlaying && (
+          <View style={styles.pauseIndicator}>
+            <Pause size={14} color="rgba(255,255,255,0.6)" />
+          </View>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function PageDots({ total, current }: { total: number; current: number }) {
+  if (total <= 1 || total > 20) return null;
+  return (
+    <View style={styles.dotsRow}>
+      {Array.from({ length: total }).map((_, i) => (
+        <View
+          key={i}
+          style={[styles.dot, i === current && styles.dotActive]}
+        />
+      ))}
     </View>
   );
 }
@@ -146,7 +216,10 @@ export function MediaViewer({
 }: MediaViewerProps) {
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [saving, setSaving] = useState(false);
   const mediaList = allMedia || [{ url: mediaUrl, type: mediaType }];
+
+  useScreenshotProtection();
 
   useEffect(() => {
     if (visible && allMedia && initialIndex !== undefined) {
@@ -160,34 +233,113 @@ export function MediaViewer({
     }
   }, [visible, initialIndex, allMedia]);
 
-  useScreenshotProtection();
-
-  const handleScroll = (event: any) => {
+  const handleScroll = useCallback((event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;
-    const index = Math.round(offsetX / width);
-    if (index !== currentIndex && index >= 0 && index < mediaList.length) {
+    const index = Math.round(offsetX / SCREEN_W);
+    if (index >= 0 && index < mediaList.length) {
       setCurrentIndex(index);
     }
+  }, [mediaList.length]);
+
+  const currentItem = mediaList[currentIndex];
+
+  const handleSave = async () => {
+    if (!currentItem || saving) return;
+    setSaving(true);
+    try {
+      if (Platform.OS === 'web') {
+        const link = document.createElement('a');
+        link.href = currentItem.url;
+        link.download = `media_${Date.now()}.${currentItem.type === 'video' ? 'mp4' : 'jpg'}`;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else if (PermissionsService.isMediaLibraryAvailable()) {
+        const ext = currentItem.type === 'video' ? 'mp4' : 'jpg';
+        const localUri = `${FileSystem.cacheDirectory}save_${Date.now()}.${ext}`;
+        await FileSystem.downloadAsync(currentItem.url, localUri);
+        await MediaLibrary.saveToLibraryAsync(localUri);
+        await FileSystem.deleteAsync(localUri, { idempotent: true });
+      }
+    } catch (err) {
+      console.error('Save failed:', err);
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const handleShare = async () => {
+    if (!currentItem) return;
+    try {
+      if (Platform.OS === 'web') {
+        if (navigator.share) {
+          await navigator.share({ url: currentItem.url });
+        }
+      } else {
+        const ext = currentItem.type === 'video' ? 'mp4' : 'jpg';
+        const localUri = `${FileSystem.cacheDirectory}share_${Date.now()}.${ext}`;
+        await FileSystem.downloadAsync(currentItem.url, localUri);
+        await Sharing.shareAsync(localUri);
+        await FileSystem.deleteAsync(localUri, { idempotent: true });
+      }
+    } catch (err) {
+      console.error('Share failed:', err);
+    }
+  };
+
+  const renderItem = useCallback(({ item, index }: { item: MediaItem; index: number }) => {
+    const isActive = index === currentIndex;
+    if (item.type === 'video') {
+      return <VideoItem item={item} isActive={isActive} />;
+    }
+    return <ImageItem item={item} isActive={isActive} />;
+  }, [currentIndex]);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.container}>
-        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-          <View style={styles.closeButtonCircle}>
-            <X size={24} color="#fff" />
-          </View>
-        </TouchableOpacity>
+        <View style={styles.toolbar}>
+          <TouchableOpacity
+            style={styles.toolbarBtn}
+            onPress={onClose}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <X size={22} color="#fff" />
+          </TouchableOpacity>
 
-        {mediaList.length > 1 && (
-          <View style={styles.counterContainer}>
-            <Text style={styles.counterText}>
-              {currentIndex + 1} / {mediaList.length}
-            </Text>
-          </View>
-        )}
+          {mediaList.length > 1 && (
+            <View style={styles.counterPill}>
+              <Text style={styles.counterText}>
+                {currentIndex + 1} / {mediaList.length}
+              </Text>
+            </View>
+          )}
 
-        <View style={{ flex: 1 }}>
+          <View style={styles.toolbarRight}>
+            <TouchableOpacity
+              style={styles.toolbarBtn}
+              onPress={handleShare}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Share2 size={20} color="#fff" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.toolbarBtn, { marginLeft: 10 }]}
+              onPress={handleSave}
+              disabled={saving}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              {saving ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Download size={20} color="#fff" />
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.galleryWrap}>
           <FlatList
             ref={flatListRef}
             data={mediaList}
@@ -195,14 +347,12 @@ export function MediaViewer({
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item, index) => `${item.url}-${index}`}
-            renderItem={({ item, index }) => (
-              <MediaItemComponent item={item} isActive={index === currentIndex} />
-            )}
+            renderItem={renderItem}
             onScroll={handleScroll}
             scrollEventThrottle={16}
-            getItemLayout={(data, index) => ({
-              length: width,
-              offset: width * index,
+            getItemLayout={(_, index) => ({
+              length: SCREEN_W,
+              offset: SCREEN_W * index,
               index,
             })}
             onScrollToIndexFailed={(info) => {
@@ -215,6 +365,8 @@ export function MediaViewer({
             }}
           />
         </View>
+
+        <PageDots total={mediaList.length} current={currentIndex} />
       </View>
     </Modal>
   );
@@ -223,54 +375,119 @@ export function MediaViewer({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.95)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.97)',
   },
-  closeButton: {
+  toolbar: {
     position: 'absolute',
-    top: 50,
-    right: 20,
-    zIndex: 10,
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: Platform.OS === 'ios' ? 56 : Platform.OS === 'web' ? 20 : 44,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
-  closeButtonCircle: {
+  toolbarBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  counterContainer: {
-    position: 'absolute',
-    top: 50,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 10,
+  counterPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
   },
   counterText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
   },
-  mediaContainer: {
-    width: width,
-    height: height,
+  toolbarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  galleryWrap: {
+    flex: 1,
+  },
+  itemContainer: {
+    width: SCREEN_W,
+    height: SCREEN_H,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  media: {
-    width: width,
-    height: height,
+  fullMedia: {
+    width: SCREEN_W,
+    height: SCREEN_H,
   },
-  loadingContainer: {
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  videoTouchable: {
+    width: SCREEN_W,
+    height: SCREEN_H,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  videoPlayer: {
+    width: SCREEN_W,
+    height: SCREEN_H * 0.7,
+  },
+  playOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  playCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pauseIndicator: {
     position: 'absolute',
+    bottom: SCREEN_H * 0.18,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  dotsRow: {
+    position: 'absolute',
+    bottom: Platform.OS === 'ios' ? 48 : Platform.OS === 'web' ? 24 : 36,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 20,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    marginHorizontal: 3,
+  },
+  dotActive: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#fff',
   },
 });
