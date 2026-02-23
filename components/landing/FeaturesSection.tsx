@@ -74,46 +74,52 @@ export function FeaturesSection() {
 
   const glowX = useRef(new Animated.Value(0)).current;
   const glowY = useRef(new Animated.Value(0)).current;
-  const glowScale = useRef(new Animated.Value(1)).current;
+  const glowOpacity = useRef(new Animated.Value(0)).current;
   const sectionRef = useRef<View>(null);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
 
-    const MAX_OFFSET = 50;
+    const GLOW_RADIUS = 250;
 
     const handleMouseMove = (e: MouseEvent) => {
       const el = sectionRef.current as unknown as HTMLElement;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      if (
-        e.clientY < rect.top || e.clientY > rect.bottom ||
-        e.clientX < rect.left || e.clientX > rect.right
-      ) return;
+      const inside =
+        e.clientY >= rect.top && e.clientY <= rect.bottom &&
+        e.clientX >= rect.left && e.clientX <= rect.right;
 
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!inside) {
+        Animated.timing(glowOpacity, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+        return;
+      }
+
+      const localX = e.clientX - rect.left - GLOW_RADIUS;
+      const localY = e.clientY - rect.top - GLOW_RADIUS;
 
       Animated.spring(glowX, {
-        toValue: nx * MAX_OFFSET,
+        toValue: localX,
         useNativeDriver: true,
-        tension: 40,
-        friction: 15,
+        tension: 50,
+        friction: 12,
       }).start();
 
       Animated.spring(glowY, {
-        toValue: ny * MAX_OFFSET,
+        toValue: localY,
         useNativeDriver: true,
-        tension: 40,
-        friction: 15,
+        tension: 50,
+        friction: 12,
       }).start();
 
-      const dist = Math.sqrt(nx * nx + ny * ny);
-      Animated.spring(glowScale, {
-        toValue: 1 + dist * 0.12,
+      Animated.timing(glowOpacity, {
+        toValue: 1,
+        duration: 200,
         useNativeDriver: true,
-        tension: 40,
-        friction: 15,
       }).start();
     };
 
@@ -130,21 +136,19 @@ export function FeaturesSection() {
   }, []);
 
   return (
-    <View ref={sectionRef} style={styles.container}>
+    <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
       <Animated.View
         style={[
           styles.sectionGlow,
           {
+            opacity: glowOpacity,
             transform: [
               { translateX: glowX },
               { translateY: glowY },
-              { scale: glowScale },
             ],
           },
         ]}
-      >
-        <View style={styles.sectionGlowInner} />
-      </Animated.View>
+      />
 
       <View ref={ref} style={[styles.inner, { maxWidth: 1200 }]}>
         <Text
@@ -238,21 +242,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     position: 'relative',
     overflow: 'hidden',
+    justifyContent: 'center',
+  },
+  containerDesktop: {
+    minHeight: '100vh' as any,
   },
   sectionGlow: {
     position: 'absolute',
-    top: '30%',
-    left: '50%',
-    width: 500,
-    height: 500,
-    marginLeft: -250,
-  },
-  sectionGlowInner: {
+    top: 0,
+    left: 0,
     width: 500,
     height: 500,
     borderRadius: 250,
-    backgroundColor: '#4CAF50',
-    opacity: 0.035,
+    backgroundColor: 'rgba(76, 175, 80, 0.045)',
   },
   inner: {
     alignSelf: 'center',
