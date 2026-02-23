@@ -8,7 +8,7 @@ import {
   Animated,
   Platform,
 } from 'react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, Monitor } from 'lucide-react-native';
@@ -22,6 +22,10 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
   const router = useRouter();
+
+  const glowX = useRef(new Animated.Value(0)).current;
+  const glowY = useRef(new Animated.Value(0)).current;
+  const glowScale = useRef(new Animated.Value(1)).current;
 
   const fadeValues = [
     useRef(new Animated.Value(0)).current,
@@ -55,6 +59,42 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
     });
   }, []);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+
+    const MAX_OFFSET = 60;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      Animated.spring(glowX, {
+        toValue: nx * MAX_OFFSET,
+        useNativeDriver: true,
+        tension: 40,
+        friction: 15,
+      }).start();
+
+      Animated.spring(glowY, {
+        toValue: ny * MAX_OFFSET,
+        useNativeDriver: true,
+        tension: 40,
+        friction: 15,
+      }).start();
+
+      const dist = Math.sqrt(nx * nx + ny * ny);
+      Animated.spring(glowScale, {
+        toValue: 1 + dist * 0.15,
+        useNativeDriver: true,
+        tension: 40,
+        friction: 15,
+      }).start();
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   const animatedStyle = (index: number) => ({
     opacity: fadeValues[index],
     transform: [{ translateY: slideValues[index] }],
@@ -66,9 +106,20 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
       locations={[0, 0.5, 1]}
       style={[styles.outer, Platform.OS === 'web' ? { height: height } : { minHeight: height }]}
     >
-      <View style={styles.glowOuter}>
+      <Animated.View
+        style={[
+          styles.glowOuter,
+          {
+            transform: [
+              { translateX: glowX },
+              { translateY: glowY },
+              { scale: glowScale },
+            ],
+          },
+        ]}
+      >
         <View style={styles.glow} />
-      </View>
+      </Animated.View>
 
       <View style={[styles.navbar, { maxWidth: 1200, alignSelf: 'center' as const, width: '100%' }]}>
         <View style={styles.navLeft}>
