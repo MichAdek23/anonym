@@ -152,7 +152,7 @@ export function FeaturesSection() {
       />
       <AnimatedSpiral
         size={400}
-        opacity={0.07}
+        opacity={0.12}
         strokeWidth={1.2}
         bottom="8%"
         right="2%"
