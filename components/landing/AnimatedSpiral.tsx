@@ -1,5 +1,5 @@
 import { View, StyleSheet, Platform } from 'react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 interface AnimatedSpiralProps {
@@ -38,8 +38,8 @@ function generateSpiralPath(size: number, turns: number): string {
 export function AnimatedSpiral({
   size = 600,
   color = '#4CAF50',
-  opacity = 0.06,
-  strokeWidth = 1,
+  opacity = 0.1,
+  strokeWidth = 1.5,
   top,
   left,
   right,
@@ -49,47 +49,61 @@ export function AnimatedSpiral({
   turns = 6,
 }: AnimatedSpiralProps) {
   const containerRef = useRef<View>(null);
-  const spiralPath = generateSpiralPath(size, turns);
+  const spiralPath = useMemo(() => generateSpiralPath(size, turns), [size, turns]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !containerRef.current) return;
+    if (Platform.OS !== 'web') return;
 
-    const el = containerRef.current as unknown as HTMLElement;
-    if (!(el instanceof HTMLElement)) return;
+    const tryAttachAnimation = () => {
+      if (!containerRef.current) return false;
 
-    const keyframeName = `spiral-rotate-${direction}-${duration}`;
-    const endDeg = direction === 'clockwise' ? '360deg' : '-360deg';
-
-    if (!document.querySelector(`style[data-spiral="${keyframeName}"]`)) {
-      const style = document.createElement('style');
-      style.setAttribute('data-spiral', keyframeName);
-      style.textContent = `
-        @keyframes ${keyframeName} {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(${endDeg}); }
+      let el: HTMLElement | null = null;
+      if (containerRef.current instanceof HTMLElement) {
+        el = containerRef.current;
+      } else {
+        const ref = containerRef.current as any;
+        if (ref && typeof ref === 'object') {
+          el = (ref as any)._nativeTag || (ref as any).getNode?.() || null;
         }
-      `;
-      document.head.appendChild(style);
-    }
+      }
 
-    el.style.animation = `${keyframeName} ${duration}s linear infinite`;
+      if (!el || !(el instanceof HTMLElement)) return false;
+
+      const keyframeName = `spiral-rotate-${direction}-${duration}`;
+      const endDeg = direction === 'clockwise' ? '360deg' : '-360deg';
+
+      if (!document.querySelector(`style[data-spiral="${keyframeName}"]`)) {
+        const styleEl = document.createElement('style');
+        styleEl.setAttribute('data-spiral', keyframeName);
+        styleEl.textContent = `
+          @keyframes ${keyframeName} {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(${endDeg}); }
+          }
+        `;
+        document.head.appendChild(styleEl);
+      }
+
+      el.style.animation = `${keyframeName} ${duration}s linear infinite`;
+      return true;
+    };
+
+    if (!tryAttachAnimation()) {
+      const timer = setTimeout(tryAttachAnimation, 100);
+      return () => clearTimeout(timer);
+    }
   }, [duration, direction]);
+
+  const positionStyle: any = { width: size, height: size, opacity };
+  if (top !== undefined) positionStyle.top = top;
+  if (left !== undefined) positionStyle.left = left;
+  if (right !== undefined) positionStyle.right = right;
+  if (bottom !== undefined) positionStyle.bottom = bottom;
 
   return (
     <View
       ref={containerRef}
-      style={[
-        styles.container,
-        {
-          width: size,
-          height: size,
-          top: top as any,
-          left: left as any,
-          right: right as any,
-          bottom: bottom as any,
-          opacity,
-        },
-      ]}
+      style={[styles.container, positionStyle]}
       pointerEvents="none"
     >
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>

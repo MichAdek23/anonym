@@ -108,21 +108,21 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
       style={[styles.outer, Platform.OS === 'web' ? { height: height } : { minHeight: height }]}
     >
       <AnimatedSpiral
-        size={800}
-        opacity={0.04}
-        strokeWidth={1.2}
-        top="-10%"
-        right="-20%"
+        size={700}
+        opacity={0.12}
+        strokeWidth={1.5}
+        top="2%"
+        right="0%"
         duration={40}
         direction="clockwise"
         turns={8}
       />
       <AnimatedSpiral
         size={500}
-        opacity={0.03}
-        strokeWidth={0.8}
-        bottom="-5%"
-        left="-10%"
+        opacity={0.08}
+        strokeWidth={1.2}
+        bottom="5%"
+        left="0%"
         duration={55}
         direction="counterclockwise"
         turns={5}

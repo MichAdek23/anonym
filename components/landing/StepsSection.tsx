@@ -138,21 +138,21 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   return (
     <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
       <AnimatedSpiral
-        size={650}
-        opacity={0.03}
-        strokeWidth={0.9}
-        top="-8%"
-        right="-18%"
+        size={550}
+        opacity={0.1}
+        strokeWidth={1.5}
+        top="3%"
+        right="0%"
         duration={50}
         direction="clockwise"
         turns={6}
       />
       <AnimatedSpiral
-        size={400}
-        opacity={0.025}
-        strokeWidth={0.7}
-        bottom="15%"
-        left="-10%"
+        size={380}
+        opacity={0.07}
+        strokeWidth={1.2}
+        bottom="10%"
+        left="2%"
         duration={38}
         direction="counterclockwise"
         turns={4}

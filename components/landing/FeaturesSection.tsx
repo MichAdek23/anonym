@@ -141,21 +141,21 @@ export function FeaturesSection() {
   return (
     <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
       <AnimatedSpiral
-        size={700}
-        opacity={0.035}
-        strokeWidth={1}
+        size={600}
+        opacity={0.1}
+        strokeWidth={1.5}
         top="5%"
-        left="-15%"
+        left="0%"
         duration={45}
         direction="counterclockwise"
         turns={7}
       />
       <AnimatedSpiral
-        size={450}
-        opacity={0.025}
-        strokeWidth={0.7}
-        bottom="10%"
-        right="-12%"
+        size={400}
+        opacity={0.07}
+        strokeWidth={1.2}
+        bottom="8%"
+        right="2%"
         duration={35}
         direction="clockwise"
         turns={5}

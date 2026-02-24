@@ -17,11 +17,11 @@ export function LandingFooter() {
   return (
     <View style={styles.container}>
       <AnimatedSpiral
-        size={350}
-        opacity={0.02}
-        strokeWidth={0.6}
-        top="-20%"
-        right="-5%"
+        size={300}
+        opacity={0.08}
+        strokeWidth={1.2}
+        top="5%"
+        right="2%"
         duration={60}
         direction="clockwise"
         turns={4}
