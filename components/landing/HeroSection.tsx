@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     height: 700,
     borderRadius: 350,
     backgroundColor: '#4CAF50',
-    opacity: 0.04,
+    opacity: 0.06,
   },
   navbar: {
     flexDirection: 'row',
