@@ -109,7 +109,7 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
     >
       <AnimatedSpiral
         size={700}
-        opacity={0.17}
+        opacity={0.12}
         strokeWidth={1.5}
         top="2%"
         right="0%"
