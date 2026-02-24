@@ -1060,6 +1060,14 @@ export default function ChatScreen() {
               multiline
               numberOfLines={1}
               onFocus={handleInputFocus}
+              {...(Platform.OS === 'web' ? {
+                onKeyPress: (e: any) => {
+                  if (e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
+                    e.preventDefault();
+                    if (inputText.trim()) handleSend();
+                  }
+                },
+              } : {})}
             />
             {!inputText.trim() && (
               <View>
