@@ -1,6 +1,5 @@
 import { View, StyleSheet, Platform } from 'react-native';
 import { useEffect, useRef, useMemo } from 'react';
-import Svg, { Path } from 'react-native-svg';
 
 interface AnimatedSpiralProps {
   size?: number;
@@ -54,20 +53,9 @@ export function AnimatedSpiral({
   useEffect(() => {
     if (Platform.OS !== 'web') return;
 
-    const tryAttachAnimation = () => {
-      if (!containerRef.current) return false;
-
-      let el: HTMLElement | null = null;
-      if (containerRef.current instanceof HTMLElement) {
-        el = containerRef.current;
-      } else {
-        const ref = containerRef.current as any;
-        if (ref && typeof ref === 'object') {
-          el = (ref as any)._nativeTag || (ref as any).getNode?.() || null;
-        }
-      }
-
-      if (!el || !(el instanceof HTMLElement)) return false;
+    const attachSpiral = () => {
+      const el = containerRef.current as unknown as HTMLElement;
+      if (!el) return false;
 
       const keyframeName = `spiral-rotate-${direction}-${duration}`;
       const endDeg = direction === 'clockwise' ? '360deg' : '-360deg';
@@ -85,25 +73,65 @@ export function AnimatedSpiral({
       }
 
       el.style.animation = `${keyframeName} ${duration}s linear infinite`;
+
+      if (el.querySelector('svg')) return true;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', String(size));
+      svg.setAttribute('height', String(size));
+      svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+      svg.style.display = 'block';
+
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', spiralPath);
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', String(strokeWidth));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke-linecap', 'round');
+
+      svg.appendChild(path);
+      el.appendChild(svg);
       return true;
     };
 
-    if (!tryAttachAnimation()) {
-      const timer = setTimeout(tryAttachAnimation, 100);
-      return () => clearTimeout(timer);
+    if (!attachSpiral()) {
+      const t1 = setTimeout(attachSpiral, 50);
+      const t2 = setTimeout(attachSpiral, 200);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
     }
-  }, [duration, direction]);
+  }, [size, spiralPath, color, strokeWidth, duration, direction]);
 
-  const positionStyle: any = { width: size, height: size, opacity };
+  const positionStyle: any = {
+    width: size,
+    height: size,
+    opacity,
+    position: 'absolute' as const,
+    zIndex: 0,
+    pointerEvents: 'none' as const,
+  };
   if (top !== undefined) positionStyle.top = top;
   if (left !== undefined) positionStyle.left = left;
   if (right !== undefined) positionStyle.right = right;
   if (bottom !== undefined) positionStyle.bottom = bottom;
 
+  if (Platform.OS === 'web') {
+    return (
+      <View
+        ref={containerRef}
+        style={positionStyle}
+        pointerEvents="none"
+      />
+    );
+  }
+
+  const Svg = require('react-native-svg').default;
+  const Path = require('react-native-svg').Path;
+
   return (
     <View
       ref={containerRef}
-      style={[styles.container, positionStyle]}
+      style={positionStyle}
       pointerEvents="none"
     >
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -118,10 +146,3 @@ export function AnimatedSpiral({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    zIndex: 0,
-  },
-});
