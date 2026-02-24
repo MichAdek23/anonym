@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { AnimatedSpiral } from './AnimatedSpiral';
 
 export function LandingFooter() {
   const { width } = useWindowDimensions();
@@ -15,6 +16,17 @@ export function LandingFooter() {
 
   return (
     <View style={styles.container}>
+      <AnimatedSpiral
+        size={350}
+        opacity={0.02}
+        strokeWidth={0.6}
+        top="-20%"
+        right="-5%"
+        duration={60}
+        direction="clockwise"
+        turns={4}
+      />
+
       <View style={[styles.inner, { maxWidth: 1200 }]}>
         <View style={styles.divider} />
 
@@ -58,6 +70,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#0a0a0a',
     paddingHorizontal: 24,
     paddingBottom: 32,
+    position: 'relative',
+    overflow: 'hidden',
   },
   inner: {
     alignSelf: 'center',

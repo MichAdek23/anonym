@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, useWindowDimensions, Platform, Animated } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { UserX, Clock, EyeOff, Lock, Zap, Smartphone } from 'lucide-react-native';
+import { AnimatedSpiral } from './AnimatedSpiral';
 
 const FEATURES = [
   {
@@ -139,6 +140,27 @@ export function FeaturesSection() {
 
   return (
     <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
+      <AnimatedSpiral
+        size={700}
+        opacity={0.035}
+        strokeWidth={1}
+        top="5%"
+        left="-15%"
+        duration={45}
+        direction="counterclockwise"
+        turns={7}
+      />
+      <AnimatedSpiral
+        size={450}
+        opacity={0.025}
+        strokeWidth={0.7}
+        bottom="10%"
+        right="-12%"
+        duration={35}
+        direction="clockwise"
+        turns={5}
+      />
+
       <Animated.View
         style={[
           styles.sectionGlow,

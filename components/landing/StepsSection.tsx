@@ -10,6 +10,7 @@ import {
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { AnimatedSpiral } from './AnimatedSpiral';
 
 const STEPS = [
   {
@@ -136,6 +137,27 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
 
   return (
     <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
+      <AnimatedSpiral
+        size={650}
+        opacity={0.03}
+        strokeWidth={0.9}
+        top="-8%"
+        right="-18%"
+        duration={50}
+        direction="clockwise"
+        turns={6}
+      />
+      <AnimatedSpiral
+        size={400}
+        opacity={0.025}
+        strokeWidth={0.7}
+        bottom="15%"
+        left="-10%"
+        duration={38}
+        direction="counterclockwise"
+        turns={4}
+      />
+
       <Animated.View
         style={[
           styles.sectionGlow,
