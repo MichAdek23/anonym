@@ -149,7 +149,7 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
       />
       <AnimatedSpiral
         size={380}
-        opacity={0.12}
+        opacity={0.17}
         strokeWidth={1.2}
         bottom="10%"
         left="2%"
