@@ -18,7 +18,7 @@ export function LandingFooter() {
     <View style={styles.container}>
       <AnimatedSpiral
         size={300}
-        opacity={0.08}
+        opacity={0.22}
         strokeWidth={1.2}
         top="5%"
         right="2%"
