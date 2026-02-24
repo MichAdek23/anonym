@@ -4,6 +4,7 @@ import { ChatRoom, Message } from '@/types/database';
 import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
 import { OfflineService } from './offlineService';
+import { parseUTCDate } from './dateUtils';
 
 export class DatabaseService {
 
@@ -55,7 +56,7 @@ export class DatabaseService {
       return null;
     }
 
-    if (data.expires_at && new Date(data.expires_at) < new Date()) {
+    if (data.expires_at && parseUTCDate(data.expires_at) < new Date()) {
       return null;
     }
 
@@ -94,7 +95,7 @@ export class DatabaseService {
 
     let roomExpiresAt: Date;
     if (room.expires_at) {
-      roomExpiresAt = new Date(room.expires_at);
+      roomExpiresAt = parseUTCDate(room.expires_at);
     } else {
       roomExpiresAt = new Date();
       roomExpiresAt.setHours(roomExpiresAt.getHours() + room.message_expiration_hours);

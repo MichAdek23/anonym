@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator, Platform, Linking, Touchable
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { supabase } from '@/lib/supabase';
+import { parseUTCDate } from '@/lib/dateUtils';
 import { Home } from 'lucide-react-native';
 
 const APP_STORE_ID = 'YOUR_IOS_APP_ID';
@@ -31,7 +32,7 @@ export default function JoinRoom() {
         return;
       }
 
-      if (room.expires_at && new Date(room.expires_at) < new Date()) {
+      if (room.expires_at && parseUTCDate(room.expires_at) < new Date()) {
         setStatus('invalid');
         return;
       }

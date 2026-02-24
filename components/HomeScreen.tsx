@@ -25,6 +25,7 @@ import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
 import { Plus, LogIn, Clock, MessageCircle, Users } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
+import { parseUTCDate } from '@/lib/dateUtils';
 
 interface RecentRoomInfo {
   roomId: string;
@@ -69,7 +70,7 @@ export function HomeScreen() {
       .maybeSingle();
 
     const isExpired = roomData?.expires_at
-      ? new Date(roomData.expires_at) < new Date()
+      ? parseUTCDate(roomData.expires_at) < new Date()
       : false;
 
     const { count } = await supabase
@@ -163,7 +164,7 @@ export function HomeScreen() {
   };
 
   const formatTimeAgo = (dateStr: string) => {
-    const diff = Date.now() - new Date(dateStr).getTime();
+    const diff = Date.now() - parseUTCDate(dateStr).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return 'Just now';
     if (mins < 60) return `${mins}m ago`;

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { parseUTCDate } from '@/lib/dateUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 const WebBlur = ({ children, style }: { children: React.ReactNode; style?: any }) =>
@@ -366,7 +367,7 @@ export default function ChatScreen() {
             .eq('id', id)
             .maybeSingle();
 
-          if (data && data.expires_at && new Date(data.expires_at) < new Date()) {
+          if (data && data.expires_at && parseUTCDate(data.expires_at) < new Date()) {
             setLoading(false);
             router.replace('/');
             return;
@@ -503,7 +504,7 @@ export default function ChatScreen() {
       }
 
       const now = new Date().getTime();
-      const expiresAt = new Date(room.expires_at).getTime();
+      const expiresAt = parseUTCDate(room.expires_at).getTime();
       const diff = expiresAt - now;
 
       if (diff <= 0) {

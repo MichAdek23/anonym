@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Message, ChatRoom } from '@/types/database';
+import { parseUTCDate } from './dateUtils';
 
 const STORAGE_KEYS = {
   MESSAGES: 'messages',
@@ -19,7 +20,7 @@ export class LocalStorageService {
 
       const validMessages = messages.filter((msg) => {
         if (!msg.expires_at) return true;
-        return new Date(msg.expires_at) > now;
+        return parseUTCDate(msg.expires_at) > now;
       });
 
       if (validMessages.length !== messages.length) {
@@ -116,7 +117,7 @@ export class LocalStorageService {
         const messages: Message[] = JSON.parse(data);
         const validMessages = messages.filter((msg) => {
           if (!msg.expires_at) return true;
-          return new Date(msg.expires_at) > now;
+          return parseUTCDate(msg.expires_at) > now;
         });
 
         if (validMessages.length === 0) {
