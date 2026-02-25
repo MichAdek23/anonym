@@ -11,7 +11,7 @@ import {
   Platform,
   Image,
 } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Toast } from '@/lib/toast';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
@@ -31,8 +31,27 @@ export default function PaymentScreen() {
   const [paymentReference, setPaymentReference] = useState('');
   const [showProductKey, setShowProductKey] = useState('');
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [localPrice, setLocalPrice] = useState({
+    formatted: '\u20A65,000',
+    currency: 'NGN',
+    isLocal: true,
+  });
 
   useScreenshotProtection();
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(
+          `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/get-local-price`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data.formatted) setLocalPrice(data);
+        }
+      } catch {}
+    })();
+  }, []);
 
   const handlePayment = () => {
     setShowEmailModal(true);
@@ -145,8 +164,10 @@ export default function PaymentScreen() {
           <Text style={styles.heroSubtitle}>
             Annual premium access with a transferable product key.
           </Text>
-          <Text style={styles.price}>N5,000</Text>
-          <Text style={styles.priceSubtext}>per year</Text>
+          <Text style={styles.price}>{localPrice.formatted}</Text>
+          <Text style={styles.priceSubtext}>
+            per year{!localPrice.isLocal ? ' (\u2248 \u20A65,000)' : ''}
+          </Text>
         </View>
 
         <View style={styles.featuresSection}>
@@ -243,7 +264,7 @@ export default function PaymentScreen() {
           ) : (
             <>
               <Image source={require('@/assets/m.png')} style={styles.buttonLogo} resizeMode="contain" />
-              <Text style={styles.payButtonText}>Purchase Now - N5,000/yr</Text>
+              <Text style={styles.payButtonText}>Purchase Now - {localPrice.formatted}/yr</Text>
             </>
           )}
         </TouchableOpacity>
