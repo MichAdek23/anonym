@@ -154,7 +154,7 @@ export default function SettingsScreen() {
           <View style={styles.upgradeCard}>
             <View style={styles.upgradeRow}>
               <Image source={require('@/assets/m.png')} style={styles.upgradeLogo} resizeMode="contain" />
-              <Text style={styles.upgradeTitle}>Go Premium</Text>
+              <Text style={styles.upgradeTitle}>Go Pro</Text>
             </View>
             <Text style={styles.upgradeDescription}>
               Get ad-free access, screenshot permissions, and a transferable product key for N5,000/year.
