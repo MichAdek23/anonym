@@ -6,6 +6,7 @@ import {
   ScrollView,
   Platform,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
@@ -152,7 +153,7 @@ export default function SettingsScreen() {
         ) : (
           <View style={styles.upgradeCard}>
             <View style={styles.upgradeRow}>
-              <Crown size={24} color="#FFD700" />
+              <Image source={require('@/assets/m.png')} style={styles.upgradeLogo} resizeMode="contain" />
               <Text style={styles.upgradeTitle}>Go Premium</Text>
             </View>
             <Text style={styles.upgradeDescription}>
@@ -364,6 +365,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginBottom: 12,
+  },
+  upgradeLogo: {
+    width: 28,
+    height: 28,
   },
   upgradeTitle: {
     fontSize: 22,
