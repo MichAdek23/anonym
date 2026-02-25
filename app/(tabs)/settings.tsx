@@ -4,35 +4,103 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { SubscriptionService } from '@/lib/subscriptionService';
-import { Crown, Shield, Zap, Info, FileText, Lock, Scale } from 'lucide-react-native';
+import { ProductKeyService } from '@/lib/productKeyService';
+import {
+  Crown,
+  Shield,
+  Key,
+  Info,
+  FileText,
+  Lock,
+  Scale,
+  LogOut,
+  Calendar,
+} from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { Toast } from '@/lib/toast';
 
 export default function SettingsScreen() {
   const [hasSubscription, setHasSubscription] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [productKey, setProductKey] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    checkSubscription();
+  const checkSubscription = useCallback(async () => {
+    setLoading(true);
+    const status = await SubscriptionService.hasActiveSubscription();
+    setHasSubscription(status);
+
+    const activation = await ProductKeyService.getCachedActivation();
+    if (activation) {
+      setProductKey(activation.productKey);
+      setExpiresAt(activation.expiresAt);
+    } else {
+      setProductKey(null);
+      setExpiresAt(null);
+    }
+
+    setLoading(false);
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      checkSubscription();
+    }, [checkSubscription])
+  );
 
   useScreenshotProtection();
 
-  const checkSubscription = async () => {
-    const status = await SubscriptionService.hasActiveSubscription();
-    setHasSubscription(status);
-    setLoading(false);
+  const formatProductKey = (key: string): string => {
+    const clean = key.replace(/-/g, '');
+    if (clean.length !== 16) return key;
+    return `${clean.slice(0, 4)}-${clean.slice(4, 8)}-${clean.slice(8, 12)}-${clean.slice(12, 16)}`;
+  };
+
+  const handleDeactivate = async () => {
+    if (Platform.OS === 'web') {
+      if (!window.confirm('Deactivate your product key from this device? You can re-activate it on another device.')) {
+        return;
+      }
+    }
+
+    setDeactivating(true);
+    const success = await ProductKeyService.deactivateKey();
+    if (success) {
+      await SubscriptionService.clearCache();
+      setHasSubscription(false);
+      setProductKey(null);
+      setExpiresAt(null);
+      Toast.show('Key Deactivated', 'Your product key has been deactivated from this device.');
+    } else {
+      Toast.show('Error', 'Failed to deactivate. Please try again.');
+    }
+    setDeactivating(false);
   };
 
   const handleUpgrade = () => {
     router.push('/payment');
   };
+
+  const handleActivateKey = () => {
+    router.push('/activate-key');
+  };
+
+  const getDaysRemaining = (): number | null => {
+    if (!expiresAt) return null;
+    const diff = new Date(expiresAt).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  };
+
+  const daysRemaining = getDaysRemaining();
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -40,6 +108,65 @@ export default function SettingsScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Settings</Text>
         </View>
+
+        {hasSubscription && productKey ? (
+          <View style={styles.premiumCard}>
+            <Crown size={32} color="#FFD700" />
+            <Text style={styles.premiumTitle}>Premium Active</Text>
+            <View style={styles.keyContainer}>
+              <Text style={styles.keyLabel}>PRODUCT KEY</Text>
+              <Text style={styles.keyValue} selectable>
+                {formatProductKey(productKey)}
+              </Text>
+            </View>
+            {daysRemaining !== null && (
+              <View style={styles.expiryRow}>
+                <Calendar size={14} color="#888" />
+                <Text style={styles.expiryText}>
+                  {daysRemaining > 0
+                    ? `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} remaining`
+                    : 'Expires today'}
+                </Text>
+              </View>
+            )}
+            <TouchableOpacity
+              style={styles.deactivateButton}
+              onPress={handleDeactivate}
+              disabled={deactivating}>
+              {deactivating ? (
+                <ActivityIndicator color="#f44336" size="small" />
+              ) : (
+                <>
+                  <LogOut size={16} color="#f44336" />
+                  <Text style={styles.deactivateText}>Deactivate from this device</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        ) : hasSubscription ? (
+          <View style={styles.premiumCard}>
+            <Crown size={32} color="#FFD700" />
+            <Text style={styles.premiumTitle}>Premium Active</Text>
+            <Text style={styles.premiumSubtext}>Legacy subscription</Text>
+          </View>
+        ) : (
+          <View style={styles.upgradeCard}>
+            <View style={styles.upgradeRow}>
+              <Crown size={24} color="#FFD700" />
+              <Text style={styles.upgradeTitle}>Go Premium</Text>
+            </View>
+            <Text style={styles.upgradeDescription}>
+              Get ad-free access, screenshot permissions, and a transferable product key for N5,000/year.
+            </Text>
+            <TouchableOpacity style={styles.upgradeButton} onPress={handleUpgrade}>
+              <Text style={styles.upgradeButtonText}>Purchase Premium</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.activateKeyLink} onPress={handleActivateKey}>
+              <Key size={16} color="#4CAF50" />
+              <Text style={styles.activateKeyLinkText}>Already have a product key?</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <View style={styles.infoCard}>
           <Info size={24} color="#4CAF50" />
@@ -57,9 +184,6 @@ export default function SettingsScreen() {
             <Text style={styles.infoText}>
               Features include screenshot protection, screen recording blocking, and
               self-destructing messages to ensure maximum privacy.
-            </Text>
-            <Text style={styles.infoText}>
-              Built with care to provide you the most private messaging experience possible.
             </Text>
           </View>
         </View>
@@ -163,22 +287,69 @@ const styles = StyleSheet.create({
   premiumCard: {
     backgroundColor: '#1a1a1a',
     borderRadius: 16,
-    padding: 32,
+    padding: 24,
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#FFD700',
     marginBottom: 24,
   },
   premiumTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#FFD700',
-    marginTop: 16,
+    marginTop: 12,
+    marginBottom: 16,
   },
-  premiumSubtitle: {
-    fontSize: 16,
+  premiumSubtext: {
+    fontSize: 14,
     color: '#888',
-    marginTop: 8,
+  },
+  keyContainer: {
+    backgroundColor: '#0a0a0a',
+    borderRadius: 10,
+    padding: 14,
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  keyLabel: {
+    fontSize: 10,
+    color: '#888',
+    letterSpacing: 1,
+    marginBottom: 6,
+  },
+  keyValue: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+    letterSpacing: 2,
+    fontFamily: Platform.OS === 'web' ? 'monospace' : undefined,
+  },
+  expiryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 16,
+  },
+  expiryText: {
+    fontSize: 13,
+    color: '#888',
+  },
+  deactivateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(244, 67, 54, 0.3)',
+    backgroundColor: 'rgba(244, 67, 54, 0.08)',
+  },
+  deactivateText: {
+    fontSize: 13,
+    color: '#f44336',
+    fontWeight: '500',
   },
   upgradeCard: {
     backgroundColor: '#1a1a1a',
@@ -188,50 +359,46 @@ const styles = StyleSheet.create({
     borderColor: '#333',
     marginBottom: 24,
   },
-  upgradeHeader: {
+  upgradeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
+    gap: 10,
+    marginBottom: 12,
   },
   upgradeTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#fff',
   },
-  upgradePrice: {
-    fontSize: 40,
-    fontWeight: 'bold',
-    color: '#4CAF50',
-  },
-  upgradePriceSubtext: {
-    fontSize: 16,
+  upgradeDescription: {
+    fontSize: 14,
     color: '#888',
-    marginBottom: 24,
-  },
-  features: {
-    gap: 12,
-    marginBottom: 24,
-  },
-  feature: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  featureText: {
-    fontSize: 16,
-    color: '#fff',
+    lineHeight: 20,
+    marginBottom: 20,
   },
   upgradeButton: {
     backgroundColor: '#4CAF50',
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
+    marginBottom: 12,
   },
   upgradeButtonText: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  activateKeyLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+  },
+  activateKeyLinkText: {
+    fontSize: 14,
+    color: '#4CAF50',
+    fontWeight: '500',
   },
   infoCard: {
     backgroundColor: '#1a1a1a',

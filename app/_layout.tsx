@@ -76,6 +76,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="open" />
             <Stack.Screen name="payment" />
+            <Stack.Screen name="activate-key" />
             <Stack.Screen name="+not-found" />
           </Stack>
 

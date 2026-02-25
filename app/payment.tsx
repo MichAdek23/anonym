@@ -10,14 +10,15 @@ import {
   TextInput,
   Platform,
 } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Toast } from '@/lib/toast';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { PaystackService } from '@/lib/paystackService';
-import { Crown, Check, ArrowLeft, X } from 'lucide-react-native';
+import { ProductKeyService } from '@/lib/productKeyService';
+import { Crown, Check, ArrowLeft, X, Key, RefreshCw, Calendar } from 'lucide-react-native';
 
 export default function PaymentScreen() {
   const router = useRouter();
@@ -27,6 +28,8 @@ export default function PaymentScreen() {
   const [showWebView, setShowWebView] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
+  const [showProductKey, setShowProductKey] = useState('');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   useScreenshotProtection();
 
@@ -86,16 +89,40 @@ export default function PaymentScreen() {
         5
       );
 
-      setProcessing(false);
-
       if (success) {
-        Toast.show('Payment Successful!', 'Your Premium subscription has been activated. Enjoy ad-free messaging!');
-        router.replace('/(tabs)/settings');
+        const activation = await ProductKeyService.getCachedActivation();
+        if (activation?.productKey) {
+          const formatted = formatProductKey(activation.productKey);
+          setShowProductKey(formatted);
+          setShowSuccessModal(true);
+        } else {
+          Toast.show(
+            'Payment Successful!',
+            'Your premium access has been activated. Check your email for your product key.'
+          );
+          router.replace('/(tabs)/settings');
+        }
       } else {
-        Toast.show('Verification Pending', 'Your payment is being verified. Please check back in a few moments.');
+        Toast.show(
+          'Verification Pending',
+          'Your payment is being verified. Please check back in a few moments.'
+        );
         router.replace('/(tabs)/settings');
       }
+
+      setProcessing(false);
     }
+  };
+
+  const formatProductKey = (key: string): string => {
+    const clean = key.replace(/-/g, '');
+    if (clean.length !== 16) return key;
+    return `${clean.slice(0, 4)}-${clean.slice(4, 8)}-${clean.slice(8, 12)}-${clean.slice(12, 16)}`;
+  };
+
+  const handleSuccessClose = () => {
+    setShowSuccessModal(false);
+    router.replace('/(tabs)/settings');
   };
 
   return (
@@ -113,11 +140,12 @@ export default function PaymentScreen() {
       <ScrollView style={styles.content}>
         <View style={styles.heroSection}>
           <Crown size={64} color="#FFD700" />
-          <Text style={styles.heroTitle}>Go Ad-Free Forever</Text>
+          <Text style={styles.heroTitle}>Go Ad-Free</Text>
           <Text style={styles.heroSubtitle}>
-            One-time payment. Lifetime access.
+            Annual premium access with a transferable product key.
           </Text>
-          <Text style={styles.price}>₦5,000</Text>
+          <Text style={styles.price}>N5,000</Text>
+          <Text style={styles.priceSubtext}>per year</Text>
         </View>
 
         <View style={styles.featuresSection}>
@@ -149,36 +177,36 @@ export default function PaymentScreen() {
 
           <View style={styles.feature}>
             <View style={styles.checkmark}>
-              <Check size={20} color="#fff" />
+              <Key size={20} color="#fff" />
             </View>
             <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Lifetime Access</Text>
+              <Text style={styles.featureTitle}>Product Key System</Text>
               <Text style={styles.featureDescription}>
-                Pay once, enjoy forever. No recurring charges.
+                Get a unique product key sent to your email. Use it on any device - never lose your purchase.
               </Text>
             </View>
           </View>
 
           <View style={styles.feature}>
             <View style={styles.checkmark}>
-              <Check size={20} color="#fff" />
+              <RefreshCw size={20} color="#fff" />
             </View>
             <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Support Development</Text>
+              <Text style={styles.featureTitle}>Transfer Between Devices</Text>
               <Text style={styles.featureDescription}>
-                Help us maintain and improve the app for everyone.
+                Deactivate on one device and activate on another anytime.
               </Text>
             </View>
           </View>
 
           <View style={styles.feature}>
             <View style={styles.checkmark}>
-              <Check size={20} color="#fff" />
+              <Calendar size={20} color="#fff" />
             </View>
             <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Instant Activation</Text>
+              <Text style={styles.featureTitle}>1 Year of Premium</Text>
               <Text style={styles.featureDescription}>
-                Premium features activate immediately after payment.
+                Your key is valid for a full year from the date of purchase.
               </Text>
             </View>
           </View>
@@ -188,9 +216,17 @@ export default function PaymentScreen() {
           <Text style={styles.securityTitle}>Secure Payment</Text>
           <Text style={styles.securityText}>
             Your payment is processed securely. We do not store your payment
-            information.
+            information. Your product key will be sent to your email and
+            automatically activated on this device.
           </Text>
         </View>
+
+        <TouchableOpacity
+          style={styles.activateKeyButton}
+          onPress={() => router.push('/activate-key')}>
+          <Key size={20} color="#4CAF50" />
+          <Text style={styles.activateKeyText}>Already have a product key?</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -206,7 +242,7 @@ export default function PaymentScreen() {
           ) : (
             <>
               <Crown size={24} color="#fff" />
-              <Text style={styles.payButtonText}>Purchase Now - ₦5,000</Text>
+              <Text style={styles.payButtonText}>Purchase Now - N5,000/yr</Text>
             </>
           )}
         </TouchableOpacity>
@@ -226,7 +262,7 @@ export default function PaymentScreen() {
               </TouchableOpacity>
             </View>
             <Text style={styles.modalDescription}>
-              We'll send your payment receipt to this email
+              Your product key will be sent to this email. You'll also receive your payment receipt.
             </Text>
             <TextInput
               style={styles.emailInput}
@@ -242,6 +278,37 @@ export default function PaymentScreen() {
               style={styles.modalButton}
               onPress={startPayment}>
               <Text style={styles.modalButtonText}>Continue to Payment</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={showSuccessModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleSuccessClose}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.successModal}>
+            <View style={styles.successIcon}>
+              <Key size={40} color="#4CAF50" />
+            </View>
+            <Text style={styles.successTitle}>Premium Activated!</Text>
+            <Text style={styles.successDescription}>
+              Your product key has been automatically activated on this device.
+              Save it somewhere safe for future use.
+            </Text>
+            <View style={styles.keyDisplay}>
+              <Text style={styles.keyLabel}>YOUR PRODUCT KEY</Text>
+              <Text style={styles.keyValue} selectable>{showProductKey}</Text>
+            </View>
+            <Text style={styles.keyHint}>
+              This key is valid for 1 year. You can find it in Settings or check your email.
+            </Text>
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={handleSuccessClose}>
+              <Text style={styles.modalButtonText}>Got it</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -341,6 +408,11 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
     marginTop: 16,
   },
+  priceSubtext: {
+    fontSize: 16,
+    color: '#888',
+    marginTop: 4,
+  },
   featuresSection: {
     padding: 20,
   },
@@ -381,7 +453,6 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#1a1a1a',
     marginTop: 24,
-    marginBottom: 24,
   },
   securityTitle: {
     fontSize: 16,
@@ -393,6 +464,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#888',
     lineHeight: 20,
+  },
+  activateKeyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    padding: 16,
+    marginHorizontal: 20,
+    marginVertical: 24,
+    borderWidth: 1,
+    borderColor: '#333',
+    borderRadius: 12,
+    backgroundColor: '#1a1a1a',
+  },
+  activateKeyText: {
+    fontSize: 16,
+    color: '#4CAF50',
+    fontWeight: '500',
   },
   footer: {
     padding: 20,
@@ -470,6 +559,68 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  successModal: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    padding: 28,
+    width: '100%',
+    maxWidth: 400,
+    borderWidth: 1,
+    borderColor: '#4CAF50',
+    alignItems: 'center',
+  },
+  successIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(76, 175, 80, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  successTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 12,
+  },
+  successDescription: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 20,
+  },
+  keyDisplay: {
+    backgroundColor: '#0a0a0a',
+    borderWidth: 2,
+    borderColor: '#4CAF50',
+    borderRadius: 12,
+    padding: 16,
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  keyLabel: {
+    fontSize: 11,
+    color: '#888',
+    letterSpacing: 1,
+    marginBottom: 8,
+  },
+  keyValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+    letterSpacing: 2,
+    fontFamily: Platform.OS === 'web' ? 'monospace' : undefined,
+  },
+  keyHint: {
+    fontSize: 13,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginBottom: 20,
   },
   webViewContainer: {
     flex: 1,

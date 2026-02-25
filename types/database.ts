@@ -71,6 +71,17 @@ export interface PremiumSubscription {
   verified_at: string | null;
 }
 
+export interface ProductKey {
+  id: string;
+  product_key: string;
+  payment_reference: string;
+  email: string;
+  activated_device_id: string | null;
+  activated_at: string | null;
+  expires_at: string;
+  created_at: string;
+}
+
 export type Json =
   | string
   | number
@@ -106,6 +117,11 @@ export interface Database {
         Row: PremiumSubscription;
         Insert: Omit<PremiumSubscription, 'id' | 'created_at' | 'verified_at'> & Partial<Pick<PremiumSubscription, 'created_at' | 'verified_at'>>;
         Update: Partial<Omit<PremiumSubscription, 'id' | 'created_at'>>;
+      };
+      product_keys: {
+        Row: ProductKey;
+        Insert: Omit<ProductKey, 'id' | 'created_at' | 'activated_device_id' | 'activated_at'> & Partial<Pick<ProductKey, 'created_at' | 'activated_device_id' | 'activated_at'>>;
+        Update: Partial<Omit<ProductKey, 'id' | 'created_at'>>;
       };
       message_reactions: {
         Row: MessageReaction;

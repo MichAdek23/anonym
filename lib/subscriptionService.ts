@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { supabase } from './supabase';
+import { ProductKeyService } from './productKeyService';
 import { SessionManager } from './sessionManager';
+import { supabase } from './supabase';
 
 const SUBSCRIPTION_CACHE_KEY = 'subscription_status';
 
@@ -12,14 +13,19 @@ export class SubscriptionService {
       return this.cachedStatus;
     }
 
-    const cached = await AsyncStorage.getItem(SUBSCRIPTION_CACHE_KEY);
-    if (cached === 'true') {
+    const hasKey = await ProductKeyService.hasActiveKey();
+    if (hasKey) {
+      this.cachedStatus = true;
+      return true;
+    }
+
+    const legacyCached = await AsyncStorage.getItem(SUBSCRIPTION_CACHE_KEY);
+    if (legacyCached === 'true') {
       this.cachedStatus = true;
       return true;
     }
 
     const sessionId = await SessionManager.getSessionId();
-
     const { data, error } = await supabase
       .from('premium_subscriptions')
       .select('status, verified_at')
@@ -70,6 +76,14 @@ export class SubscriptionService {
         .maybeSingle();
 
       if (!error && data?.status === 'success' && data?.verified_at) {
+        const activateResult =
+          await ProductKeyService.activateByPaymentReference(paymentReference);
+
+        if (activateResult.success) {
+          this.cachedStatus = true;
+          return true;
+        }
+
         this.cachedStatus = true;
         await AsyncStorage.setItem(SUBSCRIPTION_CACHE_KEY, 'true');
         return true;
@@ -105,5 +119,6 @@ export class SubscriptionService {
   static async clearCache(): Promise<void> {
     this.cachedStatus = null;
     await AsyncStorage.removeItem(SUBSCRIPTION_CACHE_KEY);
+    await ProductKeyService.clearCache();
   }
 }
