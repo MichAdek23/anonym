@@ -9,6 +9,7 @@ import {
   Modal,
   TextInput,
   Platform,
+  Image,
 } from 'react-native';
 import { useState } from 'react';
 import { Toast } from '@/lib/toast';
@@ -18,7 +19,7 @@ import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { PaystackService } from '@/lib/paystackService';
 import { ProductKeyService } from '@/lib/productKeyService';
-import { Crown, Check, ArrowLeft, X, Key, RefreshCw, Calendar } from 'lucide-react-native';
+import { Check, ArrowLeft, X, Key, RefreshCw, Calendar } from 'lucide-react-native';
 
 export default function PaymentScreen() {
   const router = useRouter();
@@ -139,7 +140,7 @@ export default function PaymentScreen() {
 
       <ScrollView style={styles.content}>
         <View style={styles.heroSection}>
-          <Crown size={64} color="#FFD700" />
+          <Image source={require('@/assets/m.png')} style={styles.heroLogo} resizeMode="contain" />
           <Text style={styles.heroTitle}>Go Ad-Free</Text>
           <Text style={styles.heroSubtitle}>
             Annual premium access with a transferable product key.
@@ -241,7 +242,7 @@ export default function PaymentScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Crown size={24} color="#fff" />
+              <Image source={require('@/assets/m.png')} style={styles.buttonLogo} resizeMode="contain" />
               <Text style={styles.payButtonText}>Purchase Now - N5,000/yr</Text>
             </>
           )}
@@ -388,6 +389,14 @@ const styles = StyleSheet.create({
     padding: 40,
     backgroundColor: '#1a1a1a',
     marginBottom: 24,
+  },
+  heroLogo: {
+    width: 64,
+    height: 64,
+  },
+  buttonLogo: {
+    width: 24,
+    height: 24,
   },
   heroTitle: {
     fontSize: 28,
