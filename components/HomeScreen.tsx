@@ -23,7 +23,7 @@ import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
-import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare } from 'lucide-react-native';
+import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
@@ -474,6 +474,16 @@ export function HomeScreen() {
               </TouchableOpacity>
             )}
           </Animated.View>
+
+          <Animated.View entering={FadeInDown.duration(400).delay(800)}>
+            <TouchableOpacity
+              style={styles.inboxButton}
+              onPress={() => router.push('/(tabs)/inbox')}
+              activeOpacity={0.7}>
+              <Inbox size={18} color="#4CAF50" />
+              <Text style={styles.inboxButtonText}>View DM Inbox</Text>
+            </TouchableOpacity>
+          </Animated.View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -738,5 +748,21 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
     flex: 1,
     fontFamily: 'monospace',
+  },
+  inboxButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(76, 175, 80, 0.3)',
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginTop: 8,
+  },
+  inboxButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#4CAF50',
   },
 });
