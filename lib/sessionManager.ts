@@ -4,7 +4,9 @@ import * as Crypto from 'expo-crypto';
 const SESSION_KEY = 'anonymous_session_id';
 const DEVICE_KEY = 'device_id';
 const LAST_ROOM_KEY = 'last_visited_room';
+const RECENT_ROOMS_KEY = 'recent_rooms';
 const ACTIVE_ROOMS_KEY = 'active_rooms';
+const MAX_RECENT_ROOMS = 3;
 
 export class SessionManager {
   private static sessionId: string | null = null;
@@ -71,6 +73,52 @@ export class SessionManager {
 
   static async clearLastVisitedRoom(): Promise<void> {
     await AsyncStorage.removeItem(LAST_ROOM_KEY);
+  }
+
+  static async getRecentRooms(): Promise<{ roomId: string; roomCode: string; timestamp: number }[]> {
+    try {
+      const data = await AsyncStorage.getItem(RECENT_ROOMS_KEY);
+      if (!data) {
+        const legacy = await this.getLastVisitedRoom();
+        return legacy ? [legacy] : [];
+      }
+      const rooms: { roomId: string; roomCode: string; timestamp: number }[] = JSON.parse(data);
+      const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+      return rooms.filter(r => r.timestamp > oneDayAgo);
+    } catch {
+      return [];
+    }
+  }
+
+  static async addRecentRoom(roomId: string, roomCode: string): Promise<void> {
+    try {
+      const rooms = await this.getRecentRooms();
+      const filtered = rooms.filter(r => r.roomId !== roomId);
+      filtered.unshift({ roomId, roomCode, timestamp: Date.now() });
+      const trimmed = filtered.slice(0, MAX_RECENT_ROOMS);
+      await AsyncStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(trimmed));
+      await this.saveLastVisitedRoom(roomId, roomCode);
+    } catch (error) {
+      console.error('Error adding recent room:', error);
+    }
+  }
+
+  static async removeRecentRoom(roomId: string): Promise<void> {
+    try {
+      const rooms = await this.getRecentRooms();
+      const filtered = rooms.filter(r => r.roomId !== roomId);
+      await AsyncStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(filtered));
+      const lastVisited = await this.getLastVisitedRoom();
+      if (lastVisited?.roomId === roomId) {
+        if (filtered.length > 0) {
+          await this.saveLastVisitedRoom(filtered[0].roomId, filtered[0].roomCode);
+        } else {
+          await this.clearLastVisitedRoom();
+        }
+      }
+    } catch (error) {
+      console.error('Error removing recent room:', error);
+    }
   }
 
   static async addActiveRoom(roomId: string): Promise<void> {

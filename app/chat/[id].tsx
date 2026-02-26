@@ -419,7 +419,7 @@ export default function ChatScreen() {
         }
       }
 
-      await SessionManager.saveLastVisitedRoom(roomToUse.id, roomToUse.room_code);
+      await SessionManager.addRecentRoom(roomToUse.id, roomToUse.room_code);
       await SessionManager.addActiveRoom(roomToUse.id);
 
       const cachedMessages = await LocalStorageService.getMessages(roomToUse.id);

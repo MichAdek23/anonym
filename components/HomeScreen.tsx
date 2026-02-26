@@ -16,14 +16,15 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Toast } from '@/lib/toast';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
-import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox } from 'lucide-react-native';
+import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox, X, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
@@ -50,123 +51,175 @@ export function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [dmLoading, setDmLoading] = useState(false);
   const [createdDmLink, setCreatedDmLink] = useState<string | null>(null);
-  const [recentRoom, setRecentRoom] = useState<RecentRoomInfo | null>(null);
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const [recentRooms, setRecentRooms] = useState<RecentRoomInfo[]>([]);
+  const [activeRoomIndex, setActiveRoomIndex] = useState(0);
+  const channelsRef = useRef<RealtimeChannel[]>([]);
   const scrollViewRef = useRef<ScrollView>(null);
   const joinCardRef = useRef<Animated.View>(null);
+  const swipeTranslateX = useSharedValue(0);
+  const swipeOpacity = useSharedValue(1);
 
-  const loadRecentRoom = useCallback(async () => {
-    const room = await SessionManager.getLastVisitedRoom();
-    if (!room) {
-      setRecentRoom(null);
+  const loadRecentRooms = useCallback(async () => {
+    const rooms = await SessionManager.getRecentRooms();
+    if (rooms.length === 0) {
+      setRecentRooms([]);
       return;
     }
-
-    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
-    if (room.timestamp <= oneDayAgo) {
-      setRecentRoom(null);
-      return;
-    }
-
-    const { data: roomData } = await supabase
-      .from('chat_rooms')
-      .select('id, expires_at')
-      .eq('id', room.roomId)
-      .maybeSingle();
-
-    const isExpired = roomData?.expires_at
-      ? parseUTCDate(roomData.expires_at) < new Date()
-      : false;
-
-    const { count } = await supabase
-      .from('messages')
-      .select('*', { count: 'exact', head: true })
-      .eq('room_id', room.roomId);
-
-    const { data: lastMsg } = await supabase
-      .from('messages')
-      .select('created_at')
-      .eq('room_id', room.roomId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
 
     const unreadCounts = await LastViewedService.getUnreadCounts();
-    const unreadCount = unreadCounts.get(room.roomId) || 0;
+    const loaded: RecentRoomInfo[] = [];
 
-    setRecentRoom({
-      roomId: room.roomId,
-      roomCode: room.roomCode,
-      timestamp: room.timestamp,
-      messageCount: count ?? 0,
-      lastActivity: lastMsg?.created_at ?? null,
-      isExpired,
-      expiresAt: roomData?.expires_at ?? null,
-      unreadCount,
-    });
+    for (const room of rooms) {
+      const { data: roomData } = await supabase
+        .from('chat_rooms')
+        .select('id, expires_at')
+        .eq('id', room.roomId)
+        .maybeSingle();
+
+      const isExpired = roomData?.expires_at
+        ? parseUTCDate(roomData.expires_at) < new Date()
+        : false;
+
+      const { count } = await supabase
+        .from('messages')
+        .select('*', { count: 'exact', head: true })
+        .eq('room_id', room.roomId);
+
+      const { data: lastMsg } = await supabase
+        .from('messages')
+        .select('created_at')
+        .eq('room_id', room.roomId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      loaded.push({
+        roomId: room.roomId,
+        roomCode: room.roomCode,
+        timestamp: room.timestamp,
+        messageCount: count ?? 0,
+        lastActivity: lastMsg?.created_at ?? null,
+        isExpired,
+        expiresAt: roomData?.expires_at ?? null,
+        unreadCount: unreadCounts.get(room.roomId) || 0,
+      });
+    }
+
+    setRecentRooms(loaded);
+    setActiveRoomIndex((prev) => Math.min(prev, Math.max(0, loaded.length - 1)));
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadRecentRoom();
-    }, [loadRecentRoom])
+      loadRecentRooms();
+    }, [loadRecentRooms])
   );
 
   useScreenshotProtection();
 
   useEffect(() => {
-    if (!recentRoom?.roomId || recentRoom.isExpired) return;
+    channelsRef.current.forEach((ch) => supabase.removeChannel(ch));
+    channelsRef.current = [];
 
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
-    }
+    const activeRooms = recentRooms.filter((r) => !r.isExpired);
+    if (activeRooms.length === 0) return;
 
-    const channel = supabase
-      .channel(`home:${recentRoom.roomId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `room_id=eq.${recentRoom.roomId}`,
-        },
-        async (payload) => {
-          const msg = payload.new as { created_at: string; session_id: string };
-          const sessionId = await SessionManager.getSessionId();
+    activeRooms.forEach((room) => {
+      const channel = supabase
+        .channel(`home:${room.roomId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'messages',
+            filter: `room_id=eq.${room.roomId}`,
+          },
+          async (payload) => {
+            const msg = payload.new as { created_at: string; session_id: string };
+            const sessionId = await SessionManager.getSessionId();
 
-          setRecentRoom((prev) => {
-            if (!prev) return prev;
+            setRecentRooms((prev) =>
+              prev.map((r) => {
+                if (r.roomId !== room.roomId) return r;
+                const isOwnMessage = msg.session_id === sessionId;
+                return {
+                  ...r,
+                  messageCount: r.messageCount + 1,
+                  lastActivity: msg.created_at,
+                  unreadCount: isOwnMessage ? r.unreadCount : (r.unreadCount || 0) + 1,
+                };
+              })
+            );
+          }
+        )
+        .subscribe();
 
-            const isOwnMessage = msg.session_id === sessionId;
-            const newUnreadCount = isOwnMessage
-              ? prev.unreadCount
-              : (prev.unreadCount || 0) + 1;
-
-            return {
-              ...prev,
-              messageCount: prev.messageCount + 1,
-              lastActivity: msg.created_at,
-              unreadCount: newUnreadCount,
-            };
-          });
-        }
-      )
-      .subscribe();
-
-    channelRef.current = channel;
+      channelsRef.current.push(channel);
+    });
 
     return () => {
-      supabase.removeChannel(channel);
-      channelRef.current = null;
+      channelsRef.current.forEach((ch) => supabase.removeChannel(ch));
+      channelsRef.current = [];
     };
-  }, [recentRoom?.roomId, recentRoom?.isExpired]);
+  }, [recentRooms.map((r) => r.roomId).join(',')]);
 
-  const handleRejoinLastRoom = () => {
-    if (recentRoom) {
-      router.push(`/chat/${recentRoom.roomCode}`);
+  const navigateToRoom = useCallback((index: number) => {
+    setActiveRoomIndex(index);
+    swipeTranslateX.value = 0;
+    swipeOpacity.value = 1;
+  }, []);
+
+  const handleSwipeLeft = useCallback(() => {
+    if (activeRoomIndex < recentRooms.length - 1) {
+      swipeTranslateX.value = withTiming(-300, { duration: 200 });
+      swipeOpacity.value = withTiming(0, { duration: 200 }, () => {
+        runOnJS(navigateToRoom)(activeRoomIndex + 1);
+      });
     }
-  };
+  }, [activeRoomIndex, recentRooms.length, navigateToRoom]);
+
+  const handleSwipeRight = useCallback(() => {
+    if (activeRoomIndex > 0) {
+      swipeTranslateX.value = withTiming(300, { duration: 200 });
+      swipeOpacity.value = withTiming(0, { duration: 200 }, () => {
+        runOnJS(navigateToRoom)(activeRoomIndex - 1);
+      });
+    }
+  }, [activeRoomIndex, navigateToRoom]);
+
+  const swipeGesture = Gesture.Pan()
+    .activeOffsetX([-20, 20])
+    .onUpdate((e) => {
+      swipeTranslateX.value = e.translationX * 0.5;
+    })
+    .onEnd((e) => {
+      if (e.translationX < -60) {
+        runOnJS(handleSwipeLeft)();
+      } else if (e.translationX > 60) {
+        runOnJS(handleSwipeRight)();
+      } else {
+        swipeTranslateX.value = withTiming(0, { duration: 150 });
+      }
+    });
+
+  const swipeAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: swipeTranslateX.value }],
+    opacity: swipeOpacity.value,
+  }));
+
+  const handleDismissRoom = useCallback(async (roomId: string) => {
+    await SessionManager.removeRecentRoom(roomId);
+    setRecentRooms((prev) => {
+      const updated = prev.filter((r) => r.roomId !== roomId);
+      setActiveRoomIndex((idx) => Math.min(idx, Math.max(0, updated.length - 1)));
+      return updated;
+    });
+  }, []);
+
+  const handleRejoinRoom = useCallback((roomCode: string) => {
+    router.push(`/chat/${roomCode}`);
+  }, [router]);
 
   const formatTimeAgo = (dateStr: string) => {
     const diff = Date.now() - parseUTCDate(dateStr).getTime();
@@ -277,82 +330,126 @@ export function HomeScreen() {
             </Text>
           </Animated.View>
 
-          {recentRoom && (
-            <Animated.View entering={FadeInDown.duration(500).delay(200)}>
-              <TouchableOpacity
-                style={[
-                  styles.lastRoomCard,
-                  recentRoom.isExpired && styles.lastRoomCardExpired,
-                ]}
-                onPress={handleRejoinLastRoom}
-                disabled={recentRoom.isExpired}>
-                <View style={styles.lastRoomHeader}>
-                  <View style={styles.lastRoomHeaderLeft}>
-                    <Clock size={20} color={recentRoom.isExpired ? '#666' : '#4CAF50'} />
-                    <Text
+          {recentRooms.length > 0 && (() => {
+            const room = recentRooms[activeRoomIndex];
+            if (!room) return null;
+            return (
+              <Animated.View entering={FadeInDown.duration(500).delay(200)}>
+                <GestureDetector gesture={swipeGesture}>
+                  <Animated.View style={[swipeAnimatedStyle, { overflow: 'hidden' }]}>
+                    <TouchableOpacity
                       style={[
-                        styles.lastRoomTitle,
-                        recentRoom.isExpired && styles.lastRoomTitleExpired,
-                      ]}>
-                      Recent Room
-                    </Text>
-                    {!recentRoom.isExpired && (recentRoom.unreadCount ?? 0) > 0 && (
-                      <View style={styles.unreadBadge}>
-                        <Text style={styles.unreadBadgeText}>
-                          {recentRoom.unreadCount! > 99 ? '99+' : recentRoom.unreadCount}
-                        </Text>
+                        styles.lastRoomCard,
+                        room.isExpired && styles.lastRoomCardExpired,
+                      ]}
+                      onPress={() => handleRejoinRoom(room.roomCode)}
+                      disabled={room.isExpired}
+                      activeOpacity={0.7}>
+                      <View style={styles.lastRoomHeader}>
+                        <View style={styles.lastRoomHeaderLeft}>
+                          <Clock size={20} color={room.isExpired ? '#666' : '#4CAF50'} />
+                          <Text
+                            style={[
+                              styles.lastRoomTitle,
+                              room.isExpired && styles.lastRoomTitleExpired,
+                            ]}>
+                            Recent Room
+                          </Text>
+                          {!room.isExpired && (room.unreadCount ?? 0) > 0 && (
+                            <View style={styles.unreadBadge}>
+                              <Text style={styles.unreadBadgeText}>
+                                {room.unreadCount! > 99 ? '99+' : room.unreadCount}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <View style={styles.lastRoomHeaderRight}>
+                          {!room.isExpired && room.lastActivity && (
+                            <View style={styles.liveBadge}>
+                              <View style={styles.liveDot} />
+                              <Text style={styles.liveText}>Live</Text>
+                            </View>
+                          )}
+                          {room.isExpired && (
+                            <View style={styles.expiredBadge}>
+                              <Text style={styles.expiredBadgeText}>Expired</Text>
+                            </View>
+                          )}
+                          <TouchableOpacity
+                            style={styles.dismissButton}
+                            onPress={() => handleDismissRoom(room.roomId)}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                            <X size={16} color="#666" />
+                          </TouchableOpacity>
+                        </View>
                       </View>
-                    )}
-                  </View>
-                  {!recentRoom.isExpired && recentRoom.lastActivity && (
-                    <View style={styles.liveBadge}>
-                      <View style={styles.liveDot} />
-                      <Text style={styles.liveText}>Live</Text>
-                    </View>
-                  )}
-                  {recentRoom.isExpired && (
-                    <View style={styles.expiredBadge}>
-                      <Text style={styles.expiredBadgeText}>Expired</Text>
-                    </View>
-                  )}
-                </View>
-                <Text
-                  style={[
-                    styles.lastRoomCode,
-                    recentRoom.isExpired && styles.lastRoomCodeExpired,
-                  ]}>
-                  {recentRoom.roomCode}
-                </Text>
-                <View style={styles.lastRoomStats}>
-                  <View style={styles.statItem}>
-                    <MessageCircle size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
-                    <Text
-                      style={[
-                        styles.statText,
-                        recentRoom.isExpired && styles.statTextExpired,
-                      ]}>
-                      {recentRoom.messageCount} messages
-                    </Text>
-                  </View>
-                  {recentRoom.lastActivity && (
-                    <View style={styles.statItem}>
-                      <Clock size={14} color={recentRoom.isExpired ? '#555' : '#888'} />
                       <Text
                         style={[
-                          styles.statText,
-                          recentRoom.isExpired && styles.statTextExpired,
+                          styles.lastRoomCode,
+                          room.isExpired && styles.lastRoomCodeExpired,
                         ]}>
-                        {formatTimeAgo(recentRoom.lastActivity)}
+                        {room.roomCode}
                       </Text>
+                      <View style={styles.lastRoomStats}>
+                        <View style={styles.statItem}>
+                          <MessageCircle size={14} color={room.isExpired ? '#555' : '#888'} />
+                          <Text
+                            style={[
+                              styles.statText,
+                              room.isExpired && styles.statTextExpired,
+                            ]}>
+                            {room.messageCount} messages
+                          </Text>
+                        </View>
+                        {room.lastActivity && (
+                          <View style={styles.statItem}>
+                            <Clock size={14} color={room.isExpired ? '#555' : '#888'} />
+                            <Text
+                              style={[
+                                styles.statText,
+                                room.isExpired && styles.statTextExpired,
+                              ]}>
+                              {formatTimeAgo(room.lastActivity)}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      {!room.isExpired && (
+                        <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
+                      )}
+                    </TouchableOpacity>
+                  </Animated.View>
+                </GestureDetector>
+                {recentRooms.length > 1 && (
+                  <View style={styles.paginationRow}>
+                    <TouchableOpacity
+                      onPress={handleSwipeRight}
+                      disabled={activeRoomIndex === 0}
+                      style={[styles.navArrow, activeRoomIndex === 0 && styles.navArrowDisabled]}>
+                      <ChevronLeft size={18} color={activeRoomIndex === 0 ? '#333' : '#888'} />
+                    </TouchableOpacity>
+                    <View style={styles.dotContainer}>
+                      {recentRooms.map((_, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            styles.dot,
+                            i === activeRoomIndex && styles.dotActive,
+                          ]}
+                        />
+                      ))}
                     </View>
-                  )}
-                </View>
-                {!recentRoom.isExpired && (
-                  <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
+                    <TouchableOpacity
+                      onPress={handleSwipeLeft}
+                      disabled={activeRoomIndex === recentRooms.length - 1}
+                      style={[styles.navArrow, activeRoomIndex === recentRooms.length - 1 && styles.navArrowDisabled]}>
+                      <ChevronRight size={18} color={activeRoomIndex === recentRooms.length - 1 ? '#333' : '#888'} />
+                    </TouchableOpacity>
+                  </View>
                 )}
-              </TouchableOpacity>
-            </Animated.View>
-          )}
+              </Animated.View>
+            );
+          })()}
 
           <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.card}>
             <Text style={styles.cardTitle}>Create New Room</Text>
@@ -617,6 +714,49 @@ const styles = StyleSheet.create({
   lastRoomCardExpired: {
     borderColor: '#333',
     opacity: 0.7,
+  },
+  lastRoomHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  dismissButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  paginationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    gap: 12,
+  },
+  navArrow: {
+    padding: 4,
+  },
+  navArrowDisabled: {
+    opacity: 0.3,
+  },
+  dotContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#333',
+  },
+  dotActive: {
+    backgroundColor: '#4CAF50',
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
   lastRoomHeader: {
     flexDirection: 'row',
