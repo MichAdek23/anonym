@@ -24,7 +24,7 @@ import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
-import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox, X, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox, X, ChevronLeft, ChevronRight, Download, Smartphone } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
@@ -538,55 +538,79 @@ export function HomeScreen() {
             <Text style={styles.dmDescription}>
               Share a link and let people message you anonymously
             </Text>
-            <Text style={styles.label}>Display name (optional)</Text>
-            <TextInput
-              style={styles.input}
-              value={dmName}
-              onChangeText={setDmName}
-              placeholder="e.g. Ask me anything"
-              placeholderTextColor="#666"
-              maxLength={50}
-            />
-            <Text style={styles.label}>Chat expiration (hours)</Text>
-            <TextInput
-              style={styles.input}
-              value={dmExpirationHours}
-              onChangeText={setDmExpirationHours}
-              keyboardType="numeric"
-              placeholder="24"
-              placeholderTextColor="#666"
-            />
-            <TouchableOpacity
-              style={[styles.button, styles.dmButton, hasActiveDmLink && styles.dmButtonDisabled]}
-              onPress={handleCreateDmLink}
-              disabled={dmLoading || hasActiveDmLink}>
-              {dmLoading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <>
-                  <Link size={20} color={hasActiveDmLink ? '#888' : '#fff'} />
-                  <Text style={[styles.buttonText, hasActiveDmLink && styles.buttonTextDisabled]}>
-                    {hasActiveDmLink ? 'DM Link Active' : 'Generate DM Link'}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-            {hasActiveDmLink && !createdDmLink && (
-              <Text style={styles.activeLinkHint}>
-                You already have an active DM link. Check your inbox to manage it.
-              </Text>
-            )}
-
-            {createdDmLink && (
-              <TouchableOpacity
-                style={styles.createdLinkBox}
-                onPress={handleCopyDmLink}
-                activeOpacity={0.7}>
-                <Text style={styles.createdLinkText} numberOfLines={1}>
-                  {createdDmLink}
+            {Platform.OS === 'web' ? (
+              <View style={styles.downloadPrompt}>
+                <View style={styles.downloadIconContainer}>
+                  <Smartphone size={32} color="#4CAF50" />
+                </View>
+                <Text style={styles.downloadTitle}>Available on the App</Text>
+                <Text style={styles.downloadDescription}>
+                  DM link creation is only available on the Manonym mobile app. Download it to generate and manage your anonymous DM links.
                 </Text>
-                <Copy size={16} color="#4CAF50" />
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.button, styles.downloadButton]}
+                  onPress={() => {
+                    if (typeof window !== 'undefined') {
+                      window.open('https://manonym.buzz', '_blank');
+                    }
+                  }}
+                  activeOpacity={0.7}>
+                  <Download size={20} color="#fff" />
+                  <Text style={styles.buttonText}>Download the App</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                <Text style={styles.label}>Display name (optional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={dmName}
+                  onChangeText={setDmName}
+                  placeholder="e.g. Ask me anything"
+                  placeholderTextColor="#666"
+                  maxLength={50}
+                />
+                <Text style={styles.label}>Chat expiration (hours)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={dmExpirationHours}
+                  onChangeText={setDmExpirationHours}
+                  keyboardType="numeric"
+                  placeholder="24"
+                  placeholderTextColor="#666"
+                />
+                <TouchableOpacity
+                  style={[styles.button, styles.dmButton, hasActiveDmLink && styles.dmButtonDisabled]}
+                  onPress={handleCreateDmLink}
+                  disabled={dmLoading || hasActiveDmLink}>
+                  {dmLoading ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <>
+                      <Link size={20} color={hasActiveDmLink ? '#888' : '#fff'} />
+                      <Text style={[styles.buttonText, hasActiveDmLink && styles.buttonTextDisabled]}>
+                        {hasActiveDmLink ? 'DM Link Active' : 'Generate DM Link'}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+                {hasActiveDmLink && !createdDmLink && (
+                  <Text style={styles.activeLinkHint}>
+                    You already have an active DM link. Check your inbox to manage it.
+                  </Text>
+                )}
+                {createdDmLink && (
+                  <TouchableOpacity
+                    style={styles.createdLinkBox}
+                    onPress={handleCopyDmLink}
+                    activeOpacity={0.7}>
+                    <Text style={styles.createdLinkText} numberOfLines={1}>
+                      {createdDmLink}
+                    </Text>
+                    <Copy size={16} color="#4CAF50" />
+                  </TouchableOpacity>
+                )}
+              </>
             )}
           </Animated.View>
 
@@ -885,6 +909,37 @@ const styles = StyleSheet.create({
     color: '#888',
     marginBottom: 16,
     lineHeight: 20,
+  },
+  downloadPrompt: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  downloadIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  downloadTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#fff',
+    marginBottom: 8,
+  },
+  downloadDescription: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 20,
+    maxWidth: 300,
+  },
+  downloadButton: {
+    backgroundColor: '#4CAF50',
+    width: '100%',
   },
   dmButton: {
     backgroundColor: '#4CAF50',
