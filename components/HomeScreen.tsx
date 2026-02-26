@@ -23,7 +23,7 @@ import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
-import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox, X, ChevronLeft, ChevronRight, Download, Smartphone } from 'lucide-react-native';
+import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, Inbox, X, ChevronLeft, ChevronRight, Download, Smartphone } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
@@ -518,7 +518,6 @@ export function HomeScreen() {
 
           <Animated.View entering={FadeInDown.duration(500).delay(700)} style={styles.card}>
             <View style={styles.dmCardHeader}>
-              <MessageSquare size={20} color="#4CAF50" />
               <Text style={styles.cardTitle}>Create DM Link</Text>
             </View>
             <Text style={styles.dmDescription}>
