@@ -37,6 +37,11 @@ export default function JoinRoom() {
         return;
       }
 
+      if (room.room_type === 'dm') {
+        setStatus('invalid');
+        return;
+      }
+
       setRoomData(room);
       setStatus('valid');
 

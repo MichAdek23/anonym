@@ -261,6 +261,7 @@ export default function ChatScreen() {
   const [phoneGalleryVisible, setPhoneGalleryVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
+  const [isDmRoom, setIsDmRoom] = useState(false);
   const [toast, setToast] = useState<{ title: string; message?: string } | null>(null);
   const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flatListRef = useRef<FlatList>(null);
@@ -393,6 +394,29 @@ export default function ChatScreen() {
         setLoading(false);
         router.replace('/');
         return;
+      }
+
+      if (roomToUse.room_type === 'dm') {
+        setIsDmRoom(true);
+        let allowed = false;
+        if (roomToUse.creator_session_id === sid) {
+          allowed = true;
+        }
+        if (!allowed && roomToUse.dm_link_id) {
+          const { data: dmLink } = await supabase
+            .from('dm_links')
+            .select('creator_session_id')
+            .eq('id', roomToUse.dm_link_id)
+            .maybeSingle();
+          if (dmLink && dmLink.creator_session_id === sid) {
+            allowed = true;
+          }
+        }
+        if (!allowed) {
+          setLoading(false);
+          router.replace('/');
+          return;
+        }
       }
 
       await SessionManager.saveLastVisitedRoom(roomToUse.id, roomToUse.room_code);
@@ -938,7 +962,7 @@ export default function ChatScreen() {
         <View style={styles.headerInfo}>
           <View style={styles.headerTitleRow}>
             <Text style={styles.headerTitle}>
-              Room: {room?.room_code}
+              {isDmRoom ? 'Private DM' : `Room: ${room?.room_code}`}
             </Text>
             {!isOnline && (
               <View style={styles.offlineBadge}>
@@ -956,14 +980,16 @@ export default function ChatScreen() {
             </Text>
           )}
         </View>
-        <View style={styles.headerActions}>
-          <TouchableOpacity onPress={copyRoomCode} style={styles.headerButton}>
-            <Copy size={22} color="#4CAF50" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setQrModalVisible(true)} style={styles.headerButton}>
-            <QrCode size={22} color="#4CAF50" />
-          </TouchableOpacity>
-        </View>
+        {!isDmRoom && (
+          <View style={styles.headerActions}>
+            <TouchableOpacity onPress={copyRoomCode} style={styles.headerButton}>
+              <Copy size={22} color="#4CAF50" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setQrModalVisible(true)} style={styles.headerButton}>
+              <QrCode size={22} color="#4CAF50" />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       {!isOnline && (
@@ -1259,7 +1285,7 @@ export default function ChatScreen() {
         />
       )}
 
-      {room && (
+      {room && !isDmRoom && (
         <QRCodeModal
           visible={qrModalVisible}
           onClose={() => setQrModalVisible(false)}
