@@ -11,6 +11,8 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { DatabaseService } from '@/lib/database';
 import { supabase } from '@/lib/supabase';
+import { LastViewedService } from '@/lib/lastViewedService';
+import { SessionManager } from '@/lib/sessionManager';
 import { DmLink, ChatRoom } from '@/types/database';
 import { parseUTCDate } from '@/lib/dateUtils';
 import { RealtimeChannel } from '@supabase/supabase-js';
@@ -38,10 +40,12 @@ export function DmInbox() {
   const isDesktop = windowWidth >= 768;
   const [dmLinks, setDmLinks] = useState<DmLinkWithConversations[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unreadCounts, setUnreadCounts] = useState<Map<string, number>>(new Map());
   const roomsChannelRef = useRef<RealtimeChannel | null>(null);
   const messagesChannelRef = useRef<RealtimeChannel | null>(null);
   const dmLinkIdsRef = useRef<Set<string>>(new Set());
   const roomIdsRef = useRef<Set<string>>(new Set());
+  const sessionIdRef = useRef<string | null>(null);
 
   const loadDmLinks = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -65,9 +69,15 @@ export function DmInbox() {
     );
 
     dmLinkIdsRef.current = new Set(enriched.map((l) => l.id));
-    roomIdsRef.current = new Set(
-      enriched.flatMap((l) => l.conversations.map((c) => c.id))
-    );
+    const allRoomIds = enriched.flatMap((l) => l.conversations.map((c) => c.id));
+    roomIdsRef.current = new Set(allRoomIds);
+
+    const counts = await LastViewedService.getUnreadCountsForRooms(allRoomIds);
+    setUnreadCounts(counts);
+
+    if (!sessionIdRef.current) {
+      sessionIdRef.current = await SessionManager.getSessionId();
+    }
 
     setDmLinks(enriched);
     if (showLoader) setLoading(false);
@@ -109,6 +119,13 @@ export function DmInbox() {
                 return link;
               })
             );
+            if (newMsg.session_id !== sessionIdRef.current) {
+              setUnreadCounts((prev) => {
+                const next = new Map(prev);
+                next.set(newMsg.room_id, (next.get(newMsg.room_id) ?? 0) + 1);
+                return next;
+              });
+            }
           }
         }
       )
@@ -226,6 +243,8 @@ export function DmInbox() {
                   ? parseUTCDate(room.expires_at).getTime() < Date.now()
                   : false;
 
+                const unread = unreadCounts.get(room.id) ?? 0;
+
                 return (
                   <TouchableOpacity
                     key={room.id}
@@ -238,13 +257,23 @@ export function DmInbox() {
                         style={[
                           styles.conversationDot,
                           roomExpired && styles.conversationDotExpired,
+                          unread > 0 && !roomExpired && styles.conversationDotUnread,
                         ]}
                       />
                       <Text style={[styles.conversationCode, roomExpired && styles.textMuted]}>
                         {room.room_code}
                       </Text>
                     </View>
-                    {!roomExpired && <ChevronRight size={16} color="#555" />}
+                    <View style={styles.conversationRight}>
+                      {unread > 0 && !roomExpired && (
+                        <View style={styles.unreadBadge}>
+                          <Text style={styles.unreadBadgeText}>
+                            {unread > 99 ? '99+' : unread}
+                          </Text>
+                        </View>
+                      )}
+                      {!roomExpired && <ChevronRight size={16} color="#555" />}
+                    </View>
                   </TouchableOpacity>
                 );
               })}
@@ -450,6 +479,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  conversationRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   conversationDot: {
     width: 8,
     height: 8,
@@ -458,6 +492,23 @@ const styles = StyleSheet.create({
   },
   conversationDotExpired: {
     backgroundColor: '#444',
+  },
+  conversationDotUnread: {
+    backgroundColor: '#FF5722',
+  },
+  unreadBadge: {
+    backgroundColor: '#FF5722',
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  unreadBadgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
   },
   conversationCode: {
     fontSize: 14,

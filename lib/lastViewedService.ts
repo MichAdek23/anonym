@@ -117,6 +117,49 @@ export class LastViewedService {
     }
   }
 
+  static async getUnreadCountsForRooms(roomIds: string[]): Promise<Map<string, number>> {
+    if (roomIds.length === 0) return new Map();
+
+    try {
+      const sessionId = await SessionManager.getSessionId();
+      const unreadCounts = new Map<string, number>();
+
+      const { data: lastViewedData } = await supabase
+        .from('last_viewed_messages')
+        .select('room_id, last_viewed_at')
+        .eq('session_id', sessionId)
+        .in('room_id', roomIds);
+
+      const lastViewedMap = new Map<string, string>();
+      lastViewedData?.forEach((lv) => {
+        lastViewedMap.set(lv.room_id, lv.last_viewed_at);
+      });
+
+      for (const roomId of roomIds) {
+        const lastViewedAt = lastViewedMap.get(roomId);
+        let query = supabase
+          .from('messages')
+          .select('*', { count: 'exact', head: true })
+          .eq('room_id', roomId)
+          .neq('session_id', sessionId);
+
+        if (lastViewedAt) {
+          query = query.gt('created_at', lastViewedAt);
+        }
+
+        const { count, error } = await query;
+        if (!error && count && count > 0) {
+          unreadCounts.set(roomId, count);
+        }
+      }
+
+      return unreadCounts;
+    } catch (error) {
+      console.error('Error in getUnreadCountsForRooms:', error);
+      return new Map();
+    }
+  }
+
   static async markRoomAsRead(roomId: string): Promise<void> {
     try {
       const sessionId = await SessionManager.getSessionId();
