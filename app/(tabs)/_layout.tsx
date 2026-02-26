@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
-import { Home, Settings } from 'lucide-react-native';
+import { Home, Settings, MessageSquare } from 'lucide-react-native';
 
 export default function TabLayout() {
   return (
@@ -21,6 +21,13 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ size, color }) => <Home size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="inbox"
+        options={{
+          title: 'DM Inbox',
+          tabBarIcon: ({ size, color }) => <MessageSquare size={size} color={color} />,
         }}
       />
       <Tabs.Screen

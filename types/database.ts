@@ -5,6 +5,19 @@ export interface ChatRoom {
   created_at: string;
   creator_session_id: string;
   expires_at: string;
+  room_type: 'group' | 'dm';
+  dm_link_id: string | null;
+}
+
+export interface DmLink {
+  id: string;
+  link_code: string;
+  creator_session_id: string;
+  display_name: string | null;
+  expiration_hours: number;
+  is_active: boolean;
+  link_expires_at: string;
+  created_at: string;
 }
 
 export interface Message {
@@ -132,6 +145,11 @@ export interface Database {
         Row: LastViewedMessage;
         Insert: Omit<LastViewedMessage, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<LastViewedMessage, 'created_at' | 'updated_at'>>;
         Update: Partial<Omit<LastViewedMessage, 'id' | 'created_at'>>;
+      };
+      dm_links: {
+        Row: DmLink;
+        Insert: Omit<DmLink, 'id' | 'created_at'> & Partial<Pick<DmLink, 'created_at'>>;
+        Update: Partial<Omit<DmLink, 'id' | 'created_at'>>;
       };
     };
     Functions: {

@@ -74,6 +74,7 @@ export default function RootLayout() {
         <View style={{ flex: 1, backgroundColor: '#0a0a0a' }}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="dm/[code]" />
             <Stack.Screen name="open" />
             <Stack.Screen name="payment" />
             <Stack.Screen name="activate-key" />

@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { SessionManager } from './sessionManager';
-import { ChatRoom, Message } from '@/types/database';
+import { ChatRoom, Message, DmLink } from '@/types/database';
 import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
 import { OfflineService } from './offlineService';
@@ -323,5 +323,160 @@ export class DatabaseService {
     } catch (error) {
       console.error(`Error syncing room ${roomId}:`, error);
     }
+  }
+
+  static async createDmLink(
+    expirationHours: number = 24,
+    displayName?: string
+  ): Promise<{ link: DmLink | null; rateLimitError?: string }> {
+    const sessionId = await SessionManager.getSessionId();
+    const linkCode = await this.generateUniqueDmLinkCode();
+
+    const { data: linkId, error } = await supabase.rpc('create_dm_link_with_rate_limit', {
+      p_link_code: linkCode,
+      p_expiration_hours: expirationHours,
+      p_session_id: sessionId,
+      p_display_name: displayName || null,
+    });
+
+    if (error) {
+      if (error.message?.includes('RATE_LIMITED')) {
+        return {
+          link: null,
+          rateLimitError: 'Too many DM links created. Please wait before creating another.',
+        };
+      }
+      console.error('Error creating DM link:', error);
+      return { link: null };
+    }
+
+    const { data: link } = await supabase
+      .from('dm_links')
+      .select('*')
+      .eq('id', linkId)
+      .maybeSingle();
+
+    return { link };
+  }
+
+  static async getDmLinkByCode(linkCode: string): Promise<DmLink | null> {
+    const { data, error } = await supabase
+      .from('dm_links')
+      .select('*')
+      .eq('link_code', linkCode.toUpperCase())
+      .maybeSingle();
+
+    if (error || !data) return null;
+    if (parseUTCDate(data.link_expires_at) < new Date()) return null;
+    if (!data.is_active) return null;
+
+    return data;
+  }
+
+  static async getOrCreateDmRoom(dmLinkId: string): Promise<ChatRoom | null> {
+    const sessionId = await SessionManager.getSessionId();
+
+    const { data: dmLink } = await supabase
+      .from('dm_links')
+      .select('*')
+      .eq('id', dmLinkId)
+      .maybeSingle();
+
+    if (!dmLink) return null;
+
+    if (dmLink.creator_session_id === sessionId) {
+      return null;
+    }
+
+    const { data: existingRoom } = await supabase
+      .from('chat_rooms')
+      .select('*')
+      .eq('dm_link_id', dmLinkId)
+      .eq('creator_session_id', sessionId)
+      .maybeSingle();
+
+    if (existingRoom) {
+      if (existingRoom.expires_at && parseUTCDate(existingRoom.expires_at) < new Date()) {
+        return null;
+      }
+      return existingRoom;
+    }
+
+    const roomCode = await this.generateUniqueRoomCode();
+    const expirationHours = dmLink.expiration_hours;
+
+    const { data: newRoom, error } = await supabase
+      .from('chat_rooms')
+      .insert({
+        room_code: roomCode,
+        message_expiration_hours: expirationHours,
+        creator_session_id: sessionId,
+        expires_at: new Date(Date.now() + expirationHours * 60 * 60 * 1000).toISOString(),
+        room_type: 'dm',
+        dm_link_id: dmLinkId,
+      } as any)
+      .select('*')
+      .single();
+
+    if (error) {
+      console.error('Error creating DM room:', error);
+      return null;
+    }
+
+    return newRoom;
+  }
+
+  static async getDmConversations(dmLinkId: string): Promise<ChatRoom[]> {
+    const { data, error } = await supabase
+      .from('chat_rooms')
+      .select('*')
+      .eq('dm_link_id', dmLinkId)
+      .eq('room_type', 'dm')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching DM conversations:', error);
+      return [];
+    }
+
+    return data || [];
+  }
+
+  static async getMyDmLinks(): Promise<DmLink[]> {
+    const sessionId = await SessionManager.getSessionId();
+
+    const { data, error } = await supabase
+      .from('dm_links')
+      .select('*')
+      .eq('creator_session_id', sessionId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching DM links:', error);
+      return [];
+    }
+
+    return data || [];
+  }
+
+  static async toggleDmLink(linkId: string, isActive: boolean): Promise<void> {
+    await supabase
+      .from('dm_links')
+      .update({ is_active: isActive })
+      .eq('id', linkId);
+  }
+
+  private static async generateUniqueDmLinkCode(): Promise<string> {
+    const { data } = await supabase.rpc('generate_dm_link_code');
+    return data || this.generateRandomDmCode();
+  }
+
+  private static generateRandomDmCode(): string {
+    const characters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let result = '';
+    for (let i = 0; i < 8; i++) {
+      result += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return result;
   }
 }

@@ -23,7 +23,8 @@ import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
 import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
-import { Plus, LogIn, Clock, MessageCircle, Users } from 'lucide-react-native';
+import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare } from 'lucide-react-native';
+import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
 
@@ -44,7 +45,11 @@ export function HomeScreen() {
   const isDesktop = windowWidth >= 768;
   const [roomCode, setRoomCode] = useState('');
   const [expirationHours, setExpirationHours] = useState('24');
+  const [dmName, setDmName] = useState('');
+  const [dmExpirationHours, setDmExpirationHours] = useState('24');
   const [loading, setLoading] = useState(false);
+  const [dmLoading, setDmLoading] = useState(false);
+  const [createdDmLink, setCreatedDmLink] = useState<string | null>(null);
   const [recentRoom, setRecentRoom] = useState<RecentRoomInfo | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -220,6 +225,31 @@ export function HomeScreen() {
     setLoading(false);
   };
 
+  const handleCreateDmLink = async () => {
+    setDmLoading(true);
+    const hours = parseInt(dmExpirationHours) || 24;
+    const result = await DatabaseService.createDmLink(hours, dmName.trim() || undefined);
+
+    if (result.rateLimitError) {
+      Toast.show('Rate Limit', result.rateLimitError);
+    } else if (result.link) {
+      const url = `https://manonym.buzz/dm/${result.link.link_code}`;
+      setCreatedDmLink(url);
+      await Clipboard.setStringAsync(url);
+      Toast.show('DM Link Created', 'Link copied to clipboard');
+    } else {
+      Toast.show('Error', 'Failed to create DM link. Please try again.');
+    }
+    setDmLoading(false);
+  };
+
+  const handleCopyDmLink = async () => {
+    if (createdDmLink) {
+      await Clipboard.setStringAsync(createdDmLink);
+      Toast.show('Copied', 'Link copied to clipboard');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar style="light" />
@@ -384,6 +414,65 @@ export function HomeScreen() {
                 </>
               )}
             </TouchableOpacity>
+          </Animated.View>
+
+          <Animated.View entering={FadeInDown.duration(400).delay(600)} style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>DM</Text>
+            <View style={styles.dividerLine} />
+          </Animated.View>
+
+          <Animated.View entering={FadeInDown.duration(500).delay(700)} style={styles.card}>
+            <View style={styles.dmCardHeader}>
+              <MessageSquare size={20} color="#4CAF50" />
+              <Text style={styles.cardTitle}>Create DM Link</Text>
+            </View>
+            <Text style={styles.dmDescription}>
+              Share a link and let people message you anonymously
+            </Text>
+            <Text style={styles.label}>Display name (optional)</Text>
+            <TextInput
+              style={styles.input}
+              value={dmName}
+              onChangeText={setDmName}
+              placeholder="e.g. Ask me anything"
+              placeholderTextColor="#666"
+              maxLength={50}
+            />
+            <Text style={styles.label}>Chat expiration (hours)</Text>
+            <TextInput
+              style={styles.input}
+              value={dmExpirationHours}
+              onChangeText={setDmExpirationHours}
+              keyboardType="numeric"
+              placeholder="24"
+              placeholderTextColor="#666"
+            />
+            <TouchableOpacity
+              style={[styles.button, styles.dmButton]}
+              onPress={handleCreateDmLink}
+              disabled={dmLoading}>
+              {dmLoading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Link size={20} color="#fff" />
+                  <Text style={styles.buttonText}>Generate DM Link</Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            {createdDmLink && (
+              <TouchableOpacity
+                style={styles.createdLinkBox}
+                onPress={handleCopyDmLink}
+                activeOpacity={0.7}>
+                <Text style={styles.createdLinkText} numberOfLines={1}>
+                  {createdDmLink}
+                </Text>
+                <Copy size={16} color="#4CAF50" />
+              </TouchableOpacity>
+            )}
           </Animated.View>
           </View>
         </ScrollView>
@@ -616,5 +705,38 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#888',
     marginTop: 4,
+  },
+  dmCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 4,
+  },
+  dmDescription: {
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  dmButton: {
+    backgroundColor: '#2196F3',
+  },
+  createdLinkBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(76, 175, 80, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 175, 80, 0.2)',
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 12,
+    gap: 8,
+  },
+  createdLinkText: {
+    fontSize: 13,
+    color: '#4CAF50',
+    flex: 1,
+    fontFamily: 'monospace',
   },
 });
