@@ -51,6 +51,7 @@ export function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [dmLoading, setDmLoading] = useState(false);
   const [createdDmLink, setCreatedDmLink] = useState<string | null>(null);
+  const [hasActiveDmLink, setHasActiveDmLink] = useState(false);
   const [recentRooms, setRecentRooms] = useState<RecentRoomInfo[]>([]);
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
   const channelsRef = useRef<RealtimeChannel[]>([]);
@@ -109,10 +110,19 @@ export function HomeScreen() {
     setActiveRoomIndex((prev) => Math.min(prev, Math.max(0, loaded.length - 1)));
   }, []);
 
+  const checkActiveDmLink = useCallback(async () => {
+    const links = await DatabaseService.getMyDmLinks();
+    const active = links.some(
+      (l) => l.is_active && parseUTCDate(l.link_expires_at).getTime() > Date.now()
+    );
+    setHasActiveDmLink(active);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadRecentRooms();
-    }, [loadRecentRooms])
+      checkActiveDmLink();
+    }, [loadRecentRooms, checkActiveDmLink])
   );
 
   useScreenshotProtection();
@@ -288,6 +298,7 @@ export function HomeScreen() {
     } else if (result.link) {
       const url = `https://manonym.buzz/dm/${result.link.link_code}`;
       setCreatedDmLink(url);
+      setHasActiveDmLink(true);
       await Clipboard.setStringAsync(url);
       Toast.show('DM Link Created', 'Link copied to clipboard');
     } else {
@@ -546,18 +557,25 @@ export function HomeScreen() {
               placeholderTextColor="#666"
             />
             <TouchableOpacity
-              style={[styles.button, styles.dmButton]}
+              style={[styles.button, styles.dmButton, hasActiveDmLink && styles.dmButtonDisabled]}
               onPress={handleCreateDmLink}
-              disabled={dmLoading}>
+              disabled={dmLoading || hasActiveDmLink}>
               {dmLoading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
                 <>
-                  <Link size={20} color="#fff" />
-                  <Text style={styles.buttonText}>Generate DM Link</Text>
+                  <Link size={20} color={hasActiveDmLink ? '#888' : '#fff'} />
+                  <Text style={[styles.buttonText, hasActiveDmLink && styles.buttonTextDisabled]}>
+                    {hasActiveDmLink ? 'DM Link Active' : 'Generate DM Link'}
+                  </Text>
                 </>
               )}
             </TouchableOpacity>
+            {hasActiveDmLink && !createdDmLink && (
+              <Text style={styles.activeLinkHint}>
+                You already have an active DM link. Check your inbox to manage it.
+              </Text>
+            )}
 
             {createdDmLink && (
               <TouchableOpacity
@@ -870,6 +888,19 @@ const styles = StyleSheet.create({
   },
   dmButton: {
     backgroundColor: '#4CAF50',
+  },
+  dmButtonDisabled: {
+    backgroundColor: '#2a2a2a',
+  },
+  buttonTextDisabled: {
+    color: '#888',
+  },
+  activeLinkHint: {
+    fontSize: 13,
+    color: '#888',
+    textAlign: 'center',
+    marginTop: 10,
+    lineHeight: 18,
   },
   createdLinkBox: {
     flexDirection: 'row',
