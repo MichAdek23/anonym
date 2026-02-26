@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import { DatabaseService } from '@/lib/database';
 import { supabase } from '@/lib/supabase';
 import { DmLink, ChatRoom } from '@/types/database';
 import { parseUTCDate } from '@/lib/dateUtils';
+import { RealtimeChannel } from '@supabase/supabase-js';
 import {
   MessageSquare,
   Link,
@@ -37,9 +38,13 @@ export function DmInbox() {
   const isDesktop = windowWidth >= 768;
   const [dmLinks, setDmLinks] = useState<DmLinkWithConversations[]>([]);
   const [loading, setLoading] = useState(true);
+  const roomsChannelRef = useRef<RealtimeChannel | null>(null);
+  const messagesChannelRef = useRef<RealtimeChannel | null>(null);
+  const dmLinkIdsRef = useRef<Set<string>>(new Set());
+  const roomIdsRef = useRef<Set<string>>(new Set());
 
-  const loadDmLinks = useCallback(async () => {
-    setLoading(true);
+  const loadDmLinks = useCallback(async (showLoader = true) => {
+    if (showLoader) setLoading(true);
     const links = await DatabaseService.getMyDmLinks();
 
     const enriched: DmLinkWithConversations[] = await Promise.all(
@@ -59,8 +64,13 @@ export function DmInbox() {
       })
     );
 
+    dmLinkIdsRef.current = new Set(enriched.map((l) => l.id));
+    roomIdsRef.current = new Set(
+      enriched.flatMap((l) => l.conversations.map((c) => c.id))
+    );
+
     setDmLinks(enriched);
-    setLoading(false);
+    if (showLoader) setLoading(false);
   }, []);
 
   useFocusEffect(
@@ -68,6 +78,47 @@ export function DmInbox() {
       loadDmLinks();
     }, [loadDmLinks])
   );
+
+  useEffect(() => {
+    roomsChannelRef.current = supabase
+      .channel('dm-inbox-rooms')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'chat_rooms' },
+        (payload: any) => {
+          const newRoom = payload.new;
+          if (newRoom?.room_type === 'dm' && newRoom?.dm_link_id && dmLinkIdsRef.current.has(newRoom.dm_link_id)) {
+            loadDmLinks(false);
+          }
+        }
+      )
+      .subscribe();
+
+    messagesChannelRef.current = supabase
+      .channel('dm-inbox-messages')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages' },
+        (payload: any) => {
+          const newMsg = payload.new;
+          if (newMsg?.room_id && roomIdsRef.current.has(newMsg.room_id)) {
+            setDmLinks((prev) =>
+              prev.map((link) => {
+                const match = link.conversations.some((c) => c.id === newMsg.room_id);
+                if (match) return { ...link, totalMessages: link.totalMessages + 1 };
+                return link;
+              })
+            );
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      if (roomsChannelRef.current) roomsChannelRef.current.unsubscribe();
+      if (messagesChannelRef.current) messagesChannelRef.current.unsubscribe();
+    };
+  }, [loadDmLinks]);
 
   const getDmLinkUrl = (linkCode: string) => {
     return `https://manonym.buzz/dm/${linkCode}`;
