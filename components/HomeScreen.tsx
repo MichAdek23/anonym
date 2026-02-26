@@ -18,7 +18,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Toast } from '@/lib/toast';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
 import { SubscriptionService } from '@/lib/subscriptionService';
@@ -247,12 +246,8 @@ export function HomeScreen() {
     const hours = parseInt(expirationHours) || 24;
     const result = await DatabaseService.createChatRoom(hours);
 
-    if (result.rateLimitError) {
-      Toast.show('Rate Limit Exceeded', result.rateLimitError);
-    } else if (result.room) {
+    if (result.room) {
       router.push(`/chat/${result.room.id}`);
-    } else {
-      Toast.show('Error', 'Failed to create room. Please try again.');
     }
     setLoading(false);
   };
@@ -273,7 +268,6 @@ export function HomeScreen() {
 
   const handleJoinRoom = async () => {
     if (!roomCode.trim()) {
-      Toast.show('Error', 'Please enter a room code');
       return;
     }
 
@@ -282,8 +276,6 @@ export function HomeScreen() {
 
     if (room) {
       router.push(`/chat/${room.id}`);
-    } else {
-      Toast.show('Error', 'Room not found. Please check the code.');
     }
     setLoading(false);
   };
@@ -293,16 +285,11 @@ export function HomeScreen() {
     const hours = parseInt(dmExpirationHours) || 24;
     const result = await DatabaseService.createDmLink(hours, dmName.trim() || undefined);
 
-    if (result.rateLimitError) {
-      Toast.show('Rate Limit', result.rateLimitError);
-    } else if (result.link) {
+    if (result.link) {
       const url = `https://manonym.buzz/dm/${result.link.link_code}`;
       setCreatedDmLink(url);
       setHasActiveDmLink(true);
       await Clipboard.setStringAsync(url);
-      Toast.show('DM Link Created', 'Link copied to clipboard');
-    } else {
-      Toast.show('Error', 'Failed to create DM link. Please try again.');
     }
     setDmLoading(false);
   };
@@ -310,7 +297,6 @@ export function HomeScreen() {
   const handleCopyDmLink = async () => {
     if (createdDmLink) {
       await Clipboard.setStringAsync(createdDmLink);
-      Toast.show('Copied', 'Link copied to clipboard');
     }
   };
 
