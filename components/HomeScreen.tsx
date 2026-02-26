@@ -25,7 +25,6 @@ import { LastViewedService } from '@/lib/lastViewedService';
 import { supabase } from '@/lib/supabase';
 import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, MessageSquare, Inbox } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as Linking from 'expo-linking';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
 
@@ -234,8 +233,7 @@ export function HomeScreen() {
     if (result.rateLimitError) {
       Toast.show('Rate Limit', result.rateLimitError);
     } else if (result.link) {
-      const baseUrl = Platform.OS === 'web' ? window.location.origin : 'https://manonym.buzz';
-      const url = `${baseUrl}/dm/${result.link.link_code}`;
+      const url = `https://manonym.buzz/dm/${result.link.link_code}`;
       setCreatedDmLink(url);
       await Clipboard.setStringAsync(url);
       Toast.show('DM Link Created', 'Link copied to clipboard');
