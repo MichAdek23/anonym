@@ -729,7 +729,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   dmButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: '#4CAF50',
   },
   createdLinkBox: {
     flexDirection: 'row',
