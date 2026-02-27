@@ -253,7 +253,7 @@ export default function ChatScreen() {
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
   const [inlineCameraVisible, setInlineCameraVisible] = useState(false);
   const [showMediaTooltip, setShowMediaTooltip] = useState(false);
   const [mediaEditorVisible, setMediaEditorVisible] = useState(false);
@@ -500,23 +500,17 @@ export default function ChatScreen() {
   }, []);
 
   useEffect(() => {
-    const keyboardWillShow = Keyboard.addListener(
+    const keyboardShowListener = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => {
-        setKeyboardHeight(e.endCoordinates.height);
-      }
-    );
-
-    const keyboardWillHide = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
       () => {
-        setKeyboardHeight(0);
+        setTimeout(() => {
+          flatListRef.current?.scrollToEnd({ animated: true });
+        }, 100);
       }
     );
 
     return () => {
-      keyboardWillShow.remove();
-      keyboardWillHide.remove();
+      keyboardShowListener.remove();
     };
   }, []);
 
@@ -953,7 +947,7 @@ export default function ChatScreen() {
     {!isPremium && <AdSidebar side="right" adSlot="RIGHT_SIDEBAR_SLOT" />}
     <KeyboardAvoidingView
       style={[styles.container, isDesktop && styles.containerDesktop]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }, isDesktop && styles.headerDesktop]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -1008,6 +1002,7 @@ export default function ChatScreen() {
         contentContainerStyle={messages.length === 0 ? styles.emptyList : styles.messagesList}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         onScroll={handleScroll}
         scrollEventThrottle={16}
         onScrollToIndexFailed={(info) => {
@@ -1052,10 +1047,9 @@ export default function ChatScreen() {
       <View style={[
         styles.inputContainer,
         {
-          paddingBottom: Platform.OS === 'android'
-            ? (keyboardHeight > 0 ? 12 : 12)
-            : Math.max(insets.bottom, 12),
-          marginBottom: Platform.OS === 'android' ? keyboardHeight : 0
+          paddingBottom: Platform.OS === 'ios'
+            ? Math.max(insets.bottom, 12)
+            : 12,
         }
       ]}>
         {replyingTo && (

@@ -81,7 +81,7 @@ export function WaitlistModal({ visible, onClose }: WaitlistModalProps) {
     >
       <Pressable style={styles.overlay} onPress={handleClose}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
         >
           <Pressable

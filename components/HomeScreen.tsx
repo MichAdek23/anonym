@@ -56,6 +56,8 @@ export function HomeScreen() {
   const channelsRef = useRef<RealtimeChannel[]>([]);
   const scrollViewRef = useRef<ScrollView>(null);
   const joinCardRef = useRef<Animated.View>(null);
+  const createCardRef = useRef<Animated.View>(null);
+  const dmCardRef = useRef<Animated.View>(null);
   const swipeTranslateX = useSharedValue(0);
   const swipeOpacity = useSharedValue(1);
 
@@ -252,9 +254,9 @@ export function HomeScreen() {
     setLoading(false);
   };
 
-  const handleJoinInputFocus = () => {
+  const scrollCardIntoView = (cardRef: React.RefObject<Animated.View | null>) => {
     setTimeout(() => {
-      joinCardRef.current?.measureLayout(
+      cardRef.current?.measureLayout(
         scrollViewRef.current as any,
         (_x, y) => {
           scrollViewRef.current?.scrollTo({ y: y - 20, animated: true });
@@ -265,6 +267,10 @@ export function HomeScreen() {
       );
     }, 100);
   };
+
+  const handleJoinInputFocus = () => scrollCardIntoView(joinCardRef);
+  const handleCreateInputFocus = () => scrollCardIntoView(createCardRef);
+  const handleDmInputFocus = () => scrollCardIntoView(dmCardRef);
 
   const handleJoinRoom = async () => {
     if (!roomCode.trim()) {
@@ -315,7 +321,8 @@ export function HomeScreen() {
             isDesktop && styles.scrollContentDesktop,
           ]}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive">
           <View style={[
             styles.innerContainer,
             isDesktop && styles.innerContainerDesktop,
@@ -448,7 +455,7 @@ export function HomeScreen() {
             );
           })()}
 
-          <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.card}>
+          <Animated.View entering={FadeInDown.duration(500).delay(300)} ref={createCardRef} style={styles.card}>
             <Text style={styles.cardTitle}>Create New Room</Text>
             <Text style={styles.label}>Message expiration (hours)</Text>
             <TextInput
@@ -458,6 +465,7 @@ export function HomeScreen() {
               keyboardType="numeric"
               placeholder="24"
               placeholderTextColor="#666"
+              onFocus={handleCreateInputFocus}
             />
             <TouchableOpacity
               style={[styles.button, styles.primaryButton]}
@@ -516,7 +524,7 @@ export function HomeScreen() {
             <View style={styles.dividerLine} />
           </Animated.View>
 
-          <Animated.View entering={FadeInDown.duration(500).delay(700)} style={styles.card}>
+          <Animated.View entering={FadeInDown.duration(500).delay(700)} ref={dmCardRef} style={styles.card}>
             <View style={styles.dmCardHeader}>
               <Text style={styles.cardTitle}>Create DM Link</Text>
             </View>
@@ -554,6 +562,7 @@ export function HomeScreen() {
                   placeholder="e.g. Ask me anything"
                   placeholderTextColor="#666"
                   maxLength={50}
+                  onFocus={handleDmInputFocus}
                 />
                 <Text style={styles.label}>Chat expiration (hours)</Text>
                 <TextInput
@@ -563,6 +572,7 @@ export function HomeScreen() {
                   keyboardType="numeric"
                   placeholder="24"
                   placeholderTextColor="#666"
+                  onFocus={handleDmInputFocus}
                 />
                 <TouchableOpacity
                   style={[styles.button, styles.dmButton, hasActiveDmLink && styles.dmButtonDisabled]}
