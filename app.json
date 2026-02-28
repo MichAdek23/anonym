@@ -12,8 +12,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymouschat.app",
       "associatedDomains": [
-        "applinks:yourdomain.com",
-        "applinks:www.yourdomain.com"
+        "applinks:manonym.buzz",
+        "applinks:www.manonym.buzz"
       ]
     },
     "android": {
@@ -29,12 +29,12 @@
           "data": [
             {
               "scheme": "https",
-              "host": "yourdomain.com",
+              "host": "manonym.buzz",
               "pathPrefix": "/join"
             },
             {
               "scheme": "https",
-              "host": "www.yourdomain.com",
+              "host": "www.manonym.buzz",
               "pathPrefix": "/join"
             }
           ],
