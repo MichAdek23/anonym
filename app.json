@@ -11,14 +11,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymouschat.app",
-<<<<<<< HEAD
       "associatedDomains": [
         "applinks:yourdomain.com",
         "applinks:www.yourdomain.com"
       ]
-=======
-      "associatedDomains": ["applinks:yourdomain.com", "applinks:www.yourdomain.com"]
->>>>>>> f904594ff5790e5050a323122a0a44a553cf53c0
     },
     "android": {
       "package": "com.anonymouschat.app",
@@ -42,7 +38,6 @@
               "pathPrefix": "/join"
             }
           ],
-<<<<<<< HEAD
           "category": [
             "BROWSABLE",
             "DEFAULT"
@@ -59,10 +54,6 @@
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO"
-=======
-          "category": ["BROWSABLE", "DEFAULT"]
-        }
->>>>>>> f904594ff5790e5050a323122a0a44a553cf53c0
       ]
     },
     "web": {
@@ -93,7 +84,6 @@
     ],
     "experiments": {
       "typedRoutes": true
-<<<<<<< HEAD
     },
     "extra": {
       "router": {},
@@ -102,8 +92,5 @@
       }
     },
     "owner": "sorbadek_a"
-=======
-    }
->>>>>>> f904594ff5790e5050a323122a0a44a553cf53c0
   }
 }
