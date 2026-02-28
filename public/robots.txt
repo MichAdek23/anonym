@@ -1,0 +1,32 @@
+User-agent: *
+Allow: /
+Allow: /legal/privacy
+Allow: /legal/terms
+Allow: /legal/refund
+
+Disallow: /chat/
+Disallow: /join/
+Disallow: /payment
+Disallow: /open
+
+Sitemap: https://manonym.buzz/sitemap.xml
+
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 2
+
+User-agent: GPTBot
+Disallow: /chat/
+Allow: /
+
+User-agent: AhrefsBot
+Allow: /
+Crawl-delay: 5
+
+User-agent: SemrushBot
+Allow: /
+Crawl-delay: 5

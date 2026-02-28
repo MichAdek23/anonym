@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <url>
+    <loc>https://manonym.buzz/</loc>
+    <lastmod>2026-02-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://manonym.buzz/manonym.buzz_open%28Nest_Hub_Max%29.png</image:loc>
+      <image:title>Manonym - Anonymous Messaging App</image:title>
+      <image:caption>Private conversations with zero footprint. Anonymous messaging with self-destructing chat rooms.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://manonym.buzz/manonym.buzz_open%28Nest_Hub_Max%29_%281%29.png</image:loc>
+      <image:title>Manonym - Built for Privacy Features</image:title>
+      <image:caption>Every feature designed to keep your conversations truly private.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://manonym.buzz/manonym.buzz_open%28Nest_Hub_Max%29_%282%29.png</image:loc>
+      <image:title>Manonym - How It Works</image:title>
+      <image:caption>Start a private conversation in three simple steps.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://manonym.buzz/manonym.buzz_open%28Nest_Hub_Max%29_%283%29.png</image:loc>
+      <image:title>Manonym - Download and CTA</image:title>
+      <image:caption>Ready to chat without a trace. Download Manonym today.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://manonym.buzz/manonym.buzz_open%28Nest_Hub_Max%29_%284%29.png</image:loc>
+      <image:title>Manonym - App Interface</image:title>
+      <image:caption>Create and join anonymous chat rooms instantly.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://manonym.buzz/legal/privacy</loc>
+    <lastmod>2026-02-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://manonym.buzz/legal/terms</loc>
+    <lastmod>2026-02-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://manonym.buzz/legal/refund</loc>
+    <lastmod>2026-02-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+
+</urlset>
