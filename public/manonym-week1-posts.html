@@ -9,157 +9,274 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter',sans-serif;background:#050505;color:#fff;line-height:1.5;padding-bottom:80px}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #050505; color: #fff; line-height: 1.5; padding-bottom: 80px; }
 
-.pg-hdr{text-align:center;padding:48px 24px 36px;border-bottom:1px solid #1a1a1a;margin-bottom:40px}
-.pg-hdr h1{font-size:32px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
-.pg-hdr .sub{font-size:14px;color:#4ade80;text-transform:uppercase;letter-spacing:3px;margin-bottom:6px;font-weight:700}
-.pg-hdr p{font-size:13px;color:#555;margin-bottom:24px}
-.pg-hdr .stats{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.pg-hdr .stat{background:#111;border:1px solid #1a1a1a;border-radius:10px;padding:10px 20px;text-align:center}
-.pg-hdr .stat .n{font-size:24px;font-weight:900}
-.pg-hdr .stat .l{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:1px}
-.n-car{color:#4ade80}.n-sgl{color:#60a5fa}.n-quo{color:#c084fc}.n-eng{color:#fb923c}
+  /* ============ PAGE HEADER ============ */
+  .pg-hdr { text-align: center; padding: 48px 24px 36px; border-bottom: 1px solid #1a1a1a; margin-bottom: 40px; }
+  .pg-hdr h1 { font-size: 32px; font-weight: 900; letter-spacing: -1px; margin-bottom: 4px; }
+  .pg-hdr .sub { font-size: 14px; color: #4ade80; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 6px; font-weight: 700; }
+  .pg-hdr p { font-size: 13px; color: #555; margin-bottom: 24px; }
+  .pg-hdr .stats { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .pg-hdr .stat { background: #111; border: 1px solid #1a1a1a; border-radius: 10px; padding: 10px 20px; text-align: center; }
+  .pg-hdr .stat .n { font-size: 24px; font-weight: 900; }
+  .pg-hdr .stat .l { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+  .n-car { color: #4ade80; } .n-sgl { color: #60a5fa; } .n-quo { color: #fbbf24; } .n-eng { color: #fb923c; }
 
-.btn-main{display:inline-block;padding:14px 36px;background:#4ade80;color:#0a0a0a;font-family:'Inter',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border:none;border-radius:100px;cursor:pointer}
-.btn-main:hover{opacity:.85}
-.btn-main:disabled{opacity:.35;cursor:wait}
+  .btn-main { display: inline-block; padding: 14px 36px; background: #4ade80; color: #0a0a0a; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; border: none; border-radius: 100px; cursor: pointer; }
+  .btn-main:hover { opacity: .85; }
+  .btn-main:disabled { opacity: .35; cursor: wait; }
 
-.day{max-width:1500px;margin:0 auto;padding:0 20px 48px}
-.day-hdr{display:flex;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid #1a1a1a;margin-bottom:24px}
-.day-num{font-size:56px;font-weight:900;color:#1a1a1a;line-height:1;min-width:70px;text-align:center}
-.day-info h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
-.day-info p{font-size:12px;color:#555}
-.day-dl{margin-left:auto}
-.btn-day{padding:10px 24px;background:#1a1a1a;color:#888;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border:1px solid #222;border-radius:8px;cursor:pointer}
-.btn-day:hover{background:#222;color:#fff}
+  /* ============ DAY LAYOUT ============ */
+  .day { max-width: 1500px; margin: 0 auto; padding: 0 20px 48px; }
+  .day-hdr { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid #1a1a1a; margin-bottom: 24px; }
+  .day-num { font-size: 56px; font-weight: 900; color: #1a1a1a; line-height: 1; min-width: 70px; text-align: center; }
+  .day-info h2 { font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+  .day-info p { font-size: 12px; color: #555; }
+  .day-dl { margin-left: auto; }
+  .btn-day { padding: 10px 24px; background: #1a1a1a; color: #888; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border: 1px solid #222; border-radius: 8px; cursor: pointer; }
+  .btn-day:hover { background: #222; color: #fff; }
 
-.post{margin-bottom:28px}
-.post-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:8px 0}
-.time-badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;background:#111;padding:5px 12px;border-radius:6px;border:1px solid #1a1a1a}
-.fmt-badge{padding:4px 12px;border-radius:100px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px}
-.b-car{background:#14532d;color:#4ade80}
-.b-sgl{background:#172554;color:#60a5fa}
-.b-quo{background:#1a0a2e;color:#c084fc}
-.b-eng{background:#431407;color:#fb923c}
-.post-topic{font-size:13px;color:#aaa;font-weight:500}
+  .post { margin-bottom: 28px; }
+  .post-hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 8px 0; }
+  .time-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; background: #111; padding: 5px 12px; border-radius: 6px; border: 1px solid #1a1a1a; }
+  .fmt-badge { padding: 4px 12px; border-radius: 100px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; }
+  .b-car { background: #14532d; color: #4ade80; }
+  .b-sgl { background: #172554; color: #60a5fa; }
+  .b-quo { background: #422006; color: #fbbf24; }
+  .b-eng { background: #431407; color: #fb923c; }
+  .post-topic { font-size: 13px; color: #aaa; font-weight: 500; }
 
-.slide-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.card{background:#0e0e0e;border-radius:12px;border:1px solid #1a1a1a;overflow:hidden}
-.card-lbl{padding:8px 12px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#333}
-.card-frame{width:100%;aspect-ratio:1/1;overflow:hidden;position:relative}
-.card-frame .t{width:1080px;height:1080px;transform-origin:top left;position:absolute;top:0;left:0}
-.card-act{padding:8px 10px}
-.btn-dl{width:100%;padding:8px;background:#1a1a1a;color:#777;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border:1px solid #222;border-radius:6px;cursor:pointer}
-.btn-dl:hover{background:#222;color:#fff}
+  .slide-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: #0e0e0e; border-radius: 12px; border: 1px solid #1a1a1a; overflow: hidden; }
+  .card-lbl { padding: 8px 12px 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #333; }
+  .card-frame { width: 100%; aspect-ratio: 1/1; overflow: hidden; position: relative; }
+  .card-frame .t { width: 1080px; height: 1080px; transform-origin: top left; position: absolute; top: 0; left: 0; }
+  .card-act { padding: 8px 10px; }
+  .btn-dl { width: 100%; padding: 8px; background: #1a1a1a; color: #777; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border: 1px solid #222; border-radius: 6px; cursor: pointer; }
+  .btn-dl:hover { background: #222; color: #fff; }
 
-#statusBar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,.95);border-top:1px solid #222;padding:12px 24px;text-align:center;font-size:13px;color:#888;z-index:999;display:none;backdrop-filter:blur(8px)}
-#statusBar.on{display:block}
-.pbar{width:300px;height:4px;background:#1a1a1a;border-radius:2px;margin:6px auto 0;overflow:hidden}
-.pbar .fill{height:100%;background:#4ade80;border-radius:2px;transition:width .3s}
+  #statusBar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,10,10,.95); border-top: 1px solid #222; padding: 12px 24px; text-align: center; font-size: 13px; color: #888; z-index: 999; display: none; backdrop-filter: blur(8px); }
+  #statusBar.on { display: block; }
+  .pbar { width: 300px; height: 4px; background: #1a1a1a; border-radius: 2px; margin: 6px auto 0; overflow: hidden; }
+  .pbar .fill { height: 100%; background: #4ade80; border-radius: 2px; transition: width .3s; }
 
-/* ============ TEMPLATE STYLES AT 1080x1080 ============ */
-.dots{display:flex;gap:14px;align-items:center}
-.dots i{display:block;width:22px;height:22px;border-radius:50%;background:#2a2a2a;font-style:normal}
-.dots i.a{background:#4ade80;width:64px;border-radius:11px}
+  /* ============ ILLUSTRATION HELPERS ============ */
+  .illus { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; }
+  .bubble { position: absolute; border-radius: 28px 28px 28px 8px; }
+  .dot { position: absolute; border-radius: 50%; }
 
-.t-cc{background:linear-gradient(160deg,#0d1f0d 0%,#0a0a0a 40%,#091a09 100%);display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;font-family:'Inter',sans-serif}
-.t-cc .row-top{display:flex;justify-content:space-between;align-items:flex-start}
-.t-cc .logo{width:120px;height:120px;object-fit:contain}
-.t-cc .pill{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#4ade80;background:rgba(74,222,128,.1);padding:16px 40px;border-radius:100px;border:2px solid rgba(74,222,128,.15)}
-.t-cc .title{font-size:86px;font-weight:900;line-height:1.08;letter-spacing:-2px;color:#fff;max-width:92%}
-.t-cc .title .g{color:#4ade80}
-.t-cc .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
-.t-cc .tag{font-size:28px;font-weight:600;text-transform:uppercase;letter-spacing:4px;color:#555}
+  /* ============ CAROUSEL DOTS ============ */
+  .dots { display: flex; gap: 14px; align-items: center; }
+  .dots i { display: block; width: 22px; height: 22px; border-radius: 50%; background: #2a2a2a; font-style: normal; }
+  .dots i.a { background: #4ade80; width: 64px; border-radius: 11px; }
+  .dots.dk i { background: #ddd; }
+  .dots.dk i.a { background: #4ade80; }
 
-.t-cn{background:#111;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;position:relative;font-family:'Inter',sans-serif}
-.t-cn .sn{position:absolute;top:60px;right:85px;font-size:200px;font-weight:900;color:#1a1a1a;line-height:1}
-.t-cn .bar{width:110px;height:7px;background:#4ade80;border-radius:4px;margin-bottom:50px}
-.t-cn .ct{font-size:60px;font-weight:800;line-height:1.22;color:#fff;margin-bottom:36px;max-width:82%;position:relative;z-index:1}
-.t-cn .cb{font-size:38px;line-height:1.65;color:#888;max-width:90%;position:relative;z-index:1}
-.t-cn .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
-.t-cn .cta{font-size:30px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#4ade80}
+  /* ============ TEMPLATE: CAROUSEL COVER ============ */
+  .t-cc {
+    background: linear-gradient(160deg, #0d1f0d 0%, #080c08 40%, #0a0a0a 100%);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 90px 100px; font-family: 'Inter', sans-serif;
+    position: relative; overflow: hidden;
+  }
+  .t-cc .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .t-cc .logo { width: 120px; height: 120px; object-fit: contain; }
+  .t-cc .pill { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #4ade80; background: rgba(74,222,128,.1); padding: 16px 40px; border-radius: 100px; border: 2px solid rgba(74,222,128,.15); }
+  .t-cc .title { font-size: 86px; font-weight: 900; line-height: 1.08; letter-spacing: -2px; color: #fff; max-width: 80%; position: relative; z-index: 2; }
+  .t-cc .title .g { color: #4ade80; }
+  .t-cc .row-bot { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 2; }
+  .t-cc .tag { font-size: 28px; font-weight: 600; text-transform: uppercase; letter-spacing: 4px; color: #555; }
 
-.t-cx{background:linear-gradient(160deg,#14532d 0%,#0a0a0a 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px;gap:44px;font-family:'Inter',sans-serif}
-.t-cx .logo{width:150px;height:150px;object-fit:contain}
-.t-cx .h{font-size:76px;font-weight:900;line-height:1.12;letter-spacing:-2px;color:#fff}
-.t-cx .sub{font-size:38px;color:#888;line-height:1.55;max-width:720px}
-.t-cx .btn{display:inline-block;padding:36px 90px;background:#4ade80;color:#0a0a0a;font-size:34px;font-weight:800;text-transform:uppercase;letter-spacing:2px;border-radius:100px}
-.t-cx .hdl{font-size:30px;color:#444;letter-spacing:1px}
+  .t-cc .illus .bubble.b1 { width: 280px; height: 100px; background: rgba(74,222,128,.12); border: 2px solid rgba(74,222,128,.08); right: 60px; bottom: 340px; }
+  .t-cc .illus .bubble.b2 { width: 220px; height: 85px; background: rgba(134,239,172,.08); border: 2px solid rgba(134,239,172,.06); right: 120px; bottom: 460px; opacity: .7; }
+  .t-cc .illus .bubble.b3 { width: 180px; height: 70px; background: rgba(187,247,208,.05); border: 2px solid rgba(187,247,208,.04); right: 80px; bottom: 570px; opacity: .35; }
+  .t-cc .illus .dot.d1 { width: 12px; height: 12px; background: #4ade80; right: 200px; bottom: 300px; opacity: .5; }
+  .t-cc .illus .dot.d2 { width: 8px; height: 8px; background: #86efac; right: 100px; bottom: 650px; opacity: .3; }
+  .t-cc .illus .dot.d3 { width: 16px; height: 16px; background: #4ade80; right: 340px; bottom: 500px; opacity: .15; }
+  .t-cc .illus .typing { position: absolute; display: flex; gap: 10px; right: 100px; bottom: 365px; }
+  .t-cc .illus .typing span { display: block; width: 16px; height: 16px; border-radius: 50%; background: rgba(74,222,128,.35); }
 
-.t-sd{background:linear-gradient(160deg,#0f0f0f 0%,#111 50%,#0d1a0d 100%);border:2px solid #1a1a1a;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;font-family:'Inter',sans-serif}
-.t-sd .row-top{display:flex;justify-content:space-between;align-items:flex-start}
-.t-sd .logo{width:110px;height:110px;object-fit:contain}
-.t-sd .pill{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#60a5fa;background:rgba(96,165,250,.08);padding:16px 40px;border-radius:100px;border:2px solid rgba(96,165,250,.12)}
-.t-sd .mid{text-align:center;padding:0 40px}
-.t-sd .ring{width:200px;height:200px;border-radius:50%;background:rgba(96,165,250,.08);border:2px solid rgba(96,165,250,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 48px;font-size:88px;line-height:1}
-.t-sd .hl{font-size:68px;font-weight:900;line-height:1.15;letter-spacing:-1.5px;color:#fff;margin-bottom:28px}
-.t-sd .st{font-size:36px;color:#666;line-height:1.6;max-width:720px;margin:0 auto}
-.t-sd .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
-.t-sd .bn{font-size:32px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:5px}
-.t-sd .hdl{font-size:30px;color:#333}
+  /* ============ TEMPLATE: CAROUSEL CONTENT (Light) ============ */
+  .t-cn {
+    background: #faf8f5;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 90px 100px; position: relative; font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+  .t-cn .sn { position: absolute; top: 60px; right: 85px; font-size: 200px; font-weight: 900; color: #f0eeeb; line-height: 1; }
+  .t-cn .bar { width: 110px; height: 7px; background: #4ade80; border-radius: 4px; margin-bottom: 50px; }
+  .t-cn .ct { font-size: 60px; font-weight: 800; line-height: 1.22; color: #1a1a1a; margin-bottom: 36px; max-width: 82%; position: relative; z-index: 1; }
+  .t-cn .cb { font-size: 38px; line-height: 1.65; color: #777; max-width: 90%; position: relative; z-index: 1; }
+  .t-cn .row-bot { display: flex; justify-content: space-between; align-items: flex-end; }
+  .t-cn .cta { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #16a34a; }
 
-.t-sb{background:#4ade80;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;font-family:'Inter',sans-serif}
-.t-sb .row-top{display:flex;justify-content:space-between;align-items:flex-start}
-.t-sb .logo{width:110px;height:110px;object-fit:contain;filter:brightness(0)}
-.t-sb .pill{font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:#0a0a0a;background:rgba(0,0,0,.1);padding:16px 40px;border-radius:100px}
-.t-sb .mid{padding:0 16px}
-.t-sb .bt{font-size:96px;font-weight:900;line-height:1.04;letter-spacing:-3px;color:#0a0a0a;margin-bottom:36px}
-.t-sb .sp{font-size:38px;font-weight:500;color:rgba(0,0,0,.5);line-height:1.55}
-.t-sb .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
-.t-sb .bn{font-size:32px;font-weight:800;color:rgba(0,0,0,.28);text-transform:uppercase;letter-spacing:5px}
-.t-sb .hdl{font-size:30px;font-weight:700;color:rgba(0,0,0,.28)}
+  /* ============ TEMPLATE: CAROUSEL CTA ============ */
+  .t-cx {
+    background: linear-gradient(160deg, #14532d 0%, #0a0a0a 100%);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 100px; gap: 44px;
+    font-family: 'Inter', sans-serif; position: relative; overflow: hidden;
+  }
+  .t-cx .logo { width: 150px; height: 150px; object-fit: contain; position: relative; z-index: 2; }
+  .t-cx .h { font-size: 76px; font-weight: 900; line-height: 1.12; letter-spacing: -2px; color: #fff; position: relative; z-index: 2; }
+  .t-cx .sub { font-size: 38px; color: #888; line-height: 1.55; max-width: 720px; position: relative; z-index: 2; }
+  .t-cx .btn { display: inline-block; padding: 36px 90px; background: #4ade80; color: #0a0a0a; font-size: 34px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; border-radius: 100px; position: relative; z-index: 2; }
+  .t-cx .hdl { font-size: 30px; color: #444; letter-spacing: 1px; position: relative; z-index: 2; }
 
-.t-qm{background:#0a0a0a;border:2px solid #1a1a1a;display:flex;flex-direction:column;justify-content:space-between;padding:100px 110px;font-family:'Inter',sans-serif}
-.t-qm .row-top{display:flex;justify-content:space-between;align-items:flex-start}
-.t-qm .logo{width:100px;height:100px;object-fit:contain}
-.t-qm .qm{font-size:240px;font-weight:900;color:#1a1a1a;line-height:.65;font-family:'Playfair Display',serif}
-.t-qm .mid{padding:0 16px}
-.t-qm .qt{font-family:'Playfair Display',serif;font-size:76px;font-weight:700;line-height:1.3;color:#fff;letter-spacing:-1px}
-.t-qm .qt em{color:#c084fc;font-style:italic}
-.t-qm .div{width:130px;height:5px;background:#2a2a2a;margin-top:52px;border-radius:3px}
-.t-qm .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
-.t-qm .au{font-size:32px;font-weight:700;text-transform:uppercase;letter-spacing:5px;color:#444}
-.t-qm .tg{font-size:28px;color:#282828;letter-spacing:1px}
+  .t-cx .illus .cg { position: absolute; border-radius: 50%; background: rgba(74,222,128,.04); border: 2px solid rgba(74,222,128,.06); }
+  .t-cx .illus .cg.c1 { width: 500px; height: 500px; top: -80px; left: -120px; }
+  .t-cx .illus .cg.c2 { width: 400px; height: 400px; bottom: -100px; right: -80px; }
+  .t-cx .illus .cg.c3 { width: 200px; height: 200px; top: 60px; right: 100px; opacity: .5; }
 
-.t-qg{background:linear-gradient(160deg,#052e16 0%,#0a0a0a 100%);border:2px solid #14532d;display:flex;flex-direction:column;justify-content:space-between;padding:100px 110px;font-family:'Inter',sans-serif}
-.t-qg .row-top{display:flex;justify-content:space-between;align-items:flex-start}
-.t-qg .logo{width:100px;height:100px;object-fit:contain}
-.t-qg .lbl{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:4px;color:#4ade80}
-.t-qg .mid{text-align:center;padding:0 40px}
-.t-qg .qt{font-family:'Playfair Display',serif;font-size:82px;font-weight:800;line-height:1.22;color:#fff;letter-spacing:-1px;margin-bottom:44px}
-.t-qg .bar{width:110px;height:7px;background:#4ade80;border-radius:4px;margin:0 auto 36px}
-.t-qg .fn{font-size:32px;font-weight:600;color:#4ade80;text-transform:uppercase;letter-spacing:4px}
-.t-qg .row-bot{text-align:center}
-.t-qg .hdl{font-size:28px;color:#282828;letter-spacing:1px}
+  /* ============ TEMPLATE: SINGLE DARK ============ */
+  .t-sd {
+    background: linear-gradient(160deg, #0f0f0f 0%, #111 50%, #0d1a0d 100%);
+    border: 2px solid #1a1a1a;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 90px 100px; font-family: 'Inter', sans-serif;
+    position: relative; overflow: hidden;
+  }
+  .t-sd .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .t-sd .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-sd .pill { font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: #60a5fa; background: rgba(96,165,250,.08); padding: 16px 40px; border-radius: 100px; border: 2px solid rgba(96,165,250,.12); }
+  .t-sd .mid { text-align: center; padding: 0 40px; position: relative; z-index: 2; }
+  .t-sd .hl { font-size: 68px; font-weight: 900; line-height: 1.15; letter-spacing: -1.5px; color: #fff; margin-bottom: 28px; }
+  .t-sd .st { font-size: 36px; color: #666; line-height: 1.6; max-width: 720px; margin: 0 auto; }
+  .t-sd .row-bot { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 2; }
+  .t-sd .bn { font-size: 32px; font-weight: 700; color: #333; text-transform: uppercase; letter-spacing: 5px; }
+  .t-sd .hdl { font-size: 30px; color: #333; }
 
-.t-ep{background:linear-gradient(160deg,#1a0800 0%,#0a0a0a 100%);border:2px solid #2a1a0a;display:flex;flex-direction:column;justify-content:space-between;padding:80px 90px;font-family:'Inter',sans-serif}
-.t-ep .row-top{display:flex;justify-content:space-between;align-items:flex-start}
-.t-ep .logo{width:110px;height:110px;object-fit:contain}
-.t-ep .pill{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#fb923c;background:rgba(251,146,60,.08);padding:16px 40px;border-radius:100px;border:2px solid rgba(251,146,60,.12)}
-.t-ep .qb{padding:0 8px}
-.t-ep .q{font-size:62px;font-weight:900;line-height:1.12;letter-spacing:-1.5px;color:#fff;margin-bottom:40px}
-.t-ep .q .o{color:#fb923c}
-.t-ep .opt{display:flex;align-items:center;gap:28px;padding:28px 36px;border-radius:22px;border:2px solid #222;margin-bottom:16px;background:rgba(255,255,255,.015)}
-.t-ep .ol{width:66px;height:66px;border-radius:50%;background:rgba(251,146,60,.1);color:#fb923c;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;flex-shrink:0}
-.t-ep .ot{font-size:36px;font-weight:600;color:#ccc}
-.t-ep .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
-.t-ep .vc{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#fb923c}
-.t-ep .bn{font-size:28px;color:#282828;letter-spacing:1px}
+  .t-sd .illus .av { position: absolute; border-radius: 50%; }
+  .t-sd .illus .av.a1 { width: 90px; height: 90px; background: #bbf7d0; left: 340px; top: 310px; opacity: .15; }
+  .t-sd .illus .av.a2 { width: 70px; height: 70px; background: #93c5fd; left: 500px; top: 280px; opacity: .12; }
+  .t-sd .illus .av.a3 { width: 80px; height: 80px; background: #fde68a; left: 640px; top: 320px; opacity: .12; }
+  .t-sd .illus .shield { position: absolute; width: 120px; height: 140px; background: rgba(74,222,128,.1); border: 3px solid rgba(74,222,128,.12); left: 475px; top: 225px; border-radius: 60px 60px 60px 60px / 40px 40px 90px 90px; opacity: .4; }
 
-.t-eq{background:#0a0a0a;border:2px solid #1a1a1a;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:90px 100px;font-family:'Inter',sans-serif}
-.t-eq .logo{width:110px;height:110px;object-fit:contain}
-.t-eq .mid{padding:0 40px}
-.t-eq .qi{width:160px;height:160px;border-radius:50%;background:rgba(251,146,60,.08);border:2px solid rgba(251,146,60,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 52px;font-size:80px;font-weight:900;color:#fb923c;font-family:'Playfair Display',serif}
-.t-eq .qt{font-size:70px;font-weight:900;line-height:1.18;letter-spacing:-1.5px;color:#fff;margin-bottom:28px}
-.t-eq .qs{font-size:38px;color:#555;line-height:1.55}
-.t-eq .qs .o{color:#fb923c;font-weight:600}
-.t-eq .bot{display:flex;flex-direction:column;align-items:center;gap:16px}
-.t-eq .cc{font-size:30px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#fb923c}
-.t-eq .hdl{font-size:26px;color:#282828}
+  /* ============ TEMPLATE: SINGLE BOLD ============ */
+  .t-sb {
+    background: #4ade80;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 90px 100px; font-family: 'Inter', sans-serif;
+    position: relative; overflow: hidden;
+  }
+  .t-sb .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .t-sb .logo { width: 110px; height: 110px; object-fit: contain; filter: brightness(0); }
+  .t-sb .pill { font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 4px; color: #0a0a0a; background: rgba(0,0,0,.1); padding: 16px 40px; border-radius: 100px; }
+  .t-sb .mid { padding: 0 16px; position: relative; z-index: 2; }
+  .t-sb .bt { font-size: 96px; font-weight: 900; line-height: 1.04; letter-spacing: -3px; color: #0a0a0a; margin-bottom: 36px; }
+  .t-sb .sp { font-size: 38px; font-weight: 500; color: rgba(0,0,0,.45); line-height: 1.55; }
+  .t-sb .row-bot { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 2; }
+  .t-sb .bn { font-size: 32px; font-weight: 800; color: rgba(0,0,0,.22); text-transform: uppercase; letter-spacing: 5px; }
+  .t-sb .hdl { font-size: 30px; font-weight: 700; color: rgba(0,0,0,.22); }
 
-@media(max-width:768px){.slide-row{grid-template-columns:1fr;max-width:360px;margin:0 auto}.pg-hdr h1{font-size:24px}.day-num{font-size:36px;min-width:50px}}
+  .t-sb .illus .browser { position: absolute; width: 320px; height: 220px; background: rgba(0,0,0,.06); border-radius: 20px; right: 60px; top: 260px; border: 3px solid rgba(0,0,0,.06); }
+  .t-sb .illus .browser-bar { position: absolute; width: 280px; height: 22px; background: rgba(0,0,0,.05); border-radius: 11px; right: 80px; top: 285px; }
+  .t-sb .illus .bd { position: absolute; border-radius: 50%; background: rgba(0,0,0,.1); top: 278px; width: 14px; height: 14px; }
+  .t-sb .illus .bd.bd1 { right: 340px; } .t-sb .illus .bd.bd2 { right: 360px; } .t-sb .illus .bd.bd3 { right: 380px; }
+  .t-sb .illus .pp { position: absolute; width: 0; height: 0; border-left: 50px solid rgba(0,0,0,.12); border-top: 25px solid transparent; border-bottom: 25px solid transparent; right: 130px; top: 370px; transform: rotate(-15deg); }
+
+  /* ============ TEMPLATE: QUOTE MINIMAL ============ */
+  .t-qm {
+    background: #0a0a0a; border: 2px solid #1a1a1a;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 100px 110px; font-family: 'Inter', sans-serif;
+    position: relative; overflow: hidden;
+  }
+  .t-qm .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .t-qm .logo { width: 100px; height: 100px; object-fit: contain; }
+  .t-qm .qm { font-size: 240px; font-weight: 900; color: #1a1a1a; line-height: .65; font-family: 'Playfair Display', serif; }
+  .t-qm .mid { padding: 0 16px; position: relative; z-index: 2; }
+  .t-qm .qt { font-family: 'Playfair Display', serif; font-size: 76px; font-weight: 700; line-height: 1.3; color: #fff; letter-spacing: -1px; }
+  .t-qm .qt em { color: #fbbf24; font-style: italic; }
+  .t-qm .div { width: 130px; height: 5px; background: #2a2a2a; margin-top: 52px; border-radius: 3px; }
+  .t-qm .row-bot { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 2; }
+  .t-qm .au { font-size: 32px; font-weight: 700; text-transform: uppercase; letter-spacing: 5px; color: #444; }
+  .t-qm .tg { font-size: 28px; color: #282828; letter-spacing: 1px; }
+
+  .t-qm .illus .soft { position: absolute; border-radius: 50%; }
+  .t-qm .illus .soft.s1 { width: 300px; height: 300px; background: rgba(251,191,36,.03); right: -60px; bottom: 100px; }
+  .t-qm .illus .soft.s2 { width: 160px; height: 160px; background: rgba(251,191,36,.02); left: 60px; bottom: 200px; }
+
+  /* ============ TEMPLATE: QUOTE GREEN ============ */
+  .t-qg {
+    background: linear-gradient(160deg, #052e16 0%, #0a0a0a 100%);
+    border: 2px solid #14532d;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 100px 110px; font-family: 'Inter', sans-serif;
+    position: relative; overflow: hidden;
+  }
+  .t-qg .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .t-qg .logo { width: 100px; height: 100px; object-fit: contain; }
+  .t-qg .lbl { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 4px; color: #4ade80; }
+  .t-qg .mid { text-align: center; padding: 0 40px; position: relative; z-index: 2; }
+  .t-qg .qt { font-family: 'Playfair Display', serif; font-size: 82px; font-weight: 800; line-height: 1.22; color: #fff; letter-spacing: -1px; margin-bottom: 44px; }
+  .t-qg .bar { width: 110px; height: 7px; background: #4ade80; border-radius: 4px; margin: 0 auto 36px; }
+  .t-qg .fn { font-size: 32px; font-weight: 600; color: #4ade80; text-transform: uppercase; letter-spacing: 4px; }
+  .t-qg .row-bot { text-align: center; position: relative; z-index: 2; }
+  .t-qg .hdl { font-size: 28px; color: #282828; letter-spacing: 1px; }
+
+  .t-qg .illus .leaf { position: absolute; width: 80px; height: 120px; background: rgba(74,222,128,.06); border-radius: 0 80px 0 80px; border: 2px solid rgba(74,222,128,.06); }
+  .t-qg .illus .leaf.l1 { right: 80px; bottom: 160px; transform: rotate(-25deg); }
+  .t-qg .illus .leaf.l2 { right: 120px; bottom: 220px; transform: rotate(15deg); width: 60px; height: 90px; opacity: .6; }
+  .t-qg .illus .stem { position: absolute; width: 4px; height: 120px; background: rgba(74,222,128,.08); border-radius: 2px; right: 126px; bottom: 80px; transform: rotate(5deg); }
+
+  /* ============ TEMPLATE: ENGAGEMENT POLL ============ */
+  .t-ep {
+    background: linear-gradient(160deg, #1a0800 0%, #0a0a0a 100%);
+    border: 2px solid #2a1a0a;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 80px 90px; font-family: 'Inter', sans-serif;
+    position: relative; overflow: hidden;
+  }
+  .t-ep .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .t-ep .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-ep .pill { font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: #fb923c; background: rgba(251,146,60,.08); padding: 16px 40px; border-radius: 100px; border: 2px solid rgba(251,146,60,.12); }
+  .t-ep .qb { padding: 0 8px; position: relative; z-index: 2; }
+  .t-ep .q { font-size: 62px; font-weight: 900; line-height: 1.12; letter-spacing: -1.5px; color: #fff; margin-bottom: 40px; }
+  .t-ep .q .o { color: #fb923c; }
+  .t-ep .opt { display: flex; align-items: center; gap: 28px; padding: 28px 36px; border-radius: 22px; border: 2px solid #222; margin-bottom: 16px; background: rgba(255,255,255,.015); }
+  .t-ep .ol { width: 66px; height: 66px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; flex-shrink: 0; }
+  .t-ep .ol.oa { background: rgba(251,146,60,.1); color: #fb923c; }
+  .t-ep .ol.ob { background: rgba(96,165,250,.1); color: #60a5fa; }
+  .t-ep .ol.oc { background: rgba(251,191,36,.1); color: #fbbf24; }
+  .t-ep .ol.od { background: rgba(74,222,128,.1); color: #4ade80; }
+  .t-ep .ot { font-size: 36px; font-weight: 600; color: #ccc; }
+  .t-ep .row-bot { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 2; }
+  .t-ep .vc { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #fb923c; }
+  .t-ep .bn { font-size: 28px; color: #282828; letter-spacing: 1px; }
+
+  /* ============ TEMPLATE: ENGAGEMENT QUESTION (Light) ============ */
+  .t-eq {
+    background: #faf8f5; border: 2px solid #eee;
+    display: flex; flex-direction: column; justify-content: space-between;
+    align-items: center; text-align: center; padding: 90px 100px;
+    font-family: 'Inter', sans-serif; position: relative; overflow: hidden;
+  }
+  .t-eq .logo { width: 110px; height: 110px; object-fit: contain; position: relative; z-index: 2; }
+  .t-eq .mid { padding: 0 40px; position: relative; z-index: 2; }
+  .t-eq .qt { font-size: 70px; font-weight: 900; line-height: 1.18; letter-spacing: -1.5px; color: #1a1a1a; margin-bottom: 28px; }
+  .t-eq .qs { font-size: 38px; color: #888; line-height: 1.55; }
+  .t-eq .qs .o { color: #fb923c; font-weight: 600; }
+  .t-eq .bot { display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative; z-index: 2; }
+  .t-eq .cc { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: #fb923c; }
+  .t-eq .hdl { font-size: 26px; color: #bbb; }
+
+  .t-eq .illus .thought { position: absolute; border-radius: 50%; background: rgba(251,146,60,.06); border: 2px solid rgba(251,146,60,.06); }
+  .t-eq .illus .thought.t1 { width: 100px; height: 100px; left: 80px; top: 260px; }
+  .t-eq .illus .thought.t2 { width: 50px; height: 50px; left: 60px; top: 380px; }
+  .t-eq .illus .thought.t3 { width: 26px; height: 26px; left: 90px; top: 440px; }
+  .t-eq .illus .thought.t4 { width: 80px; height: 80px; right: 60px; bottom: 300px; }
+  .t-eq .illus .thought.t5 { width: 36px; height: 36px; right: 90px; bottom: 260px; }
+  .t-eq .illus .ph { position: absolute; border-radius: 50%; }
+  .t-eq .illus .ph.p1 { width: 60px; height: 60px; background: rgba(134,239,172,.12); left: 100px; bottom: 140px; }
+  .t-eq .illus .ph.p2 { width: 50px; height: 50px; background: rgba(147,197,253,.12); right: 120px; bottom: 160px; }
+
+  @media (max-width: 768px) {
+    .slide-row { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+    .pg-hdr h1 { font-size: 24px; }
+    .day-num { font-size: 36px; min-width: 50px; }
+  }
 </style>
 </head>
 <body>
@@ -183,241 +300,281 @@ body{font-family:'Inter',sans-serif;background:#050505;color:#fff;line-height:1.
 <script>
 var W1 = [
   {
-    day:1,time:'Morning',slot:'am',format:'carousel',
-    topic:'Your messages are never really deleted',
-    id:'d1m',fname:'day01-am',tag:'Privacy Series',
-    titleHtml:'Your Messages Are <span class="g">Never Really</span> Deleted',
+    day:1, time:'Morning', slot:'am', format:'carousel',
+    topic:'Your deleted messages aren\u2019t really gone',
+    id:'d1m', fname:'day01-am', tag:'Did You Know?',
+    titleHtml:'Delete a Text? It\u2019s <span class="g">Still Out There.</span>',
     slides:[
-      {title:'The "Delete" Button Is Cosmetic',body:'When you delete a message, it vanishes from your screen. But on the company\u2019s servers, it persists. Cloud backups, compliance archives, and data warehouses all retain copies of what you thought was gone.'},
-      {title:'Servers Remember Everything',body:'Major platforms store messages for years \u2014 sometimes indefinitely. Even end-to-end encrypted apps retain metadata: who you talked to, when, and how often. Deletion is an illusion of control.'},
-      {title:'Your Data Has a Second Life',body:'Deleted messages resurface in data breaches, legal subpoenas, and internal analytics. Once sent, you lose control. The only truly deleted message is one that was never stored.'}
+      {title:'That "Delete" Button Is Just for Show', body:'You tap delete and it vanishes from your screen. But behind the scenes? Your message is still sitting on servers, cloud backups, and company databases. Out of sight, not out of existence.'},
+      {title:'Servers Have a Long Memory', body:'Most chat apps keep your messages for years \u2014 some forever. Even if you can\u2019t see them anymore, the platform can. And so can anyone who gets access to that data.'},
+      {title:'Deleted Messages Have a Way of Coming Back', body:'Data leaks, legal requests, old backups \u2014 your "deleted" words can resurface when you least expect it. The only safe message is one that was never stored.'}
     ],
-    ctaHead:'Take Back Your Privacy',
-    ctaSub:'Manonym messages self-destruct. No accounts, no tracking, no trace left behind.'
+    ctaHead:'Chat Without the Worry',
+    ctaSub:'On Manonym, messages disappear for real. No servers. No backups. No surprises.'
   },
   {
-    day:1,time:'Afternoon',slot:'pm',format:'carousel',
-    topic:'Apps that read your private conversations',
-    id:'d1a',fname:'day01-pm',tag:'Data Awareness',
-    titleHtml:'Apps That Read Your <span class="g">Private Conversations</span>',
+    day:1, time:'Afternoon', slot:'pm', format:'carousel',
+    topic:'Your chat app might be reading along',
+    id:'d1a', fname:'day01-pm', tag:'Think About It',
+    titleHtml:'Your Chat App Is <span class="g">Reading Along</span>',
     slides:[
-      {title:'Your Messages Fuel the Ad Machine',body:'Popular messaging platforms scan your conversations to serve targeted ads. Words you type in private chats directly influence the ads you see minutes later. Your inbox is not private \u2014 it\u2019s inventory.'},
-      {title:'AI Is Trained on Your Chats',body:'Tech companies use billions of private messages to train AI models. Your conversations become training data \u2014 anonymized in theory, identifiable in practice. Your words teach machines without your consent.'},
-      {title:'Shared With Hundreds of Partners',body:'Most messaging apps share data with third-party partners \u2014 advertisers, analytics firms, and data brokers. Your private words travel further than you ever intended or agreed to.'}
+      {title:'Ever Talk About Something, Then See an Ad for It?', body:'That\u2019s not a coincidence. Many messaging apps scan your conversations to serve you targeted ads. Your private chat is basically a shopping list for advertisers.'},
+      {title:'Your Conversations Train AI Models', body:'Those messages you thought were private? Tech companies use billions of them to teach AI. Your words become training data \u2014 without you ever knowing.'},
+      {title:'Your Words Travel Further Than You Think', body:'Advertisers, data brokers, analytics companies \u2014 your private messages get shared with more people than you\u2019d ever be comfortable with.'}
     ],
-    ctaHead:'Stop Being the Product',
-    ctaSub:'With Manonym, your conversations are never scanned, analyzed, or monetized. Ever.'
+    ctaHead:'Your Chats Should Be Yours',
+    ctaSub:'Manonym never scans, analyzes, or monetizes your conversations. Period.'
   },
   {
-    day:1,time:'Evening',slot:'eve',format:'quote',variant:'green',
-    topic:'Founder note: why privacy matters now',
-    id:'d1e',fname:'day01-eve',
+    day:1, time:'Evening', slot:'eve', format:'quote', variant:'green',
+    topic:'Why privacy matters now',
+    id:'d1e', fname:'day01-eve',
     label:'Founder Note',
-    quoteText:'Privacy matters now because the cost of losing it has never been higher.',
+    quoteText:'Privacy isn\u2019t about hiding. It\u2019s about choosing who gets to listen.',
     attribution:'Manonym Team'
   },
   {
-    day:2,time:'Morning',slot:'am',format:'carousel',
-    topic:'What happens to your chat data after you hit send',
-    id:'d2m',fname:'day02-am',tag:'Behind the Scenes',
-    titleHtml:'What Happens to Your Data <span class="g">After You Hit Send</span>',
+    day:2, time:'Morning', slot:'am', format:'carousel',
+    topic:'Where your message goes after you hit send',
+    id:'d2m', fname:'day02-am', tag:'Behind the Scenes',
+    titleHtml:'Where Does Your Message Go <span class="g">After You Hit Send?</span>',
     slides:[
-      {title:'Step 1: Your Message Hits a Server',body:'The moment you press send, your message travels to the platform\u2019s server. Even with encryption, the server logs the sender, recipient, timestamp, and often the message content itself.'},
-      {title:'Step 2: Stored, Indexed, Analyzed',body:'Your message is saved in a database, indexed for search, and linked to your profile. This enables features like search and backup \u2014 but it also means your words are permanently recorded.'},
-      {title:'Step 3: Metadata Tells the Full Story',body:'Even when content is encrypted, metadata reveals who you talk to, how often, your location, and activity patterns. Metadata alone can reconstruct your entire social network.'}
+      {title:'First Stop: A Company Server', body:'The moment you press send, your message lands on the app\u2019s server. It gets logged \u2014 who sent it, who received it, exactly when, and often the message itself.'},
+      {title:'Then It Gets Stored. And Stored. And Stored.', body:'Your message is saved in a database, linked to your profile, and backed up. That\u2019s great for the app\u2019s search feature. Not so great for your privacy.'},
+      {title:'Even the Stuff Around It Tells Your Story', body:'Who you talk to, how often, what time \u2014 this metadata alone can paint a complete picture of your life. No message content needed.'}
     ],
-    ctaHead:'Your Words. Your Control.',
-    ctaSub:'Manonym stores nothing. Messages self-destruct. No servers, no archives, no risk.'
+    ctaHead:'What If Messages Just... Disappeared?',
+    ctaSub:'Manonym stores nothing. Your messages self-destruct. No servers, no trail.'
   },
   {
-    day:2,time:'Afternoon',slot:'pm',format:'carousel',
-    topic:'Screenshots: the betrayal no one talks about',
-    id:'d2a',fname:'day02-pm',tag:'Trust & Safety',
-    titleHtml:'Screenshots: The <span class="g">Betrayal</span> No One Talks About',
+    day:2, time:'Afternoon', slot:'pm', format:'carousel',
+    topic:'One screenshot can change everything',
+    id:'d2a', fname:'day02-pm', tag:'Real Talk',
+    titleHtml:'One Screenshot Can <span class="g">Change Everything</span>',
     slides:[
-      {title:'One Screenshot Changes Everything',body:'A single screenshot of a private conversation can end friendships, destroy careers, and ruin reputations. Yet most messaging apps do absolutely nothing to prevent it from happening.'},
-      {title:'No Warning. No Protection. No Control.',body:'Most platforms don\u2019t notify you when someone screenshots your messages. You have zero control over what happens to your words once they appear on someone else\u2019s screen.'},
-      {title:'Privacy Without Screenshot Protection Is Incomplete',body:'True privacy means your words stay between you and the recipient. Without screenshot blocking, every message is one tap away from being shared with the entire world.'}
+      {title:'A Private Moment, Captured in One Tap', body:'A single screenshot of a private conversation can end friendships, damage careers, and follow you forever. And most apps do absolutely nothing to stop it.'},
+      {title:'No Warning. No Heads Up. Nothing.', body:'Most platforms don\u2019t even tell you when someone screenshots your messages. You have zero control over what happens to your words on their screen.'},
+      {title:'Real Privacy Means Your Words Can\u2019t Be Captured', body:'If someone can screenshot your chat and send it to anyone, is it really private? True privacy means your words stay between you and the person you\u2019re talking to.'}
     ],
     ctaHead:'Screenshots? Blocked.',
-    ctaSub:'Manonym blocks screenshots by default. Your private words stay private. Always.'
+    ctaSub:'Manonym blocks screenshots by default. Your private words stay private.'
   },
   {
-    day:2,time:'Evening',slot:'eve',format:'engagement',variant:'question',
-    topic:'Has a private message ever been shared without your consent?',
-    id:'d2e',fname:'day02-eve',
-    questionText:'Has a private message ever been shared without your consent?',
-    subHtml:'Tell your story below. <span class="o">You are not alone.</span>'
+    day:2, time:'Evening', slot:'eve', format:'engagement', variant:'question',
+    topic:'Has someone ever screenshot your private chat?',
+    id:'d2e', fname:'day02-eve',
+    questionText:'Has someone ever screenshot your private chat?',
+    subHtml:'We\u2019ve all been there. <span class="o">Share your story below.</span>'
   },
   {
-    day:3,time:'Morning',slot:'am',format:'carousel',
-    topic:'Why "delete for everyone" is a lie',
-    id:'d3m',fname:'day03-am',tag:'Myth Busted',
-    titleHtml:'Why "Delete for Everyone" Is <span class="g">a Lie</span>',
+    day:3, time:'Morning', slot:'am', format:'carousel',
+    topic:'That "Delete for Everyone" button doesn\u2019t really work',
+    id:'d3m', fname:'day03-am', tag:'Myth Busted',
+    titleHtml:'That "Delete for Everyone" Button? <span class="g">Doesn\u2019t Really Work.</span>',
     slides:[
-      {title:'Hidden, Not Deleted',body:'When you use "delete for everyone," the message disappears from the chat view. But it often remains on the platform\u2019s servers, in cloud backups, and in notification logs on the recipient\u2019s device.'},
-      {title:'The Recipient Already Saw It',body:'There\u2019s a window between sending and deleting where the message is fully visible. Notifications, lock screen previews, and quick readers mean your "deleted" message was likely already consumed.'},
-      {title:'Backups Keep Copies Forever',body:'Cloud backups on Google Drive and iCloud save chat histories independently. Even if a message is deleted from the app, the backup retains the original copy \u2014 indefinitely.'}
+      {title:'Gone From Your Screen. Not From the World.', body:'When you hit "delete for everyone," the message disappears from the chat. But it often stays on the platform\u2019s servers, in cloud backups, and in notification history.'},
+      {title:'They Probably Already Saw It', body:'There\u2019s always a gap between sending and deleting. Lock screen previews, notification banners, quick readers \u2014 your "deleted" message was likely already seen.'},
+      {title:'Cloud Backups Keep Everything', body:'Google Drive, iCloud \u2014 these backups save your chat history separately. Delete a message in the app all you want. The backup still has the original.'}
     ],
-    ctaHead:'Delete Should Mean Delete',
-    ctaSub:'On Manonym, messages truly disappear. No backups, no exceptions, no trace.'
+    ctaHead:'Delete That Actually Means Delete',
+    ctaSub:'On Manonym, messages truly vanish. No backups. No exceptions. No trace.'
   },
   {
-    day:3,time:'Afternoon',slot:'pm',format:'single',variant:'dark',
-    topic:'Your conversations live on company servers forever',
-    id:'d3a',fname:'day03-pm',
-    badge:'Fact',icon:'\u{1F512}',
-    headline:'Your Conversations Live on Company Servers Forever',
-    subtext:'Every message you send is stored, indexed, and archived. Companies keep your words long after you forget them. Your data has no expiration date.'
+    day:3, time:'Afternoon', slot:'pm', format:'single', variant:'dark',
+    topic:'Your old chats are still out there',
+    id:'d3a', fname:'day03-pm',
+    badge:'Did You Know?',
+    headline:'Your Old Chats Are Still Out There',
+    subtext:'Every message you\u2019ve ever sent is stored somewhere. Companies keep your words long after you\u2019ve forgotten them.'
   },
   {
-    day:3,time:'Evening',slot:'eve',format:'quote',variant:'minimal',
-    topic:'Privacy is not secrecy. It is freedom.',
-    id:'d3e',fname:'day03-eve',
-    quoteHtml:'Privacy is not <em>secrecy</em>. It is <em>freedom</em>.',
+    day:3, time:'Evening', slot:'eve', format:'quote', variant:'minimal',
+    topic:'Privacy isn\u2019t about hiding',
+    id:'d3e', fname:'day03-eve',
+    quoteHtml:'Privacy isn\u2019t about having something to <em>hide.</em> It\u2019s about having something to <em>protect.</em>',
     attribution:'Manonym'
   },
   {
-    day:4,time:'Morning',slot:'am',format:'carousel',
-    topic:'The hidden cost of signing up to chat',
-    id:'d4m',fname:'day04-am',tag:'Identity Cost',
-    titleHtml:'The <span class="g">Hidden Cost</span> of Signing Up to Chat',
+    day:4, time:'Morning', slot:'am', format:'carousel',
+    topic:'Why does a chat app need your phone number?',
+    id:'d4m', fname:'day04-am', tag:'Good Question',
+    titleHtml:'Why Does a Chat App <span class="g">Need Your Phone Number?</span>',
     slides:[
-      {title:'Your Identity Is the Entry Fee',body:'Before you send a single message, most apps demand your phone number, email, and real name. This data becomes the foundation of your permanent digital profile across platforms.'},
-      {title:'Every Message Tied to Your Identity',body:'Once verified, every message, reaction, and interaction is permanently linked to your real identity. There is no separation between who you are and what you say.'},
-      {title:'Personal Data Is a Liability',body:'Data collected during sign-up is regularly sold to advertisers, exposed in breaches, and subpoenaed by authorities. The more they know about you, the more you risk.'}
+      {title:'Before You Even Say Hi, They Want Everything', body:'Phone number, email, full name \u2014 all before you send a single message. This info becomes the foundation of a permanent profile that follows you everywhere.'},
+      {title:'Now Everything You Say Is Tied to the Real You', body:'Once you\u2019re verified, every message, every reaction, every group you join is permanently linked to your identity. No separation between who you are and what you say.'},
+      {title:'That Info Gets Used in Ways You Never Agreed To', body:'Sold to advertisers, exposed in data breaches, handed over in legal requests. The more they know about you, the bigger the risk.'}
     ],
-    ctaHead:'No Identity Required',
-    ctaSub:'Manonym works without phone numbers, emails, or names. Just create a room and chat.'
+    ctaHead:'No Sign-Up. No Phone Number. Just Chat.',
+    ctaSub:'Manonym works without phone numbers, emails, or names. Just open a link and talk.'
   },
   {
-    day:4,time:'Afternoon',slot:'pm',format:'carousel',
-    topic:'Phone number, email, name \u2014 why do chat apps need all this?',
-    id:'d4a',fname:'day04-pm',tag:'Data Collection',
-    titleHtml:'Why Do Chat Apps <span class="g">Need All This?</span>',
+    day:4, time:'Afternoon', slot:'pm', format:'carousel',
+    topic:'Do you really need an account just to chat?',
+    id:'d4a', fname:'day04-pm', tag:'Think About It',
+    titleHtml:'Do You Really Need an Account <span class="g">Just to Chat?</span>',
     slides:[
-      {title:'Verification Builds Ad Profiles',body:'Your phone number and email are cross-referenced across platforms to build comprehensive advertising profiles. Chat apps don\u2019t need your identity for messaging \u2014 advertisers need it for targeting.'},
-      {title:'Your Contact List Gets Harvested',body:'When you grant contact access, the app uploads your entire phone book. This maps your social connections, identifies your closest relationships, and feeds the data network.'},
-      {title:'Conversation Needs No Identity',body:'A simple conversation between two people requires no phone number, no email, and no name. The only reason apps collect this data is because it\u2019s valuable \u2014 to them, not to you.'}
+      {title:'Your Phone Number Isn\u2019t for Security', body:'It\u2019s for building an ad profile about you. Your number gets cross-referenced across platforms to figure out exactly who you are and what to sell you.'},
+      {title:'Share Your Contacts? They Upload Everyone.', body:'When you grant contact access, the app uploads your entire phone book. Not just your info \u2014 everyone\u2019s. Your friends didn\u2019t agree to that.'},
+      {title:'A Simple Chat Needs None of This', body:'Two people talking to each other requires zero personal information. The only reason apps collect it is because it\u2019s valuable \u2014 to them, not to you.'}
     ],
-    ctaHead:'Chat Without Giving Yourself Away',
+    ctaHead:'Just Open a Link and Start Talking',
     ctaSub:'Manonym needs nothing from you. No phone. No email. No name. Just a conversation.'
   },
   {
-    day:4,time:'Evening',slot:'eve',format:'engagement',variant:'poll',
-    topic:'Would you use an app that never asks for your identity?',
-    id:'d4e',fname:'day04-eve',
-    questionHtml:'Would you use an app that <span class="o">never asks</span> for your identity?',
+    day:4, time:'Evening', slot:'eve', format:'engagement', variant:'poll',
+    topic:'Would you use a chat app that doesn\u2019t need your number?',
+    id:'d4e', fname:'day04-eve',
+    questionHtml:'Would you use a chat app that <span class="o">doesn\u2019t need your phone number?</span>',
     options:[
-      {letter:'A',text:'Absolutely, sign me up'},
-      {letter:'B',text:'Only for sensitive conversations'},
-      {letter:'C',text:'Not sure, sounds risky'},
-      {letter:'D',text:'I already want one'}
+      {letter:'A', text:'Yes please!'},
+      {letter:'B', text:'Only for private convos'},
+      {letter:'C', text:'Hmm, sounds sketchy'},
+      {letter:'D', text:'Wait, that exists?'}
     ]
   },
   {
-    day:5,time:'Morning',slot:'am',format:'carousel',
-    topic:'Data breaches expose millions of private messages yearly',
-    id:'d5m',fname:'day05-am',tag:'Cybersecurity',
-    titleHtml:'Data Breaches Expose <span class="g">Millions of Private Messages</span> Yearly',
+    day:5, time:'Morning', slot:'am', format:'carousel',
+    topic:'Millions of private chats get leaked every year',
+    id:'d5m', fname:'day05-am', tag:'Scary Stats',
+    titleHtml:'Millions of Private Chats Get <span class="g">Leaked Every Year</span>',
     slides:[
-      {title:'The Numbers Are Staggering',body:'In recent years, billions of records have been exposed in data breaches. Messaging platforms are prime targets because they hold the most intimate data \u2014 your private conversations.'},
-      {title:'If It\u2019s Stored, It Can Be Stolen',body:'Every message a platform stores is a potential target for attackers. Hackers don\u2019t need to break encryption if they can access server databases directly. Storage equals vulnerability.'},
-      {title:'Your Messages Deserve Better',body:'The safest message is one that no longer exists. When messages self-destruct and platforms store nothing, there is nothing to breach, nothing to steal, and nothing to expose.'}
+      {title:'Data Breaches Are Everywhere', body:'Billions of records exposed in recent years alone. Messaging apps are a goldmine for hackers because they hold the most personal thing you have \u2014 your conversations.'},
+      {title:'If It\u2019s Stored, It Can Be Stolen', body:'Every message a platform keeps is a target. Hackers don\u2019t need to break encryption when they can access the database directly. Storage equals risk. Simple as that.'},
+      {title:'The Safest Message Is One That Doesn\u2019t Exist', body:'When messages self-destruct and nothing is stored, there\u2019s nothing to breach, nothing to steal, and nothing that can come back to haunt you.'}
     ],
-    ctaHead:'Nothing to Breach',
-    ctaSub:'When a platform stores nothing, there is nothing to steal. That is Manonym.'
+    ctaHead:'Nothing Stored. Nothing to Steal.',
+    ctaSub:'Manonym stores nothing. No database to hack. No messages to leak.'
   },
   {
-    day:5,time:'Afternoon',slot:'pm',format:'single',variant:'dark',
-    topic:'Your group chat is less private than you think',
-    id:'d5a',fname:'day05-pm',
-    badge:'Feature',icon:'\u{1F512}',
-    headline:'Your Group Chat Is Less Private Than You Think',
-    subtext:'Every member can screenshot, forward, and share. Manonym blocks screenshots by default and messages self-destruct.'
+    day:5, time:'Afternoon', slot:'pm', format:'single', variant:'dark',
+    topic:'Group chats are basically public diaries',
+    id:'d5a', fname:'day05-pm',
+    badge:'Real Talk',
+    headline:'Group Chats Are Basically Public Diaries',
+    subtext:'Anyone in the group can screenshot, forward, and share. Your words aren\u2019t as private as you think.'
   },
   {
-    day:5,time:'Evening',slot:'eve',format:'quote',variant:'green',
-    topic:'What you say in private should stay private',
-    id:'d5e',fname:'day05-eve',
+    day:5, time:'Evening', slot:'eve', format:'quote', variant:'green',
+    topic:'Some conversations are meant to disappear',
+    id:'d5e', fname:'day05-eve',
     label:'Founder Note',
-    quoteText:'What you say in private should stay private.',
+    quoteText:'Some conversations are meant to disappear.',
     attribution:'Manonym Team'
   },
   {
-    day:6,time:'Morning',slot:'am',format:'carousel',
-    topic:'The surveillance economy of messaging apps',
-    id:'d6m',fname:'day06-am',tag:'Surveillance Economy',
-    titleHtml:'The <span class="g">Surveillance Economy</span> of Messaging Apps',
+    day:6, time:'Morning', slot:'am', format:'carousel',
+    topic:'Free chat apps aren\u2019t really free',
+    id:'d6m', fname:'day06-am', tag:'Wake-Up Call',
+    titleHtml:'Free Chat Apps <span class="g">Aren\u2019t Really Free</span>',
     slides:[
-      {title:'Your Messages Power a Billion-Dollar Industry',body:'Every private conversation feeds an advertising machine worth hundreds of billions. Your words, habits, and relationships are analyzed and monetized at an unprecedented scale.'},
-      {title:'Behavioral Predictions From Your Chats',body:'Algorithms analyze your messaging patterns to predict purchases, preferences, and life events. A conversation about moving can trigger targeted ads within hours. You are transparent to the machine.'},
-      {title:'You Are Not the User. You Are the Product.',body:'When a messaging app is free, your data is the payment. Your private conversations subsidize the platform\u2019s revenue. Privacy and their profit model are fundamentally incompatible.'}
+      {title:'Your Conversations Fund a Billion-Dollar Industry', body:'Every private chat you send helps fuel an advertising machine worth hundreds of billions. Your words, habits, and relationships \u2014 all analyzed and monetized.'},
+      {title:'Talk About Moving? Watch for Apartment Ads.', body:'Chat apps analyze your conversations to predict what you\u2019ll buy next. Mention a vacation? A new job? A breakup? Expect targeted ads within hours.'},
+      {title:'If the App Is Free, Your Conversations Are Paying for It', body:'When a messaging app doesn\u2019t charge you, your data is the payment. Your private words are the product. Their profit and your privacy can\u2019t coexist.'}
     ],
-    ctaHead:'End the Surveillance',
-    ctaSub:'Manonym doesn\u2019t track, doesn\u2019t store, doesn\u2019t monetize. Your privacy is not for sale.'
+    ctaHead:'Chat That\u2019s Actually Free',
+    ctaSub:'Manonym doesn\u2019t track, store, or monetize. Your privacy has no price tag.'
   },
   {
-    day:6,time:'Afternoon',slot:'pm',format:'single',variant:'bold',
-    topic:'Metadata: they don\u2019t need your messages to track you',
-    id:'d6a',fname:'day06-pm',
+    day:6, time:'Afternoon', slot:'pm', format:'single', variant:'bold',
+    topic:'They don\u2019t even need to read your messages',
+    id:'d6a', fname:'day06-pm',
     badge:'Fact',
-    headline:'They Don\u2019t Need Your Messages to Track You.',
-    subtext:'Metadata reveals who you talk to, when, how often, and where. Your patterns tell the full story \u2014 no message content required.'
+    headline:'They Don\u2019t Even Need to Read Your Messages.',
+    subtext:'Who you talk to, when, and how often already tells the whole story. Your patterns say more than your words.'
   },
   {
-    day:6,time:'Evening',slot:'eve',format:'engagement',variant:'poll',
-    topic:'Do you read the privacy policy before signing up?',
-    id:'d6e',fname:'day06-eve',
-    questionHtml:'Do you <span class="o">read the privacy policy</span> before signing up?',
+    day:6, time:'Evening', slot:'eve', format:'engagement', variant:'poll',
+    topic:'Be honest \u2014 do you read the privacy policy?',
+    id:'d6e', fname:'day06-eve',
+    questionHtml:'Be honest \u2014 do you <span class="o">read the privacy policy?</span>',
     options:[
-      {letter:'A',text:'Every single time'},
-      {letter:'B',text:'Sometimes, if it\u2019s short'},
-      {letter:'C',text:'Never, way too long'},
-      {letter:'D',text:'Wait, there\u2019s a policy?'}
+      {letter:'A', text:'Every single time (sure you do)'},
+      {letter:'B', text:'Sometimes, if it\u2019s short'},
+      {letter:'C', text:'Never, way too long'},
+      {letter:'D', text:'Wait, there\u2019s a policy?'}
     ]
   },
   {
-    day:7,time:'Morning',slot:'am',format:'carousel',
-    topic:'Weekly problem recap: the state of messaging privacy',
-    id:'d7m',fname:'day07-am',tag:'Week 1 Recap',
-    titleHtml:'The State of <span class="g">Messaging Privacy</span>',
+    day:7, time:'Morning', slot:'am', format:'carousel',
+    topic:'Everything we learned this week about our chats',
+    id:'d7m', fname:'day07-am', tag:'Week 1 Recap',
+    titleHtml:'This Week We Learned Something <span class="g">Scary About Our Chats</span>',
     slides:[
-      {title:'Messages Are Never Truly Deleted',body:'We started the week by exposing the myth of message deletion. Your words persist on servers, in backups, and across data warehouses long after you hit the delete button.'},
-      {title:'Your Identity Is the Price of Admission',body:'Chat apps demand your phone number, email, and name \u2014 not for functionality, but for profit. Your identity is harvested, linked to every message, and monetized from day one.'},
-      {title:'The System Is Broken by Design',body:'Data breaches, screenshots, surveillance capitalism, and metadata tracking all point to one conclusion: current messaging platforms were never designed to protect your privacy.'}
+      {title:'Deleted Messages Aren\u2019t Really Deleted', body:'We kicked off the week by busting the biggest myth in messaging. Your "deleted" words live on in servers, backups, and databases. Out of your hands, but not out of existence.'},
+      {title:'Chat Apps Collect Way More Than They Need', body:'Phone numbers, contact lists, conversation data \u2014 not for your benefit, but for theirs. Your identity is the price of admission, and your words are the product.'},
+      {title:'The System Wasn\u2019t Built to Protect You', body:'Data leaks, screenshots, surveillance ads, metadata tracking \u2014 it all adds up to one thing: current messaging apps were built to profit from you, not protect you.'}
     ],
-    ctaHead:'There Is a Better Way',
-    ctaSub:'Manonym: private conversations with zero footprint. No sign-up. No trace. Just talk.'
+    ctaHead:'There\u2019s a Better Way to Chat',
+    ctaSub:'Manonym: private chats with zero footprint. No sign-up. No trace. Just talk.'
   },
   {
-    day:7,time:'Afternoon',slot:'pm',format:'single',variant:'bold',
-    topic:'There has to be a better way to talk',
-    id:'d7a',fname:'day07-pm',
+    day:7, time:'Afternoon', slot:'pm', format:'single', variant:'bold',
+    topic:'Imagine a chat app that just lets you chat',
+    id:'d7a', fname:'day07-pm',
     badge:'Vision',
-    headline:'There Has to Be a Better Way to Talk.',
-    subtext:'A world where your words stay yours. Where conversations are truly private. Where privacy is the default, not the exception.'
+    headline:'Imagine a Chat App That Just... Lets You Chat.',
+    subtext:'No sign-up. No tracking. No storing your messages. Just a conversation that stays between you.'
   },
   {
-    day:7,time:'Evening',slot:'eve',format:'quote',variant:'minimal',
-    topic:'Reflection: privacy is a right, not a feature',
-    id:'d7e',fname:'day07-eve',
-    quoteHtml:'Privacy is a <em>right</em>, not a <em>feature</em>.',
+    day:7, time:'Evening', slot:'eve', format:'quote', variant:'minimal',
+    topic:'Privacy is a right, not a feature',
+    id:'d7e', fname:'day07-eve',
+    quoteHtml:'Privacy is a <em>right</em>, not a <em>feature.</em>',
     attribution:'Manonym'
   }
 ];
 
+var COLORS = ['oa','ob','oc','od'];
+
 function makeDots(total, active) {
-  var h = '<div class="dots">';
+  var cls = total > 4 ? ' dk' : '';
+  var h = '<div class="dots' + cls + '">';
   for (var i = 0; i < total; i++) h += i === active ? '<i class="a"></i>' : '<i></i>';
   return h + '</div>';
 }
 
+var illusCover = '<div class="illus">'
+  + '<div class="bubble b1"></div><div class="bubble b2"></div><div class="bubble b3"></div>'
+  + '<div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div>'
+  + '<div class="typing"><span></span><span></span><span></span></div>'
+  + '</div>';
+
+var illusCta = '<div class="illus">'
+  + '<div class="cg c1"></div><div class="cg c2"></div><div class="cg c3"></div>'
+  + '</div>';
+
+var illusSingleDark = '<div class="illus">'
+  + '<div class="av a1"></div><div class="av a2"></div><div class="av a3"></div>'
+  + '<div class="shield"></div>'
+  + '</div>';
+
+var illusBold = '<div class="illus">'
+  + '<div class="browser"></div><div class="browser-bar"></div>'
+  + '<div class="bd bd1"></div><div class="bd bd2"></div><div class="bd bd3"></div>'
+  + '<div class="pp"></div>'
+  + '</div>';
+
+var illusQm = '<div class="illus">'
+  + '<div class="soft s1"></div><div class="soft s2"></div>'
+  + '</div>';
+
+var illusQg = '<div class="illus">'
+  + '<div class="leaf l1"></div><div class="leaf l2"></div><div class="stem"></div>'
+  + '</div>';
+
+var illusEq = '<div class="illus">'
+  + '<div class="thought t1"></div><div class="thought t2"></div><div class="thought t3"></div>'
+  + '<div class="thought t4"></div><div class="thought t5"></div>'
+  + '<div class="ph p1"></div><div class="ph p2"></div>'
+  + '</div>';
+
 function renderCarousel(p) {
-  var total = p.slides.length + 1;
+  var total = p.slides.length + 2;
   var h = '';
+
   h += '<div class="card"><div class="card-lbl">Cover</div><div class="card-frame">';
   h += '<div class="t t-cc" id="'+p.id+'-cover">';
+  h += illusCover;
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Swipe \u2192</span></div>';
   h += '<div class="title">'+p.titleHtml+'</div>';
   h += '<div class="row-bot"><span class="tag">'+p.tag+'</span>'+makeDots(total,0)+'</div>';
@@ -440,6 +597,7 @@ function renderCarousel(p) {
 
   h += '<div class="card"><div class="card-lbl">CTA</div><div class="card-frame">';
   h += '<div class="t t-cx" id="'+p.id+'-cta">';
+  h += illusCta;
   h += '<img class="logo" src="manonym.jpg" alt="M">';
   h += '<div class="h">'+p.ctaHead+'</div>';
   h += '<div class="sub">'+p.ctaSub+'</div>';
@@ -454,8 +612,9 @@ function renderCarousel(p) {
 function renderSingleDark(p) {
   var h = '<div class="card"><div class="card-lbl">Single &mdash; Dark</div><div class="card-frame">';
   h += '<div class="t t-sd" id="'+p.id+'">';
+  h += illusSingleDark;
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">'+p.badge+'</span></div>';
-  h += '<div class="mid"><div class="ring">'+p.icon+'</div>';
+  h += '<div class="mid">';
   h += '<div class="hl">'+p.headline+'</div>';
   h += '<div class="st">'+p.subtext+'</div></div>';
   h += '<div class="row-bot"><span class="bn">Manonym</span><span class="hdl">manonym.buzz</span></div>';
@@ -467,6 +626,7 @@ function renderSingleDark(p) {
 function renderSingleBold(p) {
   var h = '<div class="card"><div class="card-lbl">Single &mdash; Bold</div><div class="card-frame">';
   h += '<div class="t t-sb" id="'+p.id+'">';
+  h += illusBold;
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">'+p.badge+'</span></div>';
   h += '<div class="mid"><div class="bt">'+p.headline+'</div>';
   h += '<div class="sp">'+p.subtext+'</div></div>';
@@ -479,6 +639,7 @@ function renderSingleBold(p) {
 function renderQuoteMinimal(p) {
   var h = '<div class="card"><div class="card-lbl">Quote &mdash; Minimal</div><div class="card-frame">';
   h += '<div class="t t-qm" id="'+p.id+'">';
+  h += illusQm;
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="qm">\u201C</span></div>';
   h += '<div class="mid"><div class="qt">'+p.quoteHtml+'</div><div class="div"></div></div>';
   h += '<div class="row-bot"><span class="au">'+p.attribution+'</span><span class="tg">manonym.buzz</span></div>';
@@ -490,6 +651,7 @@ function renderQuoteMinimal(p) {
 function renderQuoteGreen(p) {
   var h = '<div class="card"><div class="card-lbl">Quote &mdash; Green</div><div class="card-frame">';
   h += '<div class="t t-qg" id="'+p.id+'">';
+  h += illusQg;
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="lbl">'+(p.label||'Founder Note')+'</span></div>';
   h += '<div class="mid"><div class="qt">'+p.quoteText+'</div><div class="bar"></div><div class="fn">'+p.attribution+'</div></div>';
   h += '<div class="row-bot"><span class="hdl">manonym.buzz</span></div>';
@@ -504,7 +666,8 @@ function renderEngagementPoll(p) {
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Poll</span></div>';
   h += '<div class="qb"><div class="q">'+p.questionHtml+'</div>';
   for (var i = 0; i < p.options.length; i++) {
-    h += '<div class="opt"><span class="ol">'+p.options[i].letter+'</span><span class="ot">'+p.options[i].text+'</span></div>';
+    var col = COLORS[i] || 'oa';
+    h += '<div class="opt"><span class="ol '+col+'">'+p.options[i].letter+'</span><span class="ot">'+p.options[i].text+'</span></div>';
   }
   h += '</div>';
   h += '<div class="row-bot"><span class="vc">Vote in comments \u2193</span><span class="bn">manonym.buzz</span></div>';
@@ -516,8 +679,9 @@ function renderEngagementPoll(p) {
 function renderEngagementQuestion(p) {
   var h = '<div class="card"><div class="card-lbl">Question</div><div class="card-frame">';
   h += '<div class="t t-eq" id="'+p.id+'">';
+  h += illusEq;
   h += '<img class="logo" src="manonym.jpg" alt="M">';
-  h += '<div class="mid"><div class="qi">?</div>';
+  h += '<div class="mid">';
   h += '<div class="qt">'+p.questionText+'</div>';
   h += '<div class="qs">'+p.subHtml+'</div></div>';
   h += '<div class="bot"><span class="cc">Comment Below \u2193</span><span class="hdl">manonym.buzz</span></div>';
@@ -547,7 +711,6 @@ function fmtBadge(f) {
 function buildPage() {
   var out = '';
   var curDay = 0;
-
   for (var i = 0; i < W1.length; i++) {
     var p = W1[i];
     if (p.day !== curDay) {
@@ -560,7 +723,6 @@ function buildPage() {
       out += '<div class="day-dl"><button class="btn-day" onclick="dlDay('+curDay+')">Download Day '+curDay+'</button></div>';
       out += '</div>';
     }
-
     out += '<div class="post">';
     out += '<div class="post-hdr">';
     out += '<span class="time-badge">'+p.time+'</span>';
@@ -571,7 +733,6 @@ function buildPage() {
     out += '</div>';
   }
   if (curDay > 0) out += '</div>';
-
   document.getElementById('content').innerHTML = out;
   requestAnimationFrame(scaleAll);
 }
@@ -581,16 +742,14 @@ function scaleAll() {
   for (var i = 0; i < frames.length; i++) {
     var tpl = frames[i].querySelector('.t');
     if (!tpl) continue;
-    var w = frames[i].offsetWidth;
-    tpl.style.transform = 'scale('+(w/1080)+')';
+    tpl.style.transform = 'scale('+(frames[i].offsetWidth/1080)+')';
   }
 }
 
 function status(msg, pct) {
-  var bar = document.getElementById('statusBar');
   document.getElementById('statusText').textContent = msg;
   document.getElementById('pbarFill').style.width = (pct||0)+'%';
-  bar.classList.add('on');
+  document.getElementById('statusBar').classList.add('on');
 }
 function statusOff() { document.getElementById('statusBar').classList.remove('on'); }
 
@@ -600,10 +759,10 @@ async function dl(id, name) {
   if (!el) { status('Element not found: '+id, 0); setTimeout(statusOff,2000); return; }
   try {
     var c = await html2canvas(el, {
-      width:1080,height:1080,scale:1,
-      useCORS:true,allowTaint:true,
-      backgroundColor:null,logging:false,
-      onclone:function(doc,clone){clone.style.transform='none';clone.style.position='static';}
+      width:1080, height:1080, scale:1,
+      useCORS:true, allowTaint:true,
+      backgroundColor:null, logging:false,
+      onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='static'; }
     });
     var a = document.createElement('a');
     a.download = name+'.jpg';
@@ -648,16 +807,16 @@ async function dlDay(day) {
     if (!el) continue;
     try {
       var c = await html2canvas(el, {
-        width:1080,height:1080,scale:1,useCORS:true,allowTaint:true,
-        backgroundColor:null,logging:false,
-        onclone:function(doc,clone){clone.style.transform='none';clone.style.position='static';}
+        width:1080, height:1080, scale:1, useCORS:true, allowTaint:true,
+        backgroundColor:null, logging:false,
+        onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='static'; }
       });
       var a = document.createElement('a');
       a.download = list[i][1]+'.jpg';
       a.href = c.toDataURL('image/jpeg',0.95);
       a.click();
     } catch(e) { console.error(e); }
-    await new Promise(function(r){setTimeout(r,500);});
+    await new Promise(function(r){ setTimeout(r,500); });
   }
   status('Day '+day+' complete! '+list.length+' images downloaded.',100);
   setTimeout(statusOff,2500);
@@ -674,16 +833,16 @@ async function dlAll() {
     if (!el) continue;
     try {
       var c = await html2canvas(el, {
-        width:1080,height:1080,scale:1,useCORS:true,allowTaint:true,
-        backgroundColor:null,logging:false,
-        onclone:function(doc,clone){clone.style.transform='none';clone.style.position='static';}
+        width:1080, height:1080, scale:1, useCORS:true, allowTaint:true,
+        backgroundColor:null, logging:false,
+        onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='static'; }
       });
       var a = document.createElement('a');
       a.download = list[i][1]+'.jpg';
       a.href = c.toDataURL('image/jpeg',0.95);
       a.click();
     } catch(e) { console.error(e); }
-    await new Promise(function(r){setTimeout(r,500);});
+    await new Promise(function(r){ setTimeout(r,500); });
   }
   btn.disabled = false;
   btn.textContent = 'Download All 61 Images';
