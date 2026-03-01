@@ -505,15 +505,14 @@ export function HomeScreen() {
 
           <Animated.View entering={FadeInDown.duration(500).delay(500)} ref={joinCardRef} style={styles.card}>
             <Text style={styles.cardTitle}>Join Existing Room</Text>
-            <Text style={styles.label}>Room Code</Text>
+            <Text style={styles.label}>Invite link or room code</Text>
             <TextInput
               style={styles.input}
               value={roomCode}
               onChangeText={setRoomCode}
-              placeholder="Enter 6-digit code"
+              placeholder="Paste invite link or enter code"
               placeholderTextColor="#666"
-              autoCapitalize="characters"
-              maxLength={6}
+              autoCapitalize="none"
               onFocus={handleJoinInputFocus}
             />
             <TouchableOpacity

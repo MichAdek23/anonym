@@ -58,6 +58,8 @@ import {
   ArrowLeft,
   ChevronDown,
   QrCode,
+  Lock,
+  LockOpen,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
@@ -979,15 +981,28 @@ export default function ChatScreen() {
               </View>
             )}
           </View>
-          {timeRemaining && (
-            <Text
-              style={[
-                styles.headerSubtitle,
-                timeRemaining.includes('h') ? {} : styles.headerSubtitleWarning,
-              ]}>
-              Expires in {timeRemaining}
-            </Text>
-          )}
+          <View style={styles.headerSubRow}>
+            {roomKey ? (
+              <View style={styles.encryptedBadge}>
+                <Lock size={10} color="#4CAF50" />
+                <Text style={styles.encryptedText}>Encrypted</Text>
+              </View>
+            ) : (
+              <View style={styles.unencryptedBadge}>
+                <LockOpen size={10} color="#ff9800" />
+                <Text style={styles.unencryptedText}>Not encrypted</Text>
+              </View>
+            )}
+            {timeRemaining ? (
+              <Text
+                style={[
+                  styles.headerSubtitle,
+                  timeRemaining.includes('h') ? {} : styles.headerSubtitleWarning,
+                ]}>
+                {timeRemaining}
+              </Text>
+            ) : null}
+          </View>
         </View>
         {!isDmRoom && (
           <View style={styles.headerActions}>
@@ -1383,10 +1398,35 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#fff',
   },
+  headerSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
+  encryptedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  encryptedText: {
+    fontSize: 10,
+    color: '#4CAF50',
+    fontWeight: '600',
+  },
+  unencryptedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  unencryptedText: {
+    fontSize: 10,
+    color: '#ff9800',
+    fontWeight: '600',
+  },
   headerSubtitle: {
     fontSize: 12,
     color: '#888',
-    marginTop: 2,
   },
   headerSubtitleWarning: {
     color: '#ff9800',
