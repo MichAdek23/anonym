@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manonym Post Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #050505;
+    color: #fff;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  .page-hdr {
+    text-align: center;
+    padding: 56px 24px 40px;
+    border-bottom: 1px solid #1a1a1a;
+    margin-bottom: 48px;
+  }
+
+  .page-hdr h1 {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .page-hdr p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 28px;
+  }
+
+  .btn-all {
+    display: inline-block;
+    padding: 14px 36px;
+    background: #4ade80;
+    color: #0a0a0a;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+  }
+
+  .btn-all:hover { opacity: 0.85; }
+  .btn-all:disabled { opacity: 0.35; cursor: wait; }
+
+  .sec {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px 56px;
+  }
+
+  .sec-hdr {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .badge {
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .b-car { background: #14532d; color: #4ade80; }
+  .b-sgl { background: #172554; color: #60a5fa; }
+  .b-quo { background: #1a0a2e; color: #c084fc; }
+  .b-eng { background: #431407; color: #fb923c; }
+
+  .sec-hdr h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: #0e0e0e;
+    border-radius: 14px;
+    border: 1px solid #1a1a1a;
+    overflow: hidden;
+  }
+
+  .card-lbl {
+    padding: 12px 16px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #444;
+  }
+
+  .card-frame {
+    width: 100%;
+    aspect-ratio: 1/1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-frame .t {
+    width: 1080px;
+    height: 1080px;
+    transform-origin: top left;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .card-act {
+    padding: 10px 14px;
+  }
+
+  .btn-dl {
+    width: 100%;
+    padding: 10px;
+    background: #1a1a1a;
+    color: #aaa;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid #222;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .btn-dl:hover { background: #222; color: #fff; }
+
+  #statusBar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10,10,10,0.95);
+    border-top: 1px solid #222;
+    padding: 12px 24px;
+    text-align: center;
+    font-size: 13px;
+    color: #888;
+    z-index: 999;
+    display: none;
+    backdrop-filter: blur(8px);
+  }
+
+  #statusBar.on { display: block; }
+
+  /* ====================================================================
+     TEMPLATE STYLES — All at 1080x1080
+     ==================================================================== */
+
+  /* --- CAROUSEL COVER --- */
+  .t-cc {
+    background: linear-gradient(160deg, #0d1f0d 0%, #0a0a0a 40%, #091a09 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 90px 100px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-cc .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .t-cc .logo { width: 120px; height: 120px; object-fit: contain; }
+  .t-cc .pill {
+    font-size: 28px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #4ade80;
+    background: rgba(74,222,128,0.1);
+    padding: 16px 40px;
+    border-radius: 100px;
+    border: 2px solid rgba(74,222,128,0.15);
+  }
+  .t-cc .title {
+    font-size: 86px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -2px;
+    color: #fff;
+    max-width: 92%;
+  }
+  .t-cc .title .g { color: #4ade80; }
+  .t-cc .row-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .t-cc .tag {
+    font-size: 28px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: #555;
+  }
+  .dots {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .dots i {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2a2a2a;
+    font-style: normal;
+  }
+  .dots i.a {
+    background: #4ade80;
+    width: 64px;
+    border-radius: 11px;
+  }
+  .dots.or i.a { background: #fb923c; }
+
+  /* --- CAROUSEL CONTENT --- */
+  .t-cn {
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 90px 100px;
+    position: relative;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-cn .sn {
+    position: absolute;
+    top: 60px;
+    right: 85px;
+    font-size: 200px;
+    font-weight: 900;
+    color: #1a1a1a;
+    line-height: 1;
+  }
+  .t-cn .bar {
+    width: 110px;
+    height: 7px;
+    background: #4ade80;
+    border-radius: 4px;
+    margin-bottom: 50px;
+  }
+  .t-cn .ct {
+    font-size: 60px;
+    font-weight: 800;
+    line-height: 1.22;
+    color: #fff;
+    margin-bottom: 36px;
+    max-width: 82%;
+    position: relative;
+    z-index: 1;
+  }
+  .t-cn .cb {
+    font-size: 38px;
+    line-height: 1.65;
+    color: #888;
+    max-width: 90%;
+    position: relative;
+    z-index: 1;
+  }
+  .t-cn .row-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .t-cn .cta {
+    font-size: 30px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #4ade80;
+  }
+
+  /* --- CAROUSEL CTA --- */
+  .t-cx {
+    background: linear-gradient(160deg, #14532d 0%, #0a0a0a 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 100px;
+    gap: 44px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-cx .logo { width: 150px; height: 150px; object-fit: contain; }
+  .t-cx .h {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -2px;
+    color: #fff;
+  }
+  .t-cx .sub {
+    font-size: 38px;
+    color: #888;
+    line-height: 1.55;
+    max-width: 720px;
+  }
+  .t-cx .btn {
+    display: inline-block;
+    padding: 36px 90px;
+    background: #4ade80;
+    color: #0a0a0a;
+    font-size: 34px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: 100px;
+  }
+  .t-cx .hdl {
+    font-size: 30px;
+    color: #444;
+    letter-spacing: 1px;
+  }
+
+  /* --- SINGLE DARK --- */
+  .t-sd {
+    background: linear-gradient(160deg, #0f0f0f 0%, #111 50%, #0d1a0d 100%);
+    border: 2px solid #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 90px 100px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-sd .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .t-sd .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-sd .pill {
+    font-size: 26px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #60a5fa;
+    background: rgba(96,165,250,0.08);
+    padding: 16px 40px;
+    border-radius: 100px;
+    border: 2px solid rgba(96,165,250,0.12);
+  }
+  .t-sd .mid {
+    text-align: center;
+    padding: 0 40px;
+  }
+  .t-sd .ring {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(96,165,250,0.08);
+    border: 2px solid rgba(96,165,250,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 48px;
+    font-size: 88px;
+    line-height: 1;
+  }
+  .t-sd .hl {
+    font-size: 68px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    color: #fff;
+    margin-bottom: 28px;
+  }
+  .t-sd .st {
+    font-size: 36px;
+    color: #666;
+    line-height: 1.6;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .t-sd .row-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .t-sd .bn {
+    font-size: 32px;
+    font-weight: 700;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+  }
+  .t-sd .hdl { font-size: 30px; color: #333; }
+
+  /* --- SINGLE BOLD --- */
+  .t-sb {
+    background: #4ade80;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 90px 100px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-sb .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .t-sb .logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    filter: brightness(0);
+  }
+  .t-sb .pill {
+    font-size: 26px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: #0a0a0a;
+    background: rgba(0,0,0,0.1);
+    padding: 16px 40px;
+    border-radius: 100px;
+  }
+  .t-sb .mid { padding: 0 16px; }
+  .t-sb .bt {
+    font-size: 96px;
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -3px;
+    color: #0a0a0a;
+    margin-bottom: 36px;
+  }
+  .t-sb .sp {
+    font-size: 38px;
+    font-weight: 500;
+    color: rgba(0,0,0,0.5);
+    line-height: 1.55;
+  }
+  .t-sb .row-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .t-sb .bn {
+    font-size: 32px;
+    font-weight: 800;
+    color: rgba(0,0,0,0.28);
+    text-transform: uppercase;
+    letter-spacing: 5px;
+  }
+  .t-sb .hdl {
+    font-size: 30px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.28);
+  }
+
+  /* --- QUOTE MINIMAL --- */
+  .t-qm {
+    background: #0a0a0a;
+    border: 2px solid #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 100px 110px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-qm .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .t-qm .logo { width: 100px; height: 100px; object-fit: contain; }
+  .t-qm .qm {
+    font-size: 240px;
+    font-weight: 900;
+    color: #1a1a1a;
+    line-height: 0.65;
+    font-family: 'Playfair Display', serif;
+  }
+  .t-qm .mid { padding: 0 16px; }
+  .t-qm .qt {
+    font-family: 'Playfair Display', serif;
+    font-size: 76px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff;
+    letter-spacing: -1px;
+  }
+  .t-qm .qt em {
+    color: #c084fc;
+    font-style: italic;
+  }
+  .t-qm .div {
+    width: 130px;
+    height: 5px;
+    background: #2a2a2a;
+    margin-top: 52px;
+    border-radius: 3px;
+  }
+  .t-qm .row-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .t-qm .au {
+    font-size: 32px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    color: #444;
+  }
+  .t-qm .tg {
+    font-size: 28px;
+    color: #282828;
+    letter-spacing: 1px;
+  }
+
+  /* --- QUOTE GREEN --- */
+  .t-qg {
+    background: linear-gradient(160deg, #052e16 0%, #0a0a0a 100%);
+    border: 2px solid #14532d;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 100px 110px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-qg .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .t-qg .logo { width: 100px; height: 100px; object-fit: contain; }
+  .t-qg .lbl {
+    font-size: 28px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: #4ade80;
+  }
+  .t-qg .mid {
+    text-align: center;
+    padding: 0 40px;
+  }
+  .t-qg .qt {
+    font-family: 'Playfair Display', serif;
+    font-size: 82px;
+    font-weight: 800;
+    line-height: 1.22;
+    color: #fff;
+    letter-spacing: -1px;
+    margin-bottom: 44px;
+  }
+  .t-qg .bar {
+    width: 110px;
+    height: 7px;
+    background: #4ade80;
+    border-radius: 4px;
+    margin: 0 auto 36px;
+  }
+  .t-qg .fn {
+    font-size: 32px;
+    font-weight: 600;
+    color: #4ade80;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+  }
+  .t-qg .row-bot {
+    text-align: center;
+  }
+  .t-qg .hdl {
+    font-size: 28px;
+    color: #282828;
+    letter-spacing: 1px;
+  }
+
+  /* --- ENGAGEMENT POLL --- */
+  .t-ep {
+    background: linear-gradient(160deg, #1a0800 0%, #0a0a0a 100%);
+    border: 2px solid #2a1a0a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 80px 90px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-ep .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .t-ep .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-ep .pill {
+    font-size: 26px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #fb923c;
+    background: rgba(251,146,60,0.08);
+    padding: 16px 40px;
+    border-radius: 100px;
+    border: 2px solid rgba(251,146,60,0.12);
+  }
+  .t-ep .qb { padding: 0 8px; }
+  .t-ep .q {
+    font-size: 66px;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    color: #fff;
+    margin-bottom: 44px;
+  }
+  .t-ep .q .o { color: #fb923c; }
+  .t-ep .opt {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 28px 36px;
+    border-radius: 22px;
+    border: 2px solid #222;
+    margin-bottom: 16px;
+    background: rgba(255,255,255,0.015);
+  }
+  .t-ep .ol {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: rgba(251,146,60,0.1);
+    color: #fb923c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .t-ep .ot {
+    font-size: 36px;
+    font-weight: 600;
+    color: #ccc;
+  }
+  .t-ep .row-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .t-ep .vc {
+    font-size: 28px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #fb923c;
+  }
+  .t-ep .bn {
+    font-size: 28px;
+    color: #282828;
+    letter-spacing: 1px;
+  }
+
+  /* --- ENGAGEMENT QUESTION --- */
+  .t-eq {
+    background: #0a0a0a;
+    border: 2px solid #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding: 90px 100px;
+    font-family: 'Inter', sans-serif;
+  }
+  .t-eq .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-eq .mid { padding: 0 40px; }
+  .t-eq .qi {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(251,146,60,0.08);
+    border: 2px solid rgba(251,146,60,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 52px;
+    font-size: 80px;
+    font-weight: 900;
+    color: #fb923c;
+    font-family: 'Playfair Display', serif;
+  }
+  .t-eq .qt {
+    font-size: 70px;
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: -1.5px;
+    color: #fff;
+    margin-bottom: 28px;
+  }
+  .t-eq .qs {
+    font-size: 38px;
+    color: #555;
+    line-height: 1.55;
+  }
+  .t-eq .qs .o {
+    color: #fb923c;
+    font-weight: 600;
+  }
+  .t-eq .bot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .t-eq .cc {
+    font-size: 30px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #fb923c;
+  }
+  .t-eq .hdl {
+    font-size: 26px;
+    color: #282828;
+  }
+
+  @media (max-width: 768px) {
+    .tpl-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+    .page-hdr h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-hdr">
+  <h1>Manonym Post Generator</h1>
+  <p>All 9 template designs at 1080 x 1080. Click to download as JPEG.</p>
+  <button class="btn-all" id="btnAll" onclick="dlAll()">Download All 9 Templates</button>
+</div>
+
+<!-- ===== CAROUSEL ===== -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="badge b-car">Carousel</span>
+    <h2>Carousel Post</h2>
+  </div>
+  <div class="tpl-grid">
+
+    <div class="card">
+      <div class="card-lbl">Slide 1 &mdash; Cover</div>
+      <div class="card-frame" id="f-cc">
+        <div class="t t-cc" id="t-cc">
+          <div class="row-top">
+            <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+            <span class="pill">Swipe &rarr;</span>
+          </div>
+          <div class="title">Your Messages Are <span class="g">Never Really</span> Deleted</div>
+          <div class="row-bot">
+            <span class="tag">Privacy Series</span>
+            <div class="dots"><i class="a"></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-cc','carousel-cover')">Download JPEG</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-lbl">Slides 2-4 &mdash; Content</div>
+      <div class="card-frame" id="f-cn">
+        <div class="t t-cn" id="t-cn">
+          <div class="sn">02</div>
+          <div>
+            <div class="bar"></div>
+            <div class="ct">When you tap "delete," the message stays on servers</div>
+            <div class="cb">Most messaging apps retain your data even after deletion. Companies use this data for advertising, analytics, and legal compliance. Your "private" conversations live on indefinitely.</div>
+          </div>
+          <div class="row-bot">
+            <span class="cta">Keep swiping &rarr;</span>
+            <div class="dots"><i></i><i class="a"></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-cn','carousel-content')">Download JPEG</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-lbl">Final Slide &mdash; CTA</div>
+      <div class="card-frame" id="f-cx">
+        <div class="t t-cx" id="t-cx">
+          <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+          <div class="h">Take Back Your Privacy</div>
+          <div class="sub">Manonym messages self-destruct. No accounts, no tracking, no trace left behind.</div>
+          <div class="btn">Try Manonym Free</div>
+          <span class="hdl">manonym.buzz</span>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-cx','carousel-cta')">Download JPEG</button></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SINGLE ===== -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="badge b-sgl">Single</span>
+    <h2>Single Post</h2>
+  </div>
+  <div class="tpl-grid">
+
+    <div class="card">
+      <div class="card-lbl">Variant A &mdash; Dark</div>
+      <div class="card-frame" id="f-sd">
+        <div class="t t-sd" id="t-sd">
+          <div class="row-top">
+            <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+            <span class="pill">Feature</span>
+          </div>
+          <div class="mid">
+            <div class="ring">&#128274;</div>
+            <div class="hl">Your Group Chat Is Less Private Than You Think</div>
+            <div class="st">Every member can screenshot, forward, and share. Manonym blocks screenshots by default.</div>
+          </div>
+          <div class="row-bot">
+            <span class="bn">Manonym</span>
+            <span class="hdl">manonym.buzz</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-sd','single-dark')">Download JPEG</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-lbl">Variant B &mdash; Bold Color</div>
+      <div class="card-frame" id="f-sb">
+        <div class="t t-sb" id="t-sb">
+          <div class="row-top">
+            <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+            <span class="pill">Fact</span>
+          </div>
+          <div class="mid">
+            <div class="bt">No App Store?<br>No Problem.<br>Open Your Browser.</div>
+            <div class="sp">Manonym works on iOS, Android, and web. Same privacy, every device, no download required.</div>
+          </div>
+          <div class="row-bot">
+            <span class="bn">Manonym</span>
+            <span class="hdl">manonym.buzz</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-sb','single-bold')">Download JPEG</button></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== QUOTE ===== -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="badge b-quo">Quote</span>
+    <h2>Quote Post</h2>
+  </div>
+  <div class="tpl-grid">
+
+    <div class="card">
+      <div class="card-lbl">Variant A &mdash; Minimal Dark</div>
+      <div class="card-frame" id="f-qm">
+        <div class="t t-qm" id="t-qm">
+          <div class="row-top">
+            <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+            <span class="qm">&ldquo;</span>
+          </div>
+          <div class="mid">
+            <div class="qt">Privacy is not <em>secrecy</em>. It is <em>freedom</em>.</div>
+            <div class="div"></div>
+          </div>
+          <div class="row-bot">
+            <span class="au">Manonym</span>
+            <span class="tg">manonym.buzz</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-qm','quote-minimal')">Download JPEG</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-lbl">Variant B &mdash; Green Accent</div>
+      <div class="card-frame" id="f-qg">
+        <div class="t t-qg" id="t-qg">
+          <div class="row-top">
+            <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+            <span class="lbl">Founder Note</span>
+          </div>
+          <div class="mid">
+            <div class="qt">The best conversations leave no trace.</div>
+            <div class="bar"></div>
+            <div class="fn">Manonym Team</div>
+          </div>
+          <div class="row-bot">
+            <span class="hdl">manonym.buzz</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-qg','quote-green')">Download JPEG</button></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== ENGAGEMENT ===== -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="badge b-eng">Engagement</span>
+    <h2>Engagement Post</h2>
+  </div>
+  <div class="tpl-grid">
+
+    <div class="card">
+      <div class="card-lbl">Variant A &mdash; Poll</div>
+      <div class="card-frame" id="f-ep">
+        <div class="t t-ep" id="t-ep">
+          <div class="row-top">
+            <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+            <span class="pill">Poll</span>
+          </div>
+          <div class="qb">
+            <div class="q">What matters most in a <span class="o">chat app</span>?</div>
+            <div class="opt"><span class="ol">A</span><span class="ot">Messages that self-destruct</span></div>
+            <div class="opt"><span class="ol">B</span><span class="ot">Screenshot blocking</span></div>
+            <div class="opt"><span class="ol">C</span><span class="ot">No sign-up required</span></div>
+            <div class="opt"><span class="ol">D</span><span class="ot">All of the above</span></div>
+          </div>
+          <div class="row-bot">
+            <span class="vc">Vote in comments &darr;</span>
+            <span class="bn">manonym.buzz</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-ep','engagement-poll')">Download JPEG</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-lbl">Variant B &mdash; Open Question</div>
+      <div class="card-frame" id="f-eq">
+        <div class="t t-eq" id="t-eq">
+          <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
+          <div class="mid">
+            <div class="qi">?</div>
+            <div class="qt">What would you say if no one knew it was you?</div>
+            <div class="qs">Drop your answer below. <span class="o">Be honest.</span></div>
+          </div>
+          <div class="bot">
+            <span class="cc">Comment Below &darr;</span>
+            <span class="hdl">manonym.buzz</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-act"><button class="btn-dl" onclick="dl('t-eq','engagement-question')">Download JPEG</button></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="statusBar"></div>
+
+<script>
+(function() {
+  function scaleAll() {
+    var frames = document.querySelectorAll('.card-frame');
+    frames.forEach(function(f) {
+      var tpl = f.querySelector('.t');
+      if (!tpl) return;
+      var w = f.offsetWidth;
+      tpl.style.transform = 'scale(' + (w / 1080) + ')';
+    });
+  }
+  window.addEventListener('load', scaleAll);
+  window.addEventListener('resize', scaleAll);
+  setTimeout(scaleAll, 100);
+})();
+
+function status(m) {
+  var b = document.getElementById('statusBar');
+  b.textContent = m;
+  b.classList.add('on');
+}
+
+function statusOff() {
+  document.getElementById('statusBar').classList.remove('on');
+}
+
+async function dl(id, name) {
+  status('Generating ' + name + '.jpg ...');
+  var el = document.getElementById(id);
+  try {
+    var c = await html2canvas(el, {
+      width: 1080, height: 1080, scale: 1,
+      useCORS: true, allowTaint: true,
+      backgroundColor: null, logging: false,
+      onclone: function(doc, clone) {
+        clone.style.transform = 'none';
+        clone.style.position = 'static';
+      }
+    });
+    var a = document.createElement('a');
+    a.download = name + '.jpg';
+    a.href = c.toDataURL('image/jpeg', 0.95);
+    a.click();
+    status('Downloaded ' + name + '.jpg');
+    setTimeout(statusOff, 2000);
+  } catch(e) {
+    status('Error: ' + e.message);
+    setTimeout(statusOff, 4000);
+  }
+}
+
+async function dlAll() {
+  var btn = document.getElementById('btnAll');
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  var list = [
+    ['t-cc','carousel-cover'],
+    ['t-cn','carousel-content'],
+    ['t-cx','carousel-cta'],
+    ['t-sd','single-dark'],
+    ['t-sb','single-bold'],
+    ['t-qm','quote-minimal'],
+    ['t-qg','quote-green'],
+    ['t-ep','engagement-poll'],
+    ['t-eq','engagement-question']
+  ];
+
+  for (var i = 0; i < list.length; i++) {
+    status('Generating ' + (i+1) + ' of ' + list.length + ': ' + list[i][1] + '.jpg');
+    try {
+      var el = document.getElementById(list[i][0]);
+      var c = await html2canvas(el, {
+        width: 1080, height: 1080, scale: 1,
+        useCORS: true, allowTaint: true,
+        backgroundColor: null, logging: false,
+        onclone: function(doc, clone) {
+          clone.style.transform = 'none';
+          clone.style.position = 'static';
+        }
+      });
+      var a = document.createElement('a');
+      a.download = list[i][1] + '.jpg';
+      a.href = c.toDataURL('image/jpeg', 0.95);
+      a.click();
+      await new Promise(function(r) { setTimeout(r, 600); });
+    } catch(e) {
+      console.error('Failed: ' + list[i][1], e);
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Download All 9 Templates';
+  status('All 9 templates downloaded!');
+  setTimeout(statusOff, 3000);
+}
+</script>
+
+</body>
+</html>
