@@ -762,7 +762,7 @@ async function dl(id, name) {
       width:1080, height:1080, scale:1,
       useCORS:true, allowTaint:true,
       backgroundColor:null, logging:false,
-      onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='static'; }
+      onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='relative'; }
     });
     var a = document.createElement('a');
     a.download = name+'.jpg';
@@ -809,7 +809,7 @@ async function dlDay(day) {
       var c = await html2canvas(el, {
         width:1080, height:1080, scale:1, useCORS:true, allowTaint:true,
         backgroundColor:null, logging:false,
-        onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='static'; }
+        onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='relative'; }
       });
       var a = document.createElement('a');
       a.download = list[i][1]+'.jpg';
@@ -835,7 +835,7 @@ async function dlAll() {
       var c = await html2canvas(el, {
         width:1080, height:1080, scale:1, useCORS:true, allowTaint:true,
         backgroundColor:null, logging:false,
-        onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='static'; }
+        onclone:function(doc,clone){ clone.style.transform='none'; clone.style.position='relative'; }
       });
       var a = document.createElement('a');
       a.download = list[i][1]+'.jpg';
