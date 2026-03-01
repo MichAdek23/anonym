@@ -1,10 +1,10 @@
 import * as ExpoCrypto from 'expo-crypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { gcm } from '@noble/ciphers/aes';
 
 const KEY_PREFIX = 'room_key:';
 
-function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
+function uint8ArrayToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i]);
@@ -15,7 +15,7 @@ function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
     .replace(/=+$/, '');
 }
 
-function base64UrlToArrayBuffer(base64url: string): ArrayBuffer {
+function base64UrlToUint8Array(base64url: string): Uint8Array {
   const padded = base64url.replace(/-/g, '+').replace(/_/g, '/');
   const padding = (4 - (padded.length % 4)) % 4;
   const b64 = padded + '='.repeat(padding);
@@ -24,7 +24,11 @@ function base64UrlToArrayBuffer(base64url: string): ArrayBuffer {
   for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i);
   }
-  return bytes.buffer;
+  return bytes;
+}
+
+function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
+  return uint8ArrayToBase64Url(new Uint8Array(buffer));
 }
 
 export async function generateRoomKey(): Promise<string> {
@@ -41,7 +45,7 @@ export async function deriveKeyFromCode(code: string): Promise<string> {
   for (let i = 0; i < 32; i++) {
     bytes[i] = parseInt(hash.substring(i * 2, i * 2 + 2), 16);
   }
-  return arrayBufferToBase64Url(bytes.buffer);
+  return uint8ArrayToBase64Url(bytes);
 }
 
 export async function storeRoomKey(roomId: string, key: string): Promise<void> {
@@ -60,25 +64,30 @@ export async function encryptMessage(plaintext: string, keyBase64: string): Prom
   if (!plaintext || !keyBase64) return plaintext;
 
   try {
-    if (!hasSubtleCrypto()) return plaintext;
+    const keyBytes = base64UrlToUint8Array(keyBase64);
 
-    const keyBuffer = base64UrlToArrayBuffer(keyBase64);
-    const cryptoKey = await globalThis.crypto.subtle.importKey(
-      'raw',
-      keyBuffer,
-      'AES-GCM',
-      false,
-      ['encrypt']
-    );
-    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    if (hasSubtleCrypto()) {
+      const cryptoKey = await globalThis.crypto.subtle.importKey(
+        'raw',
+        keyBytes,
+        'AES-GCM',
+        false,
+        ['encrypt']
+      );
+      const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(plaintext);
+      const encrypted = await globalThis.crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        cryptoKey,
+        encoded
+      );
+      return `ENC:${uint8ArrayToBase64Url(iv)}:${uint8ArrayToBase64Url(new Uint8Array(encrypted))}`;
+    }
+
+    const iv = await ExpoCrypto.getRandomBytesAsync(12);
     const encoded = new TextEncoder().encode(plaintext);
-    const encrypted = await globalThis.crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      cryptoKey,
-      encoded
-    );
-
-    return `ENC:${arrayBufferToBase64Url(iv.buffer)}:${arrayBufferToBase64Url(encrypted)}`;
+    const encrypted = gcm(keyBytes, new Uint8Array(iv)).encrypt(encoded);
+    return `ENC:${uint8ArrayToBase64Url(new Uint8Array(iv))}:${uint8ArrayToBase64Url(encrypted)}`;
   } catch {
     return plaintext;
   }
@@ -89,29 +98,30 @@ export async function decryptMessage(ciphertext: string, keyBase64: string): Pro
   if (!keyBase64) return '\u{1F512}';
 
   try {
-    if (!hasSubtleCrypto()) return '\u{1F512}';
-
     const parts = ciphertext.split(':');
     if (parts.length !== 3) return ciphertext;
 
-    const ivBuffer = base64UrlToArrayBuffer(parts[1]);
-    const dataBuffer = base64UrlToArrayBuffer(parts[2]);
-    const keyBuffer = base64UrlToArrayBuffer(keyBase64);
+    const iv = base64UrlToUint8Array(parts[1]);
+    const data = base64UrlToUint8Array(parts[2]);
+    const keyBytes = base64UrlToUint8Array(keyBase64);
 
-    const cryptoKey = await globalThis.crypto.subtle.importKey(
-      'raw',
-      keyBuffer,
-      'AES-GCM',
-      false,
-      ['decrypt']
-    );
+    if (hasSubtleCrypto()) {
+      const cryptoKey = await globalThis.crypto.subtle.importKey(
+        'raw',
+        keyBytes,
+        'AES-GCM',
+        false,
+        ['decrypt']
+      );
+      const decrypted = await globalThis.crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        cryptoKey,
+        data
+      );
+      return new TextDecoder().decode(decrypted);
+    }
 
-    const decrypted = await globalThis.crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: new Uint8Array(ivBuffer) },
-      cryptoKey,
-      dataBuffer
-    );
-
+    const decrypted = gcm(keyBytes, iv).decrypt(data);
     return new TextDecoder().decode(decrypted);
   } catch {
     return '\u{1F512}';
