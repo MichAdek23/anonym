@@ -122,6 +122,7 @@ export class DatabaseService {
 
     const localMessages = await LocalStorageService.getMessages(roomId);
     this.populateReplyTo(localMessages);
+    await decryptMessages(localMessages, roomId);
     return localMessages;
   }
 
@@ -137,6 +138,7 @@ export class DatabaseService {
       if (error) {
         const localMessages = await LocalStorageService.getMessages(roomId);
         this.populateReplyTo(localMessages);
+        await decryptMessages(localMessages, roomId);
         return localMessages;
       }
 
@@ -148,6 +150,7 @@ export class DatabaseService {
     } catch {
       const localMessages = await LocalStorageService.getMessages(roomId);
       this.populateReplyTo(localMessages);
+      await decryptMessages(localMessages, roomId);
       return localMessages;
     }
   }

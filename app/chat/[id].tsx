@@ -48,7 +48,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { getRoomKey, storeRoomKey, encryptMessage, buildShareUrl, deriveKeyFromCode } from '@/lib/encryption';
+import { getRoomKey, storeRoomKey, encryptMessage, buildShareUrl, deriveKeyFromCode, decryptMessages } from '@/lib/encryption';
 import {
   Send,
   Image as ImageIcon,
@@ -468,6 +468,7 @@ export default function ChatScreen() {
 
       const cachedMessages = await LocalStorageService.getMessages(roomToUse.id);
       if (cachedMessages.length > 0) {
+        await decryptMessages(cachedMessages, roomToUse.id);
         const chronological = [...cachedMessages].sort(
           (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
         );
