@@ -111,6 +111,20 @@
   .t-cn .row-bot { display: flex; justify-content: space-between; align-items: flex-end; }
   .t-cn .cta { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #16a34a; }
 
+  .t-cn .illus .arc { position: absolute; border-radius: 50%; border: 3px solid rgba(74,222,128,.08); }
+  .t-cn .illus .arc.a1 { width: 260px; height: 260px; right: -60px; bottom: 140px; }
+  .t-cn .illus .arc.a2 { width: 160px; height: 160px; right: 10px; bottom: 200px; border-color: rgba(74,222,128,.05); }
+  .t-cn .illus .fl { position: absolute; background: rgba(74,222,128,.06); border-radius: 50%; }
+  .t-cn .illus .fl.f1 { width: 120px; height: 120px; right: 40px; top: 320px; }
+  .t-cn .illus .fl.f2 { width: 60px; height: 60px; left: 50px; bottom: 180px; background: rgba(74,222,128,.04); }
+  .t-cn .illus .fl.f3 { width: 40px; height: 40px; right: 180px; bottom: 100px; background: rgba(74,222,128,.03); }
+  .t-cn .illus .ln { position: absolute; background: rgba(74,222,128,.07); border-radius: 2px; }
+  .t-cn .illus .ln.n1 { width: 3px; height: 100px; right: 70px; bottom: 260px; transform: rotate(12deg); }
+  .t-cn .illus .ln.n2 { width: 80px; height: 3px; right: 30px; bottom: 130px; }
+  .t-cn .illus .dot.cd1 { width: 10px; height: 10px; background: rgba(74,222,128,.15); right: 130px; top: 280px; }
+  .t-cn .illus .dot.cd2 { width: 7px; height: 7px; background: rgba(74,222,128,.1); right: 220px; bottom: 200px; }
+  .t-cn .illus .dot.cd3 { width: 5px; height: 5px; background: rgba(74,222,128,.12); left: 80px; bottom: 250px; }
+
   /* ============ TEMPLATE: CAROUSEL CTA ============ */
   .t-cx {
     background: linear-gradient(160deg, #14532d 0%, #0a0a0a 100%);
@@ -568,6 +582,13 @@ var illusEq = '<div class="illus">'
   + '<div class="ph p1"></div><div class="ph p2"></div>'
   + '</div>';
 
+var illusContent = '<div class="illus">'
+  + '<div class="arc a1"></div><div class="arc a2"></div>'
+  + '<div class="fl f1"></div><div class="fl f2"></div><div class="fl f3"></div>'
+  + '<div class="ln n1"></div><div class="ln n2"></div>'
+  + '<div class="dot cd1"></div><div class="dot cd2"></div><div class="dot cd3"></div>'
+  + '</div>';
+
 function renderCarousel(p) {
   var total = p.slides.length + 2;
   var h = '';
@@ -586,6 +607,7 @@ function renderCarousel(p) {
     var ctaText = i < p.slides.length - 1 ? 'Keep swiping \u2192' : 'One more \u2192';
     h += '<div class="card"><div class="card-lbl">Slide '+sn+'</div><div class="card-frame">';
     h += '<div class="t t-cn" id="'+p.id+'-s'+sn+'">';
+    h += illusContent;
     h += '<div class="sn">'+sn+'</div>';
     h += '<div><div class="bar"></div>';
     h += '<div class="ct">'+p.slides[i].title+'</div>';
