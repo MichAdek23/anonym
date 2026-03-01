@@ -83,7 +83,7 @@
 
   .b-car { background: #14532d; color: #4ade80; }
   .b-sgl { background: #172554; color: #60a5fa; }
-  .b-quo { background: #1a0a2e; color: #c084fc; }
+  .b-quo { background: #422006; color: #fbbf24; }
   .b-eng { background: #431407; color: #fb923c; }
 
   .sec-hdr h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
@@ -166,22 +166,65 @@
   #statusBar.on { display: block; }
 
   /* ====================================================================
-     TEMPLATE STYLES — All at 1080x1080
+     ILLUSTRATION HELPERS — Reusable paper-cut style elements
      ==================================================================== */
 
-  /* --- CAROUSEL COVER --- */
+  .illus {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .paper {
+    position: absolute;
+    border-radius: 24px;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 28px 28px 28px 8px;
+  }
+
+  .bubble.right {
+    border-radius: 28px 28px 8px 28px;
+  }
+
+  .avatar {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .line-el {
+    position: absolute;
+    border-radius: 100px;
+  }
+
+  /* ====================================================================
+     TEMPLATE: CAROUSEL COVER
+     ==================================================================== */
+
   .t-cc {
-    background: linear-gradient(160deg, #0d1f0d 0%, #0a0a0a 40%, #091a09 100%);
+    background: linear-gradient(160deg, #0d1f0d 0%, #080c08 40%, #0a0a0a 100%);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 90px 100px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
   .t-cc .row-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    position: relative;
+    z-index: 2;
   }
   .t-cc .logo { width: 120px; height: 120px; object-fit: contain; }
   .t-cc .pill {
@@ -196,18 +239,22 @@
     border: 2px solid rgba(74,222,128,0.15);
   }
   .t-cc .title {
-    font-size: 86px;
+    font-size: 88px;
     font-weight: 900;
-    line-height: 1.08;
+    line-height: 1.06;
     letter-spacing: -2px;
     color: #fff;
-    max-width: 92%;
+    max-width: 72%;
+    position: relative;
+    z-index: 2;
   }
   .t-cc .title .g { color: #4ade80; }
   .t-cc .row-bot {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+    z-index: 2;
   }
   .t-cc .tag {
     font-size: 28px;
@@ -234,26 +281,72 @@
     width: 64px;
     border-radius: 11px;
   }
-  .dots.or i.a { background: #fb923c; }
 
-  /* --- CAROUSEL CONTENT --- */
+  /* Carousel cover illustrations */
+  .t-cc .illus .bubble.b1 {
+    width: 280px; height: 100px;
+    background: rgba(74,222,128,0.12);
+    border: 2px solid rgba(74,222,128,0.08);
+    right: 60px; bottom: 340px;
+  }
+  .t-cc .illus .bubble.b2 {
+    width: 220px; height: 85px;
+    background: rgba(134,239,172,0.08);
+    border: 2px solid rgba(134,239,172,0.06);
+    right: 120px; bottom: 460px;
+    opacity: 0.7;
+  }
+  .t-cc .illus .bubble.b3 {
+    width: 180px; height: 70px;
+    background: rgba(187,247,208,0.05);
+    border: 2px solid rgba(187,247,208,0.04);
+    right: 80px; bottom: 570px;
+    opacity: 0.35;
+  }
+  .t-cc .illus .dot.d1 {
+    width: 12px; height: 12px;
+    background: #4ade80;
+    right: 200px; bottom: 300px;
+    opacity: 0.5;
+  }
+  .t-cc .illus .dot.d2 {
+    width: 8px; height: 8px;
+    background: #86efac;
+    right: 100px; bottom: 650px;
+    opacity: 0.3;
+  }
+  .t-cc .illus .dot.d3 {
+    width: 16px; height: 16px;
+    background: #4ade80;
+    right: 340px; bottom: 500px;
+    opacity: 0.15;
+  }
+  .t-cc .illus .typing {
+    position: absolute;
+    display: flex;
+    gap: 10px;
+    right: 100px; bottom: 365px;
+  }
+  .t-cc .illus .typing span {
+    display: block;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: rgba(74,222,128,0.35);
+  }
+
+  /* ====================================================================
+     TEMPLATE: CAROUSEL CONTENT (Light / Paper)
+     ==================================================================== */
+
   .t-cn {
-    background: #111;
+    background: #faf8f5;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 90px 100px;
     position: relative;
     font-family: 'Inter', sans-serif;
-  }
-  .t-cn .sn {
-    position: absolute;
-    top: 60px;
-    right: 85px;
-    font-size: 200px;
-    font-weight: 900;
-    color: #1a1a1a;
-    line-height: 1;
+    overflow: hidden;
   }
   .t-cn .bar {
     width: 110px;
@@ -263,37 +356,110 @@
     margin-bottom: 50px;
   }
   .t-cn .ct {
-    font-size: 60px;
-    font-weight: 800;
-    line-height: 1.22;
-    color: #fff;
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1.18;
+    color: #1a1a1a;
     margin-bottom: 36px;
-    max-width: 82%;
+    max-width: 75%;
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
+  .t-cn .ct .g { color: #16a34a; }
   .t-cn .cb {
     font-size: 38px;
-    line-height: 1.65;
-    color: #888;
-    max-width: 90%;
+    line-height: 1.6;
+    color: #777;
+    max-width: 80%;
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
   .t-cn .row-bot {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+    z-index: 2;
   }
   .t-cn .cta {
     font-size: 30px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 2px;
-    color: #4ade80;
+    color: #16a34a;
+  }
+  .dots.dk i { background: #ddd; }
+  .dots.dk i.a { background: #4ade80; }
+
+  /* Content slide illustrations — phone with messages */
+  .t-cn .illus .phone-body {
+    position: absolute;
+    width: 240px; height: 420px;
+    background: #1a1a1a;
+    border-radius: 36px;
+    right: 80px; top: 180px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  }
+  .t-cn .illus .phone-screen {
+    position: absolute;
+    width: 210px; height: 360px;
+    background: #f0eeeb;
+    border-radius: 20px;
+    right: 95px; top: 210px;
+  }
+  .t-cn .illus .phone-notch {
+    position: absolute;
+    width: 80px; height: 8px;
+    background: #333;
+    border-radius: 4px;
+    right: 160px; top: 195px;
+  }
+  .t-cn .illus .msg {
+    position: absolute;
+    border-radius: 16px 16px 16px 4px;
+    right: 130px;
+    padding: 0;
+  }
+  .t-cn .illus .msg.m1 {
+    width: 140px; height: 36px;
+    background: #bbf7d0;
+    top: 260px;
+    opacity: 0.3;
+    transform: translateX(30px) rotate(-5deg);
+  }
+  .t-cn .illus .msg.m2 {
+    width: 120px; height: 30px;
+    background: #86efac;
+    border-radius: 16px 16px 4px 16px;
+    top: 320px;
+    right: 110px;
+    opacity: 0.5;
+    transform: translateX(20px) rotate(3deg);
+  }
+  .t-cn .illus .msg.m3 {
+    width: 160px; height: 36px;
+    background: #4ade80;
+    top: 380px;
+    opacity: 0.7;
+    transform: translateX(10px);
+  }
+  .t-cn .illus .sparkle {
+    position: absolute;
+    width: 20px; height: 20px;
+    background: #fbbf24;
+    border-radius: 50%;
+  }
+  .t-cn .illus .sparkle.s1 {
+    right: 50px; top: 250px; width: 14px; height: 14px; opacity: 0.6;
+  }
+  .t-cn .illus .sparkle.s2 {
+    right: 320px; top: 300px; width: 10px; height: 10px; opacity: 0.4;
   }
 
-  /* --- CAROUSEL CTA --- */
+  /* ====================================================================
+     TEMPLATE: CAROUSEL CTA
+     ==================================================================== */
+
   .t-cx {
     background: linear-gradient(160deg, #14532d 0%, #0a0a0a 100%);
     display: flex;
@@ -304,20 +470,26 @@
     padding: 100px;
     gap: 44px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
-  .t-cx .logo { width: 150px; height: 150px; object-fit: contain; }
+  .t-cx .logo { width: 150px; height: 150px; object-fit: contain; position: relative; z-index: 2; }
   .t-cx .h {
     font-size: 76px;
     font-weight: 900;
     line-height: 1.12;
     letter-spacing: -2px;
     color: #fff;
+    position: relative;
+    z-index: 2;
   }
   .t-cx .sub {
     font-size: 38px;
     color: #888;
     line-height: 1.55;
     max-width: 720px;
+    position: relative;
+    z-index: 2;
   }
   .t-cx .btn {
     display: inline-block;
@@ -329,14 +501,31 @@
     text-transform: uppercase;
     letter-spacing: 2px;
     border-radius: 100px;
+    position: relative;
+    z-index: 2;
   }
   .t-cx .hdl {
     font-size: 30px;
     color: #444;
     letter-spacing: 1px;
+    position: relative;
+    z-index: 2;
   }
+  /* CTA slide illustrations */
+  .t-cx .illus .circle-glow {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(74,222,128,0.04);
+    border: 2px solid rgba(74,222,128,0.06);
+  }
+  .t-cx .illus .c1 { width: 500px; height: 500px; top: -80px; left: -120px; }
+  .t-cx .illus .c2 { width: 400px; height: 400px; bottom: -100px; right: -80px; }
+  .t-cx .illus .c3 { width: 200px; height: 200px; top: 60px; right: 100px; opacity: 0.5; }
 
-  /* --- SINGLE DARK --- */
+  /* ====================================================================
+     TEMPLATE: SINGLE DARK
+     ==================================================================== */
+
   .t-sd {
     background: linear-gradient(160deg, #0f0f0f 0%, #111 50%, #0d1a0d 100%);
     border: 2px solid #1a1a1a;
@@ -345,11 +534,15 @@
     justify-content: space-between;
     padding: 90px 100px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
   .t-sd .row-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    position: relative;
+    z-index: 2;
   }
   .t-sd .logo { width: 110px; height: 110px; object-fit: contain; }
   .t-sd .pill {
@@ -366,19 +559,8 @@
   .t-sd .mid {
     text-align: center;
     padding: 0 40px;
-  }
-  .t-sd .ring {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    background: rgba(96,165,250,0.08);
-    border: 2px solid rgba(96,165,250,0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 48px;
-    font-size: 88px;
-    line-height: 1;
+    position: relative;
+    z-index: 2;
   }
   .t-sd .hl {
     font-size: 68px;
@@ -399,6 +581,8 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+    z-index: 2;
   }
   .t-sd .bn {
     font-size: 32px;
@@ -409,7 +593,43 @@
   }
   .t-sd .hdl { font-size: 30px; color: #333; }
 
-  /* --- SINGLE BOLD --- */
+  /* Single dark illustrations — avatars with shield */
+  .t-sd .illus .av {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .t-sd .illus .av.a1 {
+    width: 90px; height: 90px;
+    background: #bbf7d0;
+    left: 340px; top: 310px;
+    opacity: 0.15;
+  }
+  .t-sd .illus .av.a2 {
+    width: 70px; height: 70px;
+    background: #93c5fd;
+    left: 500px; top: 280px;
+    opacity: 0.12;
+  }
+  .t-sd .illus .av.a3 {
+    width: 80px; height: 80px;
+    background: #fde68a;
+    left: 640px; top: 320px;
+    opacity: 0.12;
+  }
+  .t-sd .illus .shield {
+    position: absolute;
+    width: 120px; height: 140px;
+    background: rgba(74,222,128,0.1);
+    border: 3px solid rgba(74,222,128,0.12);
+    left: 475px; top: 225px;
+    border-radius: 60px 60px 60px 60px / 40px 40px 90px 90px;
+    opacity: 0.4;
+  }
+
+  /* ====================================================================
+     TEMPLATE: SINGLE BOLD
+     ==================================================================== */
+
   .t-sb {
     background: #4ade80;
     display: flex;
@@ -417,11 +637,15 @@
     justify-content: space-between;
     padding: 90px 100px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
   .t-sb .row-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    position: relative;
+    z-index: 2;
   }
   .t-sb .logo {
     width: 110px;
@@ -439,7 +663,7 @@
     padding: 16px 40px;
     border-radius: 100px;
   }
-  .t-sb .mid { padding: 0 16px; }
+  .t-sb .mid { padding: 0 16px; position: relative; z-index: 2; }
   .t-sb .bt {
     font-size: 96px;
     font-weight: 900;
@@ -451,28 +675,68 @@
   .t-sb .sp {
     font-size: 38px;
     font-weight: 500;
-    color: rgba(0,0,0,0.5);
+    color: rgba(0,0,0,0.45);
     line-height: 1.55;
   }
   .t-sb .row-bot {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+    z-index: 2;
   }
   .t-sb .bn {
     font-size: 32px;
     font-weight: 800;
-    color: rgba(0,0,0,0.28);
+    color: rgba(0,0,0,0.22);
     text-transform: uppercase;
     letter-spacing: 5px;
   }
   .t-sb .hdl {
     font-size: 30px;
     font-weight: 700;
-    color: rgba(0,0,0,0.28);
+    color: rgba(0,0,0,0.22);
   }
 
-  /* --- QUOTE MINIMAL --- */
+  /* Bold card illustrations — browser window */
+  .t-sb .illus .browser {
+    position: absolute;
+    width: 320px; height: 220px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 20px;
+    right: 60px; top: 260px;
+    border: 3px solid rgba(0,0,0,0.06);
+  }
+  .t-sb .illus .browser-bar {
+    position: absolute;
+    width: 280px; height: 22px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 11px;
+    right: 80px; top: 285px;
+  }
+  .t-sb .illus .browser-dot {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.1);
+    top: 278px;
+  }
+  .t-sb .illus .browser-dot.bd1 { width: 14px; height: 14px; right: 340px; }
+  .t-sb .illus .browser-dot.bd2 { width: 14px; height: 14px; right: 360px; }
+  .t-sb .illus .browser-dot.bd3 { width: 14px; height: 14px; right: 380px; }
+  .t-sb .illus .paper-plane {
+    position: absolute;
+    width: 0; height: 0;
+    border-left: 50px solid rgba(0,0,0,0.12);
+    border-top: 25px solid transparent;
+    border-bottom: 25px solid transparent;
+    right: 130px; top: 370px;
+    transform: rotate(-15deg);
+  }
+
+  /* ====================================================================
+     TEMPLATE: QUOTE MINIMAL
+     ==================================================================== */
+
   .t-qm {
     background: #0a0a0a;
     border: 2px solid #1a1a1a;
@@ -481,11 +745,15 @@
     justify-content: space-between;
     padding: 100px 110px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
   .t-qm .row-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    position: relative;
+    z-index: 2;
   }
   .t-qm .logo { width: 100px; height: 100px; object-fit: contain; }
   .t-qm .qm {
@@ -495,7 +763,7 @@
     line-height: 0.65;
     font-family: 'Playfair Display', serif;
   }
-  .t-qm .mid { padding: 0 16px; }
+  .t-qm .mid { padding: 0 16px; position: relative; z-index: 2; }
   .t-qm .qt {
     font-family: 'Playfair Display', serif;
     font-size: 76px;
@@ -505,7 +773,7 @@
     letter-spacing: -1px;
   }
   .t-qm .qt em {
-    color: #c084fc;
+    color: #fbbf24;
     font-style: italic;
   }
   .t-qm .div {
@@ -519,6 +787,8 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+    z-index: 2;
   }
   .t-qm .au {
     font-size: 32px;
@@ -533,7 +803,26 @@
     letter-spacing: 1px;
   }
 
-  /* --- QUOTE GREEN --- */
+  /* Quote minimal illustrations — soft floating shapes */
+  .t-qm .illus .soft {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .t-qm .illus .soft.s1 {
+    width: 300px; height: 300px;
+    background: rgba(251,191,36,0.03);
+    right: -60px; bottom: 100px;
+  }
+  .t-qm .illus .soft.s2 {
+    width: 160px; height: 160px;
+    background: rgba(251,191,36,0.02);
+    left: 60px; bottom: 200px;
+  }
+
+  /* ====================================================================
+     TEMPLATE: QUOTE GREEN
+     ==================================================================== */
+
   .t-qg {
     background: linear-gradient(160deg, #052e16 0%, #0a0a0a 100%);
     border: 2px solid #14532d;
@@ -542,11 +831,15 @@
     justify-content: space-between;
     padding: 100px 110px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
   .t-qg .row-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    position: relative;
+    z-index: 2;
   }
   .t-qg .logo { width: 100px; height: 100px; object-fit: contain; }
   .t-qg .lbl {
@@ -559,6 +852,8 @@
   .t-qg .mid {
     text-align: center;
     padding: 0 40px;
+    position: relative;
+    z-index: 2;
   }
   .t-qg .qt {
     font-family: 'Playfair Display', serif;
@@ -585,6 +880,8 @@
   }
   .t-qg .row-bot {
     text-align: center;
+    position: relative;
+    z-index: 2;
   }
   .t-qg .hdl {
     font-size: 28px;
@@ -592,7 +889,37 @@
     letter-spacing: 1px;
   }
 
-  /* --- ENGAGEMENT POLL --- */
+  /* Quote green illustrations — leaf / sprout */
+  .t-qg .illus .leaf {
+    position: absolute;
+    width: 80px; height: 120px;
+    background: rgba(74,222,128,0.06);
+    border-radius: 0 80px 0 80px;
+    border: 2px solid rgba(74,222,128,0.06);
+  }
+  .t-qg .illus .leaf.l1 {
+    right: 80px; bottom: 160px;
+    transform: rotate(-25deg);
+  }
+  .t-qg .illus .leaf.l2 {
+    right: 120px; bottom: 220px;
+    transform: rotate(15deg);
+    width: 60px; height: 90px;
+    opacity: 0.6;
+  }
+  .t-qg .illus .stem {
+    position: absolute;
+    width: 4px; height: 120px;
+    background: rgba(74,222,128,0.08);
+    border-radius: 2px;
+    right: 126px; bottom: 80px;
+    transform: rotate(5deg);
+  }
+
+  /* ====================================================================
+     TEMPLATE: ENGAGEMENT POLL
+     ==================================================================== */
+
   .t-ep {
     background: linear-gradient(160deg, #1a0800 0%, #0a0a0a 100%);
     border: 2px solid #2a1a0a;
@@ -601,11 +928,15 @@
     justify-content: space-between;
     padding: 80px 90px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
   .t-ep .row-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    position: relative;
+    z-index: 2;
   }
   .t-ep .logo { width: 110px; height: 110px; object-fit: contain; }
   .t-ep .pill {
@@ -619,9 +950,9 @@
     border-radius: 100px;
     border: 2px solid rgba(251,146,60,0.12);
   }
-  .t-ep .qb { padding: 0 8px; }
+  .t-ep .qb { padding: 0 8px; position: relative; z-index: 2; }
   .t-ep .q {
-    font-size: 66px;
+    font-size: 64px;
     font-weight: 900;
     line-height: 1.12;
     letter-spacing: -1.5px;
@@ -643,8 +974,6 @@
     width: 66px;
     height: 66px;
     border-radius: 50%;
-    background: rgba(251,146,60,0.1);
-    color: #fb923c;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -652,6 +981,10 @@
     font-weight: 800;
     flex-shrink: 0;
   }
+  .t-ep .ol.oa { background: rgba(251,146,60,0.1); color: #fb923c; }
+  .t-ep .ol.ob { background: rgba(96,165,250,0.1); color: #60a5fa; }
+  .t-ep .ol.oc { background: rgba(251,191,36,0.1); color: #fbbf24; }
+  .t-ep .ol.od { background: rgba(74,222,128,0.1); color: #4ade80; }
   .t-ep .ot {
     font-size: 36px;
     font-weight: 600;
@@ -661,6 +994,8 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+    z-index: 2;
   }
   .t-ep .vc {
     font-size: 28px;
@@ -675,10 +1010,13 @@
     letter-spacing: 1px;
   }
 
-  /* --- ENGAGEMENT QUESTION --- */
+  /* ====================================================================
+     TEMPLATE: ENGAGEMENT QUESTION (Light)
+     ==================================================================== */
+
   .t-eq {
-    background: #0a0a0a;
-    border: 2px solid #1a1a1a;
+    background: #faf8f5;
+    border: 2px solid #eee;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -686,35 +1024,22 @@
     text-align: center;
     padding: 90px 100px;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
   }
-  .t-eq .logo { width: 110px; height: 110px; object-fit: contain; }
-  .t-eq .mid { padding: 0 40px; }
-  .t-eq .qi {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    background: rgba(251,146,60,0.08);
-    border: 2px solid rgba(251,146,60,0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 52px;
-    font-size: 80px;
-    font-weight: 900;
-    color: #fb923c;
-    font-family: 'Playfair Display', serif;
-  }
+  .t-eq .logo { width: 110px; height: 110px; object-fit: contain; position: relative; z-index: 2; }
+  .t-eq .mid { padding: 0 40px; position: relative; z-index: 2; }
   .t-eq .qt {
     font-size: 70px;
     font-weight: 900;
     line-height: 1.18;
     letter-spacing: -1.5px;
-    color: #fff;
+    color: #1a1a1a;
     margin-bottom: 28px;
   }
   .t-eq .qs {
     font-size: 38px;
-    color: #555;
+    color: #888;
     line-height: 1.55;
   }
   .t-eq .qs .o {
@@ -726,6 +1051,8 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
+    position: relative;
+    z-index: 2;
   }
   .t-eq .cc {
     font-size: 30px;
@@ -736,7 +1063,49 @@
   }
   .t-eq .hdl {
     font-size: 26px;
-    color: #282828;
+    color: #bbb;
+  }
+
+  /* Question template illustrations — thought bubbles + people */
+  .t-eq .illus .thought {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(251,146,60,0.06);
+    border: 2px solid rgba(251,146,60,0.06);
+  }
+  .t-eq .illus .thought.t1 {
+    width: 100px; height: 100px;
+    left: 80px; top: 260px;
+  }
+  .t-eq .illus .thought.t2 {
+    width: 50px; height: 50px;
+    left: 60px; top: 380px;
+  }
+  .t-eq .illus .thought.t3 {
+    width: 26px; height: 26px;
+    left: 90px; top: 440px;
+  }
+  .t-eq .illus .thought.t4 {
+    width: 80px; height: 80px;
+    right: 60px; bottom: 300px;
+  }
+  .t-eq .illus .thought.t5 {
+    width: 36px; height: 36px;
+    right: 90px; bottom: 260px;
+  }
+  .t-eq .illus .person-head {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .t-eq .illus .person-head.p1 {
+    width: 60px; height: 60px;
+    background: rgba(134,239,172,0.12);
+    left: 100px; bottom: 140px;
+  }
+  .t-eq .illus .person-head.p2 {
+    width: 50px; height: 50px;
+    background: rgba(147,197,253,0.12);
+    right: 120px; bottom: 160px;
   }
 
   @media (max-width: 768px) {
@@ -765,13 +1134,22 @@
       <div class="card-lbl">Slide 1 &mdash; Cover</div>
       <div class="card-frame" id="f-cc">
         <div class="t t-cc" id="t-cc">
+          <div class="illus">
+            <div class="bubble b1"></div>
+            <div class="bubble b2"></div>
+            <div class="bubble b3"></div>
+            <div class="dot d1"></div>
+            <div class="dot d2"></div>
+            <div class="dot d3"></div>
+            <div class="typing"><span></span><span></span><span></span></div>
+          </div>
           <div class="row-top">
             <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
             <span class="pill">Swipe &rarr;</span>
           </div>
-          <div class="title">Your Messages Are <span class="g">Never Really</span> Deleted</div>
+          <div class="title">Say It. Mean It.<br>Then <span class="g">Poof</span> &mdash; Gone.</div>
           <div class="row-bot">
-            <span class="tag">Privacy Series</span>
+            <span class="tag">Chat Freely</span>
             <div class="dots"><i class="a"></i><i></i><i></i><i></i></div>
           </div>
         </div>
@@ -783,15 +1161,24 @@
       <div class="card-lbl">Slides 2-4 &mdash; Content</div>
       <div class="card-frame" id="f-cn">
         <div class="t t-cn" id="t-cn">
-          <div class="sn">02</div>
+          <div class="illus">
+            <div class="phone-body"></div>
+            <div class="phone-screen"></div>
+            <div class="phone-notch"></div>
+            <div class="msg m1"></div>
+            <div class="msg m2"></div>
+            <div class="msg m3"></div>
+            <div class="sparkle s1"></div>
+            <div class="sparkle s2"></div>
+          </div>
           <div>
             <div class="bar"></div>
-            <div class="ct">When you tap "delete," the message stays on servers</div>
-            <div class="cb">Most messaging apps retain your data even after deletion. Companies use this data for advertising, analytics, and legal compliance. Your "private" conversations live on indefinitely.</div>
+            <div class="ct">Send it. Read it. <span class="g">Gone.</span></div>
+            <div class="cb">Ever wished you could unsend a message? With Manonym, every chat disappears after it's read. No traces, no worries, no regrets.</div>
           </div>
           <div class="row-bot">
             <span class="cta">Keep swiping &rarr;</span>
-            <div class="dots"><i></i><i class="a"></i><i></i><i></i></div>
+            <div class="dots dk"><i></i><i class="a"></i><i></i><i></i></div>
           </div>
         </div>
       </div>
@@ -802,9 +1189,14 @@
       <div class="card-lbl">Final Slide &mdash; CTA</div>
       <div class="card-frame" id="f-cx">
         <div class="t t-cx" id="t-cx">
+          <div class="illus">
+            <div class="circle-glow c1"></div>
+            <div class="circle-glow c2"></div>
+            <div class="circle-glow c3"></div>
+          </div>
           <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
-          <div class="h">Take Back Your Privacy</div>
-          <div class="sub">Manonym messages self-destruct. No accounts, no tracking, no trace left behind.</div>
+          <div class="h">Ready to Chat Freely?</div>
+          <div class="sub">No sign-up. No downloads. Just open your browser and start chatting.</div>
           <div class="btn">Try Manonym Free</div>
           <span class="hdl">manonym.buzz</span>
         </div>
@@ -827,14 +1219,19 @@
       <div class="card-lbl">Variant A &mdash; Dark</div>
       <div class="card-frame" id="f-sd">
         <div class="t t-sd" id="t-sd">
+          <div class="illus">
+            <div class="av a1"></div>
+            <div class="av a2"></div>
+            <div class="av a3"></div>
+            <div class="shield"></div>
+          </div>
           <div class="row-top">
             <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
             <span class="pill">Feature</span>
           </div>
           <div class="mid">
-            <div class="ring">&#128274;</div>
-            <div class="hl">Your Group Chat Is Less Private Than You Think</div>
-            <div class="st">Every member can screenshot, forward, and share. Manonym blocks screenshots by default.</div>
+            <div class="hl">Group Chats That Actually Stay Private</div>
+            <div class="st">No screenshots. No forwarding. What's said in the group, stays in the group.</div>
           </div>
           <div class="row-bot">
             <span class="bn">Manonym</span>
@@ -849,13 +1246,21 @@
       <div class="card-lbl">Variant B &mdash; Bold Color</div>
       <div class="card-frame" id="f-sb">
         <div class="t t-sb" id="t-sb">
+          <div class="illus">
+            <div class="browser"></div>
+            <div class="browser-bar"></div>
+            <div class="browser-dot bd1"></div>
+            <div class="browser-dot bd2"></div>
+            <div class="browser-dot bd3"></div>
+            <div class="paper-plane"></div>
+          </div>
           <div class="row-top">
             <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
-            <span class="pill">Fact</span>
+            <span class="pill">Easy</span>
           </div>
           <div class="mid">
-            <div class="bt">No App Store?<br>No Problem.<br>Open Your Browser.</div>
-            <div class="sp">Manonym works on iOS, Android, and web. Same privacy, every device, no download required.</div>
+            <div class="bt">No Download.<br>No Sign-Up.<br>Just Chat.</div>
+            <div class="sp">Works on any phone, tablet, or computer. Open your browser and you're in.</div>
           </div>
           <div class="row-bot">
             <span class="bn">Manonym</span>
@@ -881,12 +1286,16 @@
       <div class="card-lbl">Variant A &mdash; Minimal Dark</div>
       <div class="card-frame" id="f-qm">
         <div class="t t-qm" id="t-qm">
+          <div class="illus">
+            <div class="soft s1"></div>
+            <div class="soft s2"></div>
+          </div>
           <div class="row-top">
             <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
             <span class="qm">&ldquo;</span>
           </div>
           <div class="mid">
-            <div class="qt">Privacy is not <em>secrecy</em>. It is <em>freedom</em>.</div>
+            <div class="qt">The best things said are <em>meant for just that moment.</em></div>
             <div class="div"></div>
           </div>
           <div class="row-bot">
@@ -902,6 +1311,11 @@
       <div class="card-lbl">Variant B &mdash; Green Accent</div>
       <div class="card-frame" id="f-qg">
         <div class="t t-qg" id="t-qg">
+          <div class="illus">
+            <div class="leaf l1"></div>
+            <div class="leaf l2"></div>
+            <div class="stem"></div>
+          </div>
           <div class="row-top">
             <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
             <span class="lbl">Founder Note</span>
@@ -939,11 +1353,11 @@
             <span class="pill">Poll</span>
           </div>
           <div class="qb">
-            <div class="q">What matters most in a <span class="o">chat app</span>?</div>
-            <div class="opt"><span class="ol">A</span><span class="ot">Messages that self-destruct</span></div>
-            <div class="opt"><span class="ol">B</span><span class="ot">Screenshot blocking</span></div>
-            <div class="opt"><span class="ol">C</span><span class="ot">No sign-up required</span></div>
-            <div class="opt"><span class="ol">D</span><span class="ot">All of the above</span></div>
+            <div class="q">What's your biggest <span class="o">texting fear</span>?</div>
+            <div class="opt"><span class="ol oa">A</span><span class="ot">Sending to the wrong person</span></div>
+            <div class="opt"><span class="ol ob">B</span><span class="ot">Someone screenshots your chat</span></div>
+            <div class="opt"><span class="ol oc">C</span><span class="ot">Old messages resurfacing</span></div>
+            <div class="opt"><span class="ol od">D</span><span class="ot">All of the above</span></div>
           </div>
           <div class="row-bot">
             <span class="vc">Vote in comments &darr;</span>
@@ -958,10 +1372,18 @@
       <div class="card-lbl">Variant B &mdash; Open Question</div>
       <div class="card-frame" id="f-eq">
         <div class="t t-eq" id="t-eq">
+          <div class="illus">
+            <div class="thought t1"></div>
+            <div class="thought t2"></div>
+            <div class="thought t3"></div>
+            <div class="thought t4"></div>
+            <div class="thought t5"></div>
+            <div class="person-head p1"></div>
+            <div class="person-head p2"></div>
+          </div>
           <img class="logo" src="manonym.jpg" alt="M" crossorigin="anonymous">
           <div class="mid">
-            <div class="qi">?</div>
-            <div class="qt">What would you say if no one knew it was you?</div>
+            <div class="qt">What would you say if nobody knew it was you?</div>
             <div class="qs">Drop your answer below. <span class="o">Be honest.</span></div>
           </div>
           <div class="bot">
