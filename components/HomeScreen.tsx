@@ -27,6 +27,7 @@ import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, Inbox, X, Chevron
 import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
+import { generateRoomKey, storeRoomKey, extractKeyFromUrl, extractRoomCodeFromUrl } from '@/lib/encryption';
 
 interface RecentRoomInfo {
   roomId: string;
@@ -249,6 +250,8 @@ export function HomeScreen() {
     const result = await DatabaseService.createChatRoom(hours);
 
     if (result.room) {
+      const key = await generateRoomKey();
+      await storeRoomKey(result.room.id, key);
       router.push(`/chat/${result.room.id}`);
     }
     setLoading(false);
@@ -278,9 +281,21 @@ export function HomeScreen() {
     }
 
     setLoading(true);
-    const room = await DatabaseService.getChatRoomByCode(roomCode.trim());
+    let code = roomCode.trim();
+    let keyFromUrl: string | null = null;
+
+    if (code.includes('manonym.buzz') || code.includes('/join/')) {
+      keyFromUrl = extractKeyFromUrl(code);
+      const extracted = extractRoomCodeFromUrl(code);
+      if (extracted) code = extracted;
+    }
+
+    const room = await DatabaseService.getChatRoomByCode(code);
 
     if (room) {
+      if (keyFromUrl) {
+        await storeRoomKey(room.id, keyFromUrl);
+      }
       router.push(`/chat/${room.id}`);
     }
     setLoading(false);

@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DatabaseService } from '@/lib/database';
 import { SessionManager } from '@/lib/sessionManager';
 import { DmLink } from '@/types/database';
+import { deriveKeyFromCode, storeRoomKey } from '@/lib/encryption';
 import { MessageSquare, Home, Clock, Shield } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 
@@ -53,6 +54,8 @@ export default function DmLandingPage() {
 
     const room = await DatabaseService.getOrCreateDmRoom(dmLink.id);
     if (room) {
+      const derivedKey = await deriveKeyFromCode(dmLink.link_code);
+      await storeRoomKey(room.id, derivedKey);
       router.replace(`/chat/${room.room_code}`);
     } else {
       setStatus('invalid');

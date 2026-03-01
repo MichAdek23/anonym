@@ -48,6 +48,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import * as ImageManipulator from 'expo-image-manipulator';
+import { getRoomKey, storeRoomKey, encryptMessage, buildShareUrl, deriveKeyFromCode } from '@/lib/encryption';
 import {
   Send,
   Image as ImageIcon,
@@ -262,6 +263,7 @@ export default function ChatScreen() {
   const [qrModalVisible, setQrModalVisible] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
   const [isDmRoom, setIsDmRoom] = useState(false);
+  const [roomKey, setRoomKey] = useState<string | null>(null);
   const [toast, setToast] = useState<{ title: string; message?: string } | null>(null);
   const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flatListRef = useRef<FlatList>(null);
@@ -402,14 +404,21 @@ export default function ChatScreen() {
         if (roomToUse.creator_session_id === sid) {
           allowed = true;
         }
-        if (!allowed && roomToUse.dm_link_id) {
+        if (roomToUse.dm_link_id) {
           const { data: dmLink } = await supabase
             .from('dm_links')
-            .select('creator_session_id')
+            .select('creator_session_id, link_code')
             .eq('id', roomToUse.dm_link_id)
             .maybeSingle();
           if (dmLink && dmLink.creator_session_id === sid) {
             allowed = true;
+          }
+          if (dmLink?.link_code) {
+            const existingKey = await getRoomKey(roomToUse.id);
+            if (!existingKey) {
+              const derivedKey = await deriveKeyFromCode(dmLink.link_code);
+              await storeRoomKey(roomToUse.id, derivedKey);
+            }
           }
         }
         if (!allowed) {
@@ -421,6 +430,9 @@ export default function ChatScreen() {
 
       await SessionManager.addRecentRoom(roomToUse.id, roomToUse.room_code);
       await SessionManager.addActiveRoom(roomToUse.id);
+
+      const storedKey = await getRoomKey(roomToUse.id);
+      if (storedKey) setRoomKey(storedKey);
 
       const cachedMessages = await LocalStorageService.getMessages(roomToUse.id);
       if (cachedMessages.length > 0) {
@@ -786,8 +798,11 @@ export default function ChatScreen() {
 
   const copyRoomCode = async () => {
     if (room) {
-      await Clipboard.setStringAsync(room.room_code);
-      showToast('Copied!', `Room code ${room.room_code} copied to clipboard`);
+      const key = await getRoomKey(room.id);
+      const baseUrl = `${DEEP_LINK_DOMAIN}/join/${room.room_code}`;
+      const shareUrl = key ? buildShareUrl(baseUrl, key) : baseUrl;
+      await Clipboard.setStringAsync(shareUrl);
+      showToast('Copied!', 'Encrypted invite link copied to clipboard');
     }
   };
 
@@ -1245,11 +1260,17 @@ export default function ChatScreen() {
             try {
               const uploadedUrl = await MediaService.uploadMedia(editedUri, type, room.id);
 
+              let encryptedCaption: string | null = caption || null;
+              const roomKey = await getRoomKey(room.id);
+              if (roomKey && encryptedCaption) {
+                encryptedCaption = await encryptMessage(encryptedCaption, roomKey);
+              }
+
               const { data, error } = await supabase
                 .from('messages')
                 .insert({
                   room_id: room.id,
-                  content: caption || null,
+                  content: encryptedCaption,
                   media_url: uploadedUrl,
                   media_type: type,
                   session_id: sessionId,
@@ -1284,7 +1305,7 @@ export default function ChatScreen() {
           visible={qrModalVisible}
           onClose={() => setQrModalVisible(false)}
           roomCode={room.room_code}
-          joinUrl={`${DEEP_LINK_DOMAIN}/join/${room.room_code}`}
+          joinUrl={roomKey ? buildShareUrl(`${DEEP_LINK_DOMAIN}/join/${room.room_code}`, roomKey) : `${DEEP_LINK_DOMAIN}/join/${room.room_code}`}
         />
       )}
     </KeyboardAvoidingView>

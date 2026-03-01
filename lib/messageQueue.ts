@@ -3,6 +3,7 @@ import { LocalStorageService } from './localStorageService';
 import { OfflineService } from './offlineService';
 import { supabase } from './supabase';
 import * as Crypto from 'expo-crypto';
+import { getRoomKey, encryptMessage } from './encryption';
 
 export class MessageQueue {
   private static syncInProgress = false;
@@ -91,11 +92,17 @@ export class MessageQueue {
             }
           }
 
+          let contentToStore = message.content;
+          const roomKey = await getRoomKey(message.room_id);
+          if (roomKey && contentToStore) {
+            contentToStore = await encryptMessage(contentToStore, roomKey);
+          }
+
           const { data, error } = await supabase
             .from('messages')
             .insert({
               room_id: message.room_id,
-              content: message.content,
+              content: contentToStore,
               media_url: message.media_url,
               media_type: message.media_type,
               session_id: message.session_id,

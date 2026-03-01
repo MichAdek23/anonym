@@ -5,6 +5,7 @@ import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
 import { OfflineService } from './offlineService';
 import { parseUTCDate } from './dateUtils';
+import { decryptMessages, getRoomKey, decryptMessage, isEncrypted } from './encryption';
 
 export class DatabaseService {
 
@@ -141,6 +142,7 @@ export class DatabaseService {
 
       const messages = (data as Message[]) || [];
       this.populateReplyTo(messages);
+      await decryptMessages(messages, roomId);
       await LocalStorageService.saveMessages(roomId, messages);
       return messages;
     } catch {
@@ -179,8 +181,13 @@ export class DatabaseService {
           table: 'messages',
           filter: `room_id=eq.${roomId}`,
         },
-        (payload) => {
+        async (payload) => {
           const message = payload.new as Message;
+
+          const roomKey = await getRoomKey(roomId);
+          if (roomKey && message.content && isEncrypted(message.content)) {
+            message.content = await decryptMessage(message.content, roomKey);
+          }
 
           if (message.reply_to_id) {
             supabase
@@ -188,8 +195,11 @@ export class DatabaseService {
               .select('id, content, media_url, media_type')
               .eq('id', message.reply_to_id)
               .maybeSingle()
-              .then(({ data: parentMsg }) => {
+              .then(async ({ data: parentMsg }) => {
                 if (parentMsg) {
+                  if (roomKey && parentMsg.content && isEncrypted(parentMsg.content)) {
+                    parentMsg.content = await decryptMessage(parentMsg.content, roomKey);
+                  }
                   message.reply_to = parentMsg as Message;
                 }
                 onMessage({ ...message, pending: false });
