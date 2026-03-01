@@ -5,7 +5,7 @@ import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { supabase } from '@/lib/supabase';
 import { parseUTCDate } from '@/lib/dateUtils';
 import { Home } from 'lucide-react-native';
-import { storeRoomKey, extractKeyFromHash } from '@/lib/encryption';
+import { storeRoomKey, extractKeyFromHash, deriveKeyFromCode } from '@/lib/encryption';
 
 const APP_STORE_ID = 'YOUR_IOS_APP_ID';
 const PLAY_STORE_ID = 'com.anonymouschat.app';
@@ -48,10 +48,8 @@ export default function JoinRoom() {
 
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         const hash = window.location.hash;
-        const encKey = extractKeyFromHash(hash);
-        if (encKey) {
-          await storeRoomKey(room.id, encKey);
-        }
+        const encKey = extractKeyFromHash(hash) || await deriveKeyFromCode(code.toUpperCase());
+        await storeRoomKey(room.id, encKey);
       }
 
       if (Platform.OS === 'web') {

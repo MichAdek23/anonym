@@ -433,8 +433,12 @@ export default function ChatScreen() {
       await SessionManager.addRecentRoom(roomToUse.id, roomToUse.room_code);
       await SessionManager.addActiveRoom(roomToUse.id);
 
-      const storedKey = await getRoomKey(roomToUse.id);
-      if (storedKey) setRoomKey(storedKey);
+      let storedKey = await getRoomKey(roomToUse.id);
+      if (!storedKey) {
+        storedKey = await deriveKeyFromCode(roomToUse.room_code);
+        await storeRoomKey(roomToUse.id, storedKey);
+      }
+      setRoomKey(storedKey);
 
       const cachedMessages = await LocalStorageService.getMessages(roomToUse.id);
       if (cachedMessages.length > 0) {
