@@ -108,8 +108,9 @@
   .t-cn .bar { width: 110px; height: 7px; background: #4ade80; border-radius: 4px; margin-bottom: 50px; }
   .t-cn .ct { font-size: 60px; font-weight: 800; line-height: 1.22; color: #1a1a1a; margin-bottom: 36px; max-width: 82%; position: relative; z-index: 1; }
   .t-cn .cb { font-size: 38px; line-height: 1.65; color: #777; max-width: 90%; position: relative; z-index: 1; }
-  .t-cn .row-bot { display: flex; justify-content: space-between; align-items: flex-end; }
+  .t-cn .row-bot { display: flex; justify-content: space-between; align-items: center; }
   .t-cn .cta { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #16a34a; }
+  .t-cn .logo { width: 64px; height: 64px; object-fit: contain; }
 
   .t-cn .illus .arc { position: absolute; border-radius: 50%; border: 3px solid rgba(74,222,128,.08); }
   .t-cn .illus .arc.a1 { width: 260px; height: 260px; right: -60px; bottom: 140px; }
@@ -612,7 +613,7 @@ function renderCarousel(p) {
     h += '<div><div class="bar"></div>';
     h += '<div class="ct">'+p.slides[i].title+'</div>';
     h += '<div class="cb">'+p.slides[i].body+'</div></div>';
-    h += '<div class="row-bot"><span class="cta">'+ctaText+'</span>'+makeDots(total,i+1)+'</div>';
+    h += '<div class="row-bot"><span class="cta">'+ctaText+'</span>'+makeDots(total,i+1)+'<img class="logo" src="manonym.jpg" alt="M"></div>';
     h += '</div></div>';
     h += '<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'-s'+sn+'\',\''+p.fname+'-carousel-slide'+sn+'\')">Download</button></div></div>';
   }

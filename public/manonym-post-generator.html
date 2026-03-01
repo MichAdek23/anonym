@@ -342,7 +342,8 @@
     background: #faf8f5;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 48px;
     padding: 90px 100px;
     position: relative;
     font-family: 'Inter', sans-serif;
@@ -377,7 +378,7 @@
   .t-cn .row-bot {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     position: relative;
     z-index: 2;
   }
@@ -387,6 +388,11 @@
     text-transform: uppercase;
     letter-spacing: 2px;
     color: #16a34a;
+  }
+  .t-cn .logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
   }
   .dots.dk i { background: #ddd; }
   .dots.dk i.a { background: #4ade80; }
@@ -1179,6 +1185,7 @@
           <div class="row-bot">
             <span class="cta">Keep swiping &rarr;</span>
             <div class="dots dk"><i></i><i class="a"></i><i></i><i></i></div>
+            <img class="logo" src="manonym.jpg" alt="M">
           </div>
         </div>
       </div>

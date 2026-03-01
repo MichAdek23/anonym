@@ -72,13 +72,14 @@ body{font-family:'Inter',sans-serif;background:#050505;color:#fff;line-height:1.
 .t-cc .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
 .t-cc .tag{font-size:28px;font-weight:600;text-transform:uppercase;letter-spacing:4px;color:#555}
 
-.t-cn{background:#111;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;position:relative;font-family:'Inter',sans-serif}
+.t-cn{background:#111;display:flex;flex-direction:column;justify-content:center;gap:48px;padding:90px 100px;position:relative;font-family:'Inter',sans-serif}
 .t-cn .sn{position:absolute;top:60px;right:85px;font-size:200px;font-weight:900;color:#1a1a1a;line-height:1}
 .t-cn .bar{width:110px;height:7px;background:#4ade80;border-radius:4px;margin-bottom:50px}
 .t-cn .ct{font-size:60px;font-weight:800;line-height:1.22;color:#fff;margin-bottom:36px;max-width:82%;position:relative;z-index:1}
 .t-cn .cb{font-size:38px;line-height:1.65;color:#888;max-width:90%;position:relative;z-index:1}
-.t-cn .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-cn .row-bot{display:flex;justify-content:space-between;align-items:center}
 .t-cn .cta{font-size:30px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#4ade80}
+.t-cn .logo{width:64px;height:64px;object-fit:contain}
 
 .t-cx{background:linear-gradient(160deg,#14532d 0%,#0a0a0a 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px;gap:44px;font-family:'Inter',sans-serif}
 .t-cx .logo{width:150px;height:150px;object-fit:contain}
@@ -433,7 +434,7 @@ function renderCarousel(p) {
     h += '<div><div class="bar"></div>';
     h += '<div class="ct">'+p.slides[i].title+'</div>';
     h += '<div class="cb">'+p.slides[i].body+'</div></div>';
-    h += '<div class="row-bot"><span class="cta">'+ctaText+'</span>'+makeDots(total,i+1)+'</div>';
+    h += '<div class="row-bot"><span class="cta">'+ctaText+'</span>'+makeDots(total,i+1)+'<img class="logo" src="manonym.jpg" alt="M"></div>';
     h += '</div></div>';
     h += '<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'-s'+sn+'\',\''+p.fname+'-carousel-slide'+sn+'\')">Download</button></div></div>';
   }
