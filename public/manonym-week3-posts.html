@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manonym Week 3 Posts — Trust, Impact &amp; Use Cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#050505;color:#fff;line-height:1.5;padding-bottom:80px}
+
+.pg-hdr{text-align:center;padding:48px 24px 36px;border-bottom:1px solid #1a1a1a;margin-bottom:40px}
+.pg-hdr h1{font-size:32px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
+.pg-hdr .sub{font-size:14px;color:#4ade80;text-transform:uppercase;letter-spacing:3px;margin-bottom:6px;font-weight:700}
+.pg-hdr p{font-size:13px;color:#555;margin-bottom:24px}
+.pg-hdr .stats{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.pg-hdr .stat{background:#111;border:1px solid #1a1a1a;border-radius:10px;padding:10px 20px;text-align:center}
+.pg-hdr .stat .n{font-size:24px;font-weight:900}
+.pg-hdr .stat .l{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:1px}
+.n-car{color:#4ade80}.n-sgl{color:#60a5fa}.n-quo{color:#c084fc}.n-eng{color:#fb923c}
+
+.btn-main{display:inline-block;padding:14px 36px;background:#4ade80;color:#0a0a0a;font-family:'Inter',sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border:none;border-radius:100px;cursor:pointer}
+.btn-main:hover{opacity:.85}
+.btn-main:disabled{opacity:.35;cursor:wait}
+
+.day{max-width:1500px;margin:0 auto;padding:0 20px 48px}
+.day-hdr{display:flex;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid #1a1a1a;margin-bottom:24px}
+.day-num{font-size:56px;font-weight:900;color:#1a1a1a;line-height:1;min-width:70px;text-align:center}
+.day-info h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.day-info p{font-size:12px;color:#555}
+.day-dl{margin-left:auto}
+.btn-day{padding:10px 24px;background:#1a1a1a;color:#888;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border:1px solid #222;border-radius:8px;cursor:pointer}
+.btn-day:hover{background:#222;color:#fff}
+
+.post{margin-bottom:28px}
+.post-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:8px 0}
+.time-badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;background:#111;padding:5px 12px;border-radius:6px;border:1px solid #1a1a1a}
+.fmt-badge{padding:4px 12px;border-radius:100px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px}
+.b-car{background:#14532d;color:#4ade80}
+.b-sgl{background:#172554;color:#60a5fa}
+.b-quo{background:#1a0a2e;color:#c084fc}
+.b-eng{background:#431407;color:#fb923c}
+.post-topic{font-size:13px;color:#aaa;font-weight:500}
+
+.slide-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:#0e0e0e;border-radius:12px;border:1px solid #1a1a1a;overflow:hidden}
+.card-lbl{padding:8px 12px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#333}
+.card-frame{width:100%;aspect-ratio:1/1;overflow:hidden;position:relative}
+.card-frame .t{width:1080px;height:1080px;transform-origin:top left;position:absolute;top:0;left:0}
+.card-act{padding:8px 10px}
+.btn-dl{width:100%;padding:8px;background:#1a1a1a;color:#777;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border:1px solid #222;border-radius:6px;cursor:pointer}
+.btn-dl:hover{background:#222;color:#fff}
+
+#statusBar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,.95);border-top:1px solid #222;padding:12px 24px;text-align:center;font-size:13px;color:#888;z-index:999;display:none;backdrop-filter:blur(8px)}
+#statusBar.on{display:block}
+.pbar{width:300px;height:4px;background:#1a1a1a;border-radius:2px;margin:6px auto 0;overflow:hidden}
+.pbar .fill{height:100%;background:#4ade80;border-radius:2px;transition:width .3s}
+
+.dots{display:flex;gap:14px;align-items:center}
+.dots i{display:block;width:22px;height:22px;border-radius:50%;background:#2a2a2a;font-style:normal}
+.dots i.a{background:#4ade80;width:64px;border-radius:11px}
+
+.t-cc{background:linear-gradient(160deg,#0d1f0d 0%,#0a0a0a 40%,#091a09 100%);display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;font-family:'Inter',sans-serif}
+.t-cc .row-top{display:flex;justify-content:space-between;align-items:flex-start}
+.t-cc .logo{width:120px;height:120px;object-fit:contain}
+.t-cc .pill{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#4ade80;background:rgba(74,222,128,.1);padding:16px 40px;border-radius:100px;border:2px solid rgba(74,222,128,.15)}
+.t-cc .title{font-size:86px;font-weight:900;line-height:1.08;letter-spacing:-2px;color:#fff;max-width:92%}
+.t-cc .title .g{color:#4ade80}
+.t-cc .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-cc .tag{font-size:28px;font-weight:600;text-transform:uppercase;letter-spacing:4px;color:#555}
+
+.t-cn{background:#111;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;position:relative;font-family:'Inter',sans-serif}
+.t-cn .sn{position:absolute;top:60px;right:85px;font-size:200px;font-weight:900;color:#1a1a1a;line-height:1}
+.t-cn .bar{width:110px;height:7px;background:#4ade80;border-radius:4px;margin-bottom:50px}
+.t-cn .ct{font-size:60px;font-weight:800;line-height:1.22;color:#fff;margin-bottom:36px;max-width:82%;position:relative;z-index:1}
+.t-cn .cb{font-size:38px;line-height:1.65;color:#888;max-width:90%;position:relative;z-index:1}
+.t-cn .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-cn .cta{font-size:30px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#4ade80}
+
+.t-cx{background:linear-gradient(160deg,#14532d 0%,#0a0a0a 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px;gap:44px;font-family:'Inter',sans-serif}
+.t-cx .logo{width:150px;height:150px;object-fit:contain}
+.t-cx .h{font-size:76px;font-weight:900;line-height:1.12;letter-spacing:-2px;color:#fff}
+.t-cx .sub{font-size:38px;color:#888;line-height:1.55;max-width:720px}
+.t-cx .btn{display:inline-block;padding:36px 90px;background:#4ade80;color:#0a0a0a;font-size:34px;font-weight:800;text-transform:uppercase;letter-spacing:2px;border-radius:100px}
+.t-cx .hdl{font-size:30px;color:#444;letter-spacing:1px}
+
+.t-sd{background:linear-gradient(160deg,#0f0f0f 0%,#111 50%,#0d1a0d 100%);border:2px solid #1a1a1a;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;font-family:'Inter',sans-serif}
+.t-sd .row-top{display:flex;justify-content:space-between;align-items:flex-start}
+.t-sd .logo{width:110px;height:110px;object-fit:contain}
+.t-sd .pill{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#60a5fa;background:rgba(96,165,250,.08);padding:16px 40px;border-radius:100px;border:2px solid rgba(96,165,250,.12)}
+.t-sd .mid{text-align:center;padding:0 40px}
+.t-sd .ring{width:200px;height:200px;border-radius:50%;background:rgba(96,165,250,.08);border:2px solid rgba(96,165,250,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 48px;font-size:88px;line-height:1}
+.t-sd .hl{font-size:68px;font-weight:900;line-height:1.15;letter-spacing:-1.5px;color:#fff;margin-bottom:28px}
+.t-sd .st{font-size:36px;color:#666;line-height:1.6;max-width:720px;margin:0 auto}
+.t-sd .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-sd .bn{font-size:32px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:5px}
+.t-sd .hdl{font-size:30px;color:#333}
+
+.t-sb{background:#4ade80;display:flex;flex-direction:column;justify-content:space-between;padding:90px 100px;font-family:'Inter',sans-serif}
+.t-sb .row-top{display:flex;justify-content:space-between;align-items:flex-start}
+.t-sb .logo{width:110px;height:110px;object-fit:contain;filter:brightness(0)}
+.t-sb .pill{font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:#0a0a0a;background:rgba(0,0,0,.1);padding:16px 40px;border-radius:100px}
+.t-sb .mid{padding:0 16px}
+.t-sb .bt{font-size:96px;font-weight:900;line-height:1.04;letter-spacing:-3px;color:#0a0a0a;margin-bottom:36px}
+.t-sb .sp{font-size:38px;font-weight:500;color:rgba(0,0,0,.5);line-height:1.55}
+.t-sb .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-sb .bn{font-size:32px;font-weight:800;color:rgba(0,0,0,.28);text-transform:uppercase;letter-spacing:5px}
+.t-sb .hdl{font-size:30px;font-weight:700;color:rgba(0,0,0,.28)}
+
+.t-qm{background:#0a0a0a;border:2px solid #1a1a1a;display:flex;flex-direction:column;justify-content:space-between;padding:100px 110px;font-family:'Inter',sans-serif}
+.t-qm .row-top{display:flex;justify-content:space-between;align-items:flex-start}
+.t-qm .logo{width:100px;height:100px;object-fit:contain}
+.t-qm .qm{font-size:240px;font-weight:900;color:#1a1a1a;line-height:.65;font-family:'Playfair Display',serif}
+.t-qm .mid{padding:0 16px}
+.t-qm .qt{font-family:'Playfair Display',serif;font-size:76px;font-weight:700;line-height:1.3;color:#fff;letter-spacing:-1px}
+.t-qm .qt em{color:#c084fc;font-style:italic}
+.t-qm .div{width:130px;height:5px;background:#2a2a2a;margin-top:52px;border-radius:3px}
+.t-qm .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-qm .au{font-size:32px;font-weight:700;text-transform:uppercase;letter-spacing:5px;color:#444}
+.t-qm .tg{font-size:28px;color:#282828;letter-spacing:1px}
+
+.t-qg{background:linear-gradient(160deg,#052e16 0%,#0a0a0a 100%);border:2px solid #14532d;display:flex;flex-direction:column;justify-content:space-between;padding:100px 110px;font-family:'Inter',sans-serif}
+.t-qg .row-top{display:flex;justify-content:space-between;align-items:flex-start}
+.t-qg .logo{width:100px;height:100px;object-fit:contain}
+.t-qg .lbl{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:4px;color:#4ade80}
+.t-qg .mid{text-align:center;padding:0 40px}
+.t-qg .qt{font-family:'Playfair Display',serif;font-size:82px;font-weight:800;line-height:1.22;color:#fff;letter-spacing:-1px;margin-bottom:44px}
+.t-qg .bar{width:110px;height:7px;background:#4ade80;border-radius:4px;margin:0 auto 36px}
+.t-qg .fn{font-size:32px;font-weight:600;color:#4ade80;text-transform:uppercase;letter-spacing:4px}
+.t-qg .row-bot{text-align:center}
+.t-qg .hdl{font-size:28px;color:#282828;letter-spacing:1px}
+
+.t-ep{background:linear-gradient(160deg,#1a0800 0%,#0a0a0a 100%);border:2px solid #2a1a0a;display:flex;flex-direction:column;justify-content:space-between;padding:80px 90px;font-family:'Inter',sans-serif}
+.t-ep .row-top{display:flex;justify-content:space-between;align-items:flex-start}
+.t-ep .logo{width:110px;height:110px;object-fit:contain}
+.t-ep .pill{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#fb923c;background:rgba(251,146,60,.08);padding:16px 40px;border-radius:100px;border:2px solid rgba(251,146,60,.12)}
+.t-ep .qb{padding:0 8px}
+.t-ep .q{font-size:62px;font-weight:900;line-height:1.12;letter-spacing:-1.5px;color:#fff;margin-bottom:40px}
+.t-ep .q .o{color:#fb923c}
+.t-ep .opt{display:flex;align-items:center;gap:28px;padding:28px 36px;border-radius:22px;border:2px solid #222;margin-bottom:16px;background:rgba(255,255,255,.015)}
+.t-ep .ol{width:66px;height:66px;border-radius:50%;background:rgba(251,146,60,.1);color:#fb923c;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;flex-shrink:0}
+.t-ep .ot{font-size:36px;font-weight:600;color:#ccc}
+.t-ep .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.t-ep .vc{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#fb923c}
+.t-ep .bn{font-size:28px;color:#282828;letter-spacing:1px}
+
+@media(max-width:768px){.slide-row{grid-template-columns:1fr;max-width:360px;margin:0 auto}.pg-hdr h1{font-size:24px}.day-num{font-size:36px;min-width:50px}}
+</style>
+</head>
+<body>
+
+<div class="pg-hdr">
+  <div class="sub">Week Three</div>
+  <h1>Trust, Impact &amp; Use Cases</h1>
+  <p>7 days, 21 posts, 49 individual images ready for download</p>
+  <div class="stats">
+    <div class="stat"><div class="n n-car">7</div><div class="l">Carousels (35 slides)</div></div>
+    <div class="stat"><div class="n n-sgl">7</div><div class="l">Single Posts</div></div>
+    <div class="stat"><div class="n n-quo">4</div><div class="l">Quote Posts</div></div>
+    <div class="stat"><div class="n n-eng">3</div><div class="l">Engagement Posts</div></div>
+  </div>
+  <button class="btn-main" id="btnAll" onclick="dlAll()">Download All 49 Images</button>
+</div>
+
+<div id="content"></div>
+<div id="statusBar"><span id="statusText"></span><div class="pbar"><div class="fill" id="pbarFill"></div></div></div>
+
+<script>
+var W3 = [
+  {
+    day:15,time:'Morning',slot:'am',format:'carousel',
+    topic:'End-to-end privacy: we never see your messages',
+    id:'d15m',fname:'day15-am',tag:'Trust & Security',
+    titleHtml:'End-to-End Privacy: <span class="g">We Never See Your Messages</span>',
+    slides:[
+      {title:'Zero Access Architecture',body:'Manonym is built so that no one \u2014 not even us \u2014 can read your messages. There is no central server storing conversations, no admin panel for viewing chats, and no backdoor for anyone.'},
+      {title:'No Keys, No Access',body:'Unlike apps that hold encryption keys on their servers, Manonym\u2019s architecture means messages exist only between participants. When they self-destruct, they\u2019re gone from everywhere permanently.'},
+      {title:'Trust Through Transparency',body:'We don\u2019t ask you to trust our promises. We built a system where trust isn\u2019t required. The architecture itself makes surveillance impossible \u2014 even if someone demanded access, there\u2019s nothing to hand over.'}
+    ],
+    ctaHead:'Privacy You Can Verify',
+    ctaSub:'Manonym\u2019s architecture makes it impossible for anyone to read your messages. Even us.'
+  },
+  {
+    day:15,time:'Afternoon',slot:'pm',format:'single',variant:'dark',
+    topic:'No servers storing your conversations',
+    id:'d15a',fname:'day15-pm',
+    badge:'Architecture',icon:'\u{1F5C4}\uFE0F',
+    headline:'No Servers Storing Your Conversations.',
+    subtext:'Messages live only in the moment. When they expire, they\u2019re erased from everywhere. No backups, no archives, no data centers holding your words.'
+  },
+  {
+    day:15,time:'Evening',slot:'eve',format:'quote',variant:'green',
+    topic:'We built Manonym so even we cannot read your chats',
+    id:'d15e',fname:'day15-eve',
+    label:'Our Promise',
+    quoteText:'We built Manonym so even we cannot read your chats.',
+    attribution:'Manonym Team'
+  },
+  {
+    day:16,time:'Morning',slot:'am',format:'carousel',
+    topic:'5 real use cases for anonymous messaging',
+    id:'d16m',fname:'day16-am',tag:'Use Cases',
+    titleHtml:'<span class="g">5 Real Use Cases</span> for Anonymous Messaging',
+    slides:[
+      {title:'Workplace Feedback & Whistleblowing',body:'Give honest input to managers without fear. Report misconduct safely. Anonymous messaging transforms professional environments by separating the message from the messenger entirely.'},
+      {title:'Mental Health & Personal Support',body:'Sometimes you need to talk about what you\u2019re going through without anyone knowing it\u2019s you. Anonymous conversations lower the barrier to honesty and make it easier to ask for help.'},
+      {title:'Creators, Students & Communities',body:'Creators get unfiltered audience feedback. Students seek advice without social pressure. Communities hold open discussions where ideas matter more than who said them.'}
+    ],
+    ctaHead:'Find Your Use Case',
+    ctaSub:'Anonymous messaging isn\u2019t just for secrets. It\u2019s for honest conversations across every part of life.'
+  },
+  {
+    day:16,time:'Afternoon',slot:'pm',format:'single',variant:'bold',
+    topic:'Anonymous feedback at work changes everything',
+    id:'d16a',fname:'day16-pm',
+    badge:'Use Case',
+    headline:'Anonymous Feedback at Work Changes Everything.',
+    subtext:'When people can speak without fear of retaliation, the truth comes out. Better decisions, stronger teams, real progress.'
+  },
+  {
+    day:16,time:'Evening',slot:'eve',format:'engagement',variant:'poll',
+    topic:'What would you say if no one knew it was you?',
+    id:'d16e',fname:'day16-eve',
+    questionHtml:'What would you say if <span class="o">no one knew</span> it was you?',
+    options:[
+      {letter:'A',text:'Something I\u2019ve been holding back'},
+      {letter:'B',text:'Honest feedback to someone important'},
+      {letter:'C',text:'A secret I\u2019ve never told anyone'},
+      {letter:'D',text:'Nothing different \u2014 I always speak my mind'}
+    ]
+  },
+  {
+    day:17,time:'Morning',slot:'am',format:'carousel',
+    topic:'How journalists use anonymous channels to protect sources',
+    id:'d17m',fname:'day17-am',tag:'Real World Impact',
+    titleHtml:'How Journalists Use <span class="g">Anonymous Channels</span> to Protect Sources',
+    slides:[
+      {title:'Sources Risk Everything',body:'Whistleblowers, insiders, and witnesses put their careers and safety on the line to share the truth. Traditional communication methods leave digital trails that can expose them.'},
+      {title:'Anonymous Channels Save Lives',body:'Journalists need secure, untraceable ways to receive sensitive information. Manonym\u2019s no-account, self-destructing architecture means there\u2019s no record of who said what to whom.'},
+      {title:'The Story Matters, Not the Source',body:'When sources feel protected, they share more freely. Anonymous messaging ensures that important stories reach the public without putting brave individuals at risk.'}
+    ],
+    ctaHead:'Protect Your Sources',
+    ctaSub:'Anonymous channels aren\u2019t optional for journalism. They\u2019re essential. Manonym makes them effortless.'
+  },
+  {
+    day:17,time:'Afternoon',slot:'pm',format:'single',variant:'dark',
+    topic:'Whistleblowing needs protection, not punishment',
+    id:'d17a',fname:'day17-pm',
+    badge:'Impact',icon:'\u{1F6E1}\uFE0F',
+    headline:'Whistleblowing Needs Protection, Not Punishment.',
+    subtext:'The people who expose wrongdoing deserve safety, not retaliation. Anonymous messaging provides the shield they need to speak truth to power.'
+  },
+  {
+    day:17,time:'Evening',slot:'eve',format:'quote',variant:'minimal',
+    topic:'Truth needs safe spaces',
+    id:'d17e',fname:'day17-eve',
+    quoteHtml:'Truth needs safe <em>spaces</em>.',
+    attribution:'Manonym'
+  },
+  {
+    day:18,time:'Morning',slot:'am',format:'carousel',
+    topic:'Mental health: sometimes you just need to talk to someone',
+    id:'d18m',fname:'day18-am',tag:'Mental Health',
+    titleHtml:'Sometimes You Just Need to <span class="g">Talk to Someone</span>',
+    slides:[
+      {title:'The Stigma Barrier',body:'Millions of people struggle silently because talking about mental health still carries stigma. The fear of judgment, of being seen differently, keeps people from having the conversations they need most.'},
+      {title:'Anonymity Removes the Barrier',body:'When identity is removed from the equation, honesty flows more freely. Anonymous conversations let people discuss anxiety, depression, and struggles without worrying about social consequences.'},
+      {title:'A Safe Space to Be Honest',body:'Manonym isn\u2019t a replacement for professional help, but it can be the first step. Sometimes just saying the words out loud \u2014 even anonymously \u2014 is enough to start the healing process.'}
+    ],
+    ctaHead:'Start the Conversation',
+    ctaSub:'No judgment, no identity, no stigma. Sometimes you just need a safe space to talk honestly.'
+  },
+  {
+    day:18,time:'Afternoon',slot:'pm',format:'single',variant:'bold',
+    topic:'No judgment, no identity, just honest conversation',
+    id:'d18a',fname:'day18-pm',
+    badge:'Support',
+    headline:'No Judgment. No Identity. Just Honest Conversation.',
+    subtext:'Sometimes the most important conversations happen when nobody knows who\u2019s talking. Manonym provides that space.'
+  },
+  {
+    day:18,time:'Evening',slot:'eve',format:'engagement',variant:'poll',
+    topic:'Does anonymity make people more honest?',
+    id:'d18e',fname:'day18-eve',
+    questionHtml:'Does anonymity make people more <span class="o">honest</span>?',
+    options:[
+      {letter:'A',text:'Yes, people open up more'},
+      {letter:'B',text:'It depends on the context'},
+      {letter:'C',text:'It can go either way'},
+      {letter:'D',text:'Honesty requires accountability'}
+    ]
+  },
+  {
+    day:19,time:'Morning',slot:'am',format:'carousel',
+    topic:'Why students and young people need private spaces online',
+    id:'d19m',fname:'day19-am',tag:'Youth & Privacy',
+    titleHtml:'Why Students Need <span class="g">Private Spaces</span> Online',
+    slides:[
+      {title:'Growing Up Under Surveillance',body:'Today\u2019s students have never known a world without digital surveillance. Every message, post, and search is tracked, stored, and potentially used against them. Privacy isn\u2019t a luxury \u2014 it\u2019s a developmental need.'},
+      {title:'The Pressure of Permanent Identity',body:'Social media ties every word to a permanent identity. For young people still figuring out who they are, this creates immense pressure. Anonymous spaces let them explore ideas without lifelong consequences.'},
+      {title:'Safe Spaces for Growth',body:'Students use anonymous messaging for peer support, asking sensitive questions, and having conversations they can\u2019t have publicly. These spaces aren\u2019t about hiding \u2014 they\u2019re about freedom to grow.'}
+    ],
+    ctaHead:'Privacy for the Next Generation',
+    ctaSub:'Students deserve spaces to learn, grow, and speak freely. Without surveillance watching every word.'
+  },
+  {
+    day:19,time:'Afternoon',slot:'pm',format:'single',variant:'dark',
+    topic:'Peer advice without the social pressure',
+    id:'d19a',fname:'day19-pm',
+    badge:'Students',icon:'\u{1F393}',
+    headline:'Peer Advice Without the Social Pressure.',
+    subtext:'Ask the questions you can\u2019t ask publicly. Get honest answers from peers. No names, no judgment, no lasting record.'
+  },
+  {
+    day:19,time:'Evening',slot:'eve',format:'quote',variant:'green',
+    topic:'Everyone deserves a space to speak freely',
+    id:'d19e',fname:'day19-eve',
+    label:'Our Belief',
+    quoteText:'Everyone deserves a space to speak freely.',
+    attribution:'Manonym Team'
+  },
+  {
+    day:20,time:'Morning',slot:'am',format:'carousel',
+    topic:'Security by design: how Manonym protects you',
+    id:'d20m',fname:'day20-am',tag:'Security',
+    titleHtml:'Security by Design: How <span class="g">Manonym Protects You</span>',
+    slides:[
+      {title:'No Data to Breach',body:'Most security breaches target stored user data. Manonym\u2019s approach is radical: we don\u2019t store it in the first place. No user profiles, no message archives, no contact lists. You can\u2019t breach what doesn\u2019t exist.'},
+      {title:'Layered Protection',body:'Screenshot blocking prevents visual capture. Self-destructing messages ensure nothing persists. Room expiration erases the conversation space itself. Each layer reinforces the others for comprehensive security.'},
+      {title:'Security Without Complexity',body:'You shouldn\u2019t need a technical background to be secure. Manonym\u2019s protections are automatic \u2014 no settings to configure, no encryption keys to manage, no security checklist to follow.'}
+    ],
+    ctaHead:'Secure by Default',
+    ctaSub:'Manonym doesn\u2019t ask you to configure security. It\u2019s built into every layer of the platform.'
+  },
+  {
+    day:20,time:'Afternoon',slot:'pm',format:'single',variant:'bold',
+    topic:'Automatic expiration means zero data liability',
+    id:'d20a',fname:'day20-pm',
+    badge:'Security',
+    headline:'Automatic Expiration Means Zero Data Liability.',
+    subtext:'When rooms expire, everything inside them is permanently erased. No data to breach, no records to subpoena, no liability to manage.'
+  },
+  {
+    day:20,time:'Evening',slot:'eve',format:'quote',variant:'minimal',
+    topic:'Privacy built in, not bolted on',
+    id:'d20e',fname:'day20-eve',
+    quoteHtml:'Privacy built in, not <em>bolted on</em>.',
+    attribution:'Manonym'
+  },
+  {
+    day:21,time:'Morning',slot:'am',format:'carousel',
+    topic:'Weekly impact recap: trust and real-world usage',
+    id:'d21m',fname:'day21-am',tag:'Week 3 Recap',
+    titleHtml:'Trust and <span class="g">Real-World Impact</span>',
+    slides:[
+      {title:'Trust Through Architecture',body:'This week we showed that Manonym\u2019s privacy isn\u2019t based on promises \u2014 it\u2019s based on architecture. We can\u2019t read your messages, store your data, or track your activity. The system itself makes surveillance impossible.'},
+      {title:'Real People, Real Use Cases',body:'From workplace feedback to mental health support, from journalist source protection to student peer advice \u2014 anonymous messaging serves real needs across every part of society.'},
+      {title:'Security That Works for Everyone',body:'Layered protections \u2014 screenshot blocking, self-destruction, room expiration \u2014 work automatically. No technical knowledge required. Security by design means everyone is protected equally.'}
+    ],
+    ctaHead:'Trust the Architecture',
+    ctaSub:'Manonym: privacy verified by design, trusted through transparency, used across real-world scenarios.'
+  },
+  {
+    day:21,time:'Afternoon',slot:'pm',format:'single',variant:'dark',
+    topic:'Anonymous does not mean unsafe',
+    id:'d21a',fname:'day21-pm',
+    badge:'Trust',icon:'\u2713',
+    headline:'Anonymous Does Not Mean Unsafe.',
+    subtext:'Manonym proves that anonymity and security can coexist. Built-in protections keep conversations private and participants safe.'
+  },
+  {
+    day:21,time:'Evening',slot:'eve',format:'engagement',variant:'poll',
+    topic:'What feature matters most \u2014 expiring messages or screenshot blocking?',
+    id:'d21e',fname:'day21-eve',
+    questionHtml:'What feature matters most \u2014 <span class="o">expiring messages</span> or <span class="o">screenshot blocking</span>?',
+    options:[
+      {letter:'A',text:'Expiring messages, hands down'},
+      {letter:'B',text:'Screenshot blocking is more important'},
+      {letter:'C',text:'Both equally'},
+      {letter:'D',text:'The no sign-up part, actually'}
+    ]
+  }
+];
+
+function makeDots(total,active){var h='<div class="dots">';for(var i=0;i<total;i++)h+=i===active?'<i class="a"></i>':'<i></i>';return h+'</div>';}
+
+function renderCarousel(p){
+  var total=p.slides.length+1,h='';
+  h+='<div class="card"><div class="card-lbl">Cover</div><div class="card-frame">';
+  h+='<div class="t t-cc" id="'+p.id+'-cover">';
+  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Swipe \u2192</span></div>';
+  h+='<div class="title">'+p.titleHtml+'</div>';
+  h+='<div class="row-bot"><span class="tag">'+p.tag+'</span>'+makeDots(total,0)+'</div>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'-cover\',\''+p.fname+'-carousel-cover\')">Download</button></div></div>';
+  for(var i=0;i<p.slides.length;i++){
+    var sn=('0'+(i+2)).slice(-2),ct=i<p.slides.length-1?'Keep swiping \u2192':'One more \u2192';
+    h+='<div class="card"><div class="card-lbl">Slide '+sn+'</div><div class="card-frame">';
+    h+='<div class="t t-cn" id="'+p.id+'-s'+sn+'">';
+    h+='<div class="sn">'+sn+'</div>';
+    h+='<div><div class="bar"></div>';
+    h+='<div class="ct">'+p.slides[i].title+'</div>';
+    h+='<div class="cb">'+p.slides[i].body+'</div></div>';
+    h+='<div class="row-bot"><span class="cta">'+ct+'</span>'+makeDots(total,i+1)+'</div>';
+    h+='</div></div>';
+    h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'-s'+sn+'\',\''+p.fname+'-carousel-slide'+sn+'\')">Download</button></div></div>';
+  }
+  h+='<div class="card"><div class="card-lbl">CTA</div><div class="card-frame">';
+  h+='<div class="t t-cx" id="'+p.id+'-cta">';
+  h+='<img class="logo" src="manonym.jpg" alt="M">';
+  h+='<div class="h">'+p.ctaHead+'</div>';
+  h+='<div class="sub">'+p.ctaSub+'</div>';
+  h+='<div class="btn">Try Manonym Free</div>';
+  h+='<span class="hdl">manonym.buzz</span>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'-cta\',\''+p.fname+'-carousel-cta\')">Download</button></div></div>';
+  return h;
+}
+
+function renderSingleDark(p){
+  var h='<div class="card"><div class="card-lbl">Single &mdash; Dark</div><div class="card-frame">';
+  h+='<div class="t t-sd" id="'+p.id+'">';
+  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">'+p.badge+'</span></div>';
+  h+='<div class="mid"><div class="ring">'+p.icon+'</div>';
+  h+='<div class="hl">'+p.headline+'</div>';
+  h+='<div class="st">'+p.subtext+'</div></div>';
+  h+='<div class="row-bot"><span class="bn">Manonym</span><span class="hdl">manonym.buzz</span></div>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'\',\''+p.fname+'-single\')">Download</button></div></div>';
+  return h;
+}
+
+function renderSingleBold(p){
+  var h='<div class="card"><div class="card-lbl">Single &mdash; Bold</div><div class="card-frame">';
+  h+='<div class="t t-sb" id="'+p.id+'">';
+  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">'+p.badge+'</span></div>';
+  h+='<div class="mid"><div class="bt">'+p.headline+'</div>';
+  h+='<div class="sp">'+p.subtext+'</div></div>';
+  h+='<div class="row-bot"><span class="bn">Manonym</span><span class="hdl">manonym.buzz</span></div>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'\',\''+p.fname+'-single\')">Download</button></div></div>';
+  return h;
+}
+
+function renderQuoteMinimal(p){
+  var h='<div class="card"><div class="card-lbl">Quote &mdash; Minimal</div><div class="card-frame">';
+  h+='<div class="t t-qm" id="'+p.id+'">';
+  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="qm">\u201C</span></div>';
+  h+='<div class="mid"><div class="qt">'+p.quoteHtml+'</div><div class="div"></div></div>';
+  h+='<div class="row-bot"><span class="au">'+p.attribution+'</span><span class="tg">manonym.buzz</span></div>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'\',\''+p.fname+'-quote\')">Download</button></div></div>';
+  return h;
+}
+
+function renderQuoteGreen(p){
+  var h='<div class="card"><div class="card-lbl">Quote &mdash; Green</div><div class="card-frame">';
+  h+='<div class="t t-qg" id="'+p.id+'">';
+  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="lbl">'+(p.label||'Founder Note')+'</span></div>';
+  h+='<div class="mid"><div class="qt">'+p.quoteText+'</div><div class="bar"></div><div class="fn">'+p.attribution+'</div></div>';
+  h+='<div class="row-bot"><span class="hdl">manonym.buzz</span></div>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'\',\''+p.fname+'-quote\')">Download</button></div></div>';
+  return h;
+}
+
+function renderEngagementPoll(p){
+  var h='<div class="card"><div class="card-lbl">Poll</div><div class="card-frame">';
+  h+='<div class="t t-ep" id="'+p.id+'">';
+  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Poll</span></div>';
+  h+='<div class="qb"><div class="q">'+p.questionHtml+'</div>';
+  for(var i=0;i<p.options.length;i++){
+    h+='<div class="opt"><span class="ol">'+p.options[i].letter+'</span><span class="ot">'+p.options[i].text+'</span></div>';
+  }
+  h+='</div>';
+  h+='<div class="row-bot"><span class="vc">Vote in comments \u2193</span><span class="bn">manonym.buzz</span></div>';
+  h+='</div></div>';
+  h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'\',\''+p.fname+'-engagement\')">Download</button></div></div>';
+  return h;
+}
+
+function renderPost(p){
+  if(p.format==='carousel')return renderCarousel(p);
+  if(p.format==='single'&&p.variant==='dark')return renderSingleDark(p);
+  if(p.format==='single'&&p.variant==='bold')return renderSingleBold(p);
+  if(p.format==='quote'&&p.variant==='minimal')return renderQuoteMinimal(p);
+  if(p.format==='quote'&&p.variant==='green')return renderQuoteGreen(p);
+  if(p.format==='engagement'&&p.variant==='poll')return renderEngagementPoll(p);
+  return '';
+}
+
+function fmtBadge(f){
+  if(f==='carousel')return '<span class="fmt-badge b-car">Carousel</span>';
+  if(f==='single')return '<span class="fmt-badge b-sgl">Single</span>';
+  if(f==='quote')return '<span class="fmt-badge b-quo">Quote</span>';
+  return '<span class="fmt-badge b-eng">Engagement</span>';
+}
+
+function buildPage(){
+  var out='',curDay=0;
+  for(var i=0;i<W3.length;i++){
+    var p=W3[i];
+    if(p.day!==curDay){
+      if(curDay>0)out+='</div>';
+      curDay=p.day;
+      out+='<div class="day">';
+      out+='<div class="day-hdr">';
+      out+='<span class="day-num">'+('0'+curDay).slice(-2)+'</span>';
+      out+='<div class="day-info"><h2>Day '+curDay+'</h2><p>Trust, Impact &amp; Use Cases</p></div>';
+      out+='<div class="day-dl"><button class="btn-day" onclick="dlDay('+curDay+')">Download Day '+curDay+'</button></div>';
+      out+='</div>';
+    }
+    out+='<div class="post">';
+    out+='<div class="post-hdr">';
+    out+='<span class="time-badge">'+p.time+'</span>';
+    out+=fmtBadge(p.format);
+    out+='<span class="post-topic">'+p.topic+'</span>';
+    out+='</div>';
+    out+='<div class="slide-row">'+renderPost(p)+'</div>';
+    out+='</div>';
+  }
+  if(curDay>0)out+='</div>';
+  document.getElementById('content').innerHTML=out;
+  requestAnimationFrame(scaleAll);
+}
+
+function scaleAll(){
+  var frames=document.querySelectorAll('.card-frame');
+  for(var i=0;i<frames.length;i++){
+    var tpl=frames[i].querySelector('.t');
+    if(!tpl)continue;
+    tpl.style.transform='scale('+(frames[i].offsetWidth/1080)+')';
+  }
+}
+
+function status(msg,pct){
+  document.getElementById('statusText').textContent=msg;
+  document.getElementById('pbarFill').style.width=(pct||0)+'%';
+  document.getElementById('statusBar').classList.add('on');
+}
+function statusOff(){document.getElementById('statusBar').classList.remove('on');}
+
+async function dl(id,name){
+  status('Generating '+name+'.jpg ...',50);
+  var el=document.getElementById(id);
+  if(!el){status('Element not found: '+id,0);setTimeout(statusOff,2000);return;}
+  try{
+    var c=await html2canvas(el,{width:1080,height:1080,scale:1,useCORS:true,allowTaint:true,backgroundColor:null,logging:false,onclone:function(doc,clone){clone.style.transform='none';clone.style.position='static';}});
+    var a=document.createElement('a');a.download=name+'.jpg';a.href=c.toDataURL('image/jpeg',0.95);a.click();
+    status('Downloaded '+name+'.jpg',100);setTimeout(statusOff,1500);
+  }catch(e){status('Error: '+e.message,0);setTimeout(statusOff,3000);}
+}
+
+function getAllIds(){
+  var ids=[];
+  for(var i=0;i<W3.length;i++){
+    var p=W3[i];
+    if(p.format==='carousel'){
+      ids.push([p.id+'-cover',p.fname+'-carousel-cover']);
+      for(var j=0;j<p.slides.length;j++){var sn=('0'+(j+2)).slice(-2);ids.push([p.id+'-s'+sn,p.fname+'-carousel-slide'+sn]);}
+      ids.push([p.id+'-cta',p.fname+'-carousel-cta']);
+    }else{
+      var suffix=p.format==='single'?'-single':p.format==='quote'?'-quote':'-engagement';
+      ids.push([p.id,p.fname+suffix]);
+    }
+  }
+  return ids;
+}
+
+function getDayIds(day){return getAllIds().filter(function(x){return x[1].indexOf('day'+('0'+day).slice(-2))===0;});}
+
+async function dlDay(day){
+  var list=getDayIds(day);
+  for(var i=0;i<list.length;i++){
+    status('Day '+day+': '+(i+1)+'/'+list.length+' \u2014 '+list[i][1]+'.jpg',Math.round(((i+1)/list.length)*100));
+    var el=document.getElementById(list[i][0]);if(!el)continue;
+    try{
+      var c=await html2canvas(el,{width:1080,height:1080,scale:1,useCORS:true,allowTaint:true,backgroundColor:null,logging:false,onclone:function(doc,clone){clone.style.transform='none';clone.style.position='static';}});
+      var a=document.createElement('a');a.download=list[i][1]+'.jpg';a.href=c.toDataURL('image/jpeg',0.95);a.click();
+    }catch(e){console.error(e);}
+    await new Promise(function(r){setTimeout(r,500);});
+  }
+  status('Day '+day+' complete! '+list.length+' images downloaded.',100);setTimeout(statusOff,2500);
+}
+
+async function dlAll(){
+  var btn=document.getElementById('btnAll');btn.disabled=true;btn.textContent='Generating...';
+  var list=getAllIds();
+  for(var i=0;i<list.length;i++){
+    status((i+1)+'/'+list.length+' \u2014 '+list[i][1]+'.jpg',Math.round(((i+1)/list.length)*100));
+    var el=document.getElementById(list[i][0]);if(!el)continue;
+    try{
+      var c=await html2canvas(el,{width:1080,height:1080,scale:1,useCORS:true,allowTaint:true,backgroundColor:null,logging:false,onclone:function(doc,clone){clone.style.transform='none';clone.style.position='static';}});
+      var a=document.createElement('a');a.download=list[i][1]+'.jpg';a.href=c.toDataURL('image/jpeg',0.95);a.click();
+    }catch(e){console.error(e);}
+    await new Promise(function(r){setTimeout(r,500);});
+  }
+  btn.disabled=false;btn.textContent='Download All 49 Images';
+  status('All 49 images downloaded!',100);setTimeout(statusOff,3000);
+}
+
+window.addEventListener('load',buildPage);
+window.addEventListener('resize',scaleAll);
+</script>
+
+</body>
+</html>
