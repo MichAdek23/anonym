@@ -142,7 +142,11 @@ body{font-family:'Inter',sans-serif;background:#050505;color:#fff;line-height:1.
 .t-ep .q{font-size:62px;font-weight:900;line-height:1.12;letter-spacing:-1.5px;color:#fff;margin-bottom:40px}
 .t-ep .q .o{color:#fb923c}
 .t-ep .opt{display:flex;align-items:center;gap:28px;padding:28px 36px;border-radius:22px;border:2px solid #222;margin-bottom:16px;background:rgba(255,255,255,.015)}
-.t-ep .ol{width:66px;height:66px;border-radius:50%;background:rgba(251,146,60,.1);color:#fb923c;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;flex-shrink:0}
+.t-ep .ol{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;flex-shrink:0}
+.t-ep .ol.oa{background:rgba(251,146,60,.1);color:#fb923c}
+.t-ep .ol.ob{background:rgba(96,165,250,.1);color:#60a5fa}
+.t-ep .ol.oc{background:rgba(251,191,36,.1);color:#fbbf24}
+.t-ep .ol.od{background:rgba(74,222,128,.1);color:#4ade80}
 .t-ep .ot{font-size:36px;font-weight:600;color:#ccc}
 .t-ep .row-bot{display:flex;justify-content:space-between;align-items:flex-end}
 .t-ep .vc{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#fb923c}
@@ -499,13 +503,16 @@ function renderQuoteGreen(p) {
   return h;
 }
 
+var COLORS=['oa','ob','oc','od'];
+
 function renderEngagementPoll(p) {
   var h = '<div class="card"><div class="card-lbl">Poll</div><div class="card-frame">';
   h += '<div class="t t-ep" id="'+p.id+'">';
   h += '<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Poll</span></div>';
   h += '<div class="qb"><div class="q">'+p.questionHtml+'</div>';
   for (var i = 0; i < p.options.length; i++) {
-    h += '<div class="opt"><span class="ol">'+p.options[i].letter+'</span><span class="ot">'+p.options[i].text+'</span></div>';
+    var col=COLORS[i]||'oa';
+    h += '<div class="opt"><span class="ol '+col+'">'+p.options[i].letter+'</span><span class="ot">'+p.options[i].text+'</span></div>';
   }
   h += '</div>';
   h += '<div class="row-bot"><span class="vc">Vote in comments \u2193</span><span class="bn">manonym.buzz</span></div>';
