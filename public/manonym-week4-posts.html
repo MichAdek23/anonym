@@ -396,7 +396,7 @@ function renderCarousel(p){
   var total=p.slides.length+1,h='';
   h+='<div class="card"><div class="card-lbl">Cover</div><div class="card-frame">';
   h+='<div class="t t-cc" id="'+p.id+'-cover">';
-  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Swipe \u2192</span></div>';
+  h+='<div class="row-top"><img class="logo" src="1.png" alt="M"><span class="pill">Swipe \u2192</span></div>';
   h+='<div class="title">'+p.titleHtml+'</div>';
   h+='<div class="row-bot"><span class="tag">'+p.tag+'</span>'+makeDots(total,0)+'</div>';
   h+='</div></div>';
@@ -409,13 +409,13 @@ function renderCarousel(p){
     h+='<div><div class="bar"></div>';
     h+='<div class="ct">'+p.slides[i].title+'</div>';
     h+='<div class="cb">'+p.slides[i].body+'</div></div>';
-    h+='<div class="row-bot"><span class="cta">'+ct+'</span>'+makeDots(total,i+1)+'<img class="logo" src="manonym.jpg" alt="M"></div>';
+    h+='<div class="row-bot"><span class="cta">'+ct+'</span>'+makeDots(total,i+1)+'<img class="logo" src="1.png" alt="M"></div>';
     h+='</div></div>';
     h+='<div class="card-act"><button class="btn-dl" onclick="dl(\''+p.id+'-s'+sn+'\',\''+p.fname+'-carousel-slide'+sn+'\')">Download</button></div></div>';
   }
   h+='<div class="card"><div class="card-lbl">CTA</div><div class="card-frame">';
   h+='<div class="t t-cx" id="'+p.id+'-cta">';
-  h+='<img class="logo" src="manonym.jpg" alt="M">';
+  h+='<img class="logo" src="1.png" alt="M">';
   h+='<div class="h">'+p.ctaHead+'</div>';
   h+='<div class="sub">'+p.ctaSub+'</div>';
   h+='<div class="btn">Try Manonym Free</div>';
@@ -428,7 +428,7 @@ function renderCarousel(p){
 function renderSingleDark(p){
   var h='<div class="card"><div class="card-lbl">Single &mdash; Dark</div><div class="card-frame">';
   h+='<div class="t t-sd" id="'+p.id+'">';
-  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">'+p.badge+'</span></div>';
+  h+='<div class="row-top"><img class="logo" src="1.png" alt="M"><span class="pill">'+p.badge+'</span></div>';
   h+='<div class="mid"><div class="ring">'+p.icon+'</div>';
   h+='<div class="hl">'+p.headline+'</div>';
   h+='<div class="st">'+p.subtext+'</div></div>';
@@ -441,7 +441,7 @@ function renderSingleDark(p){
 function renderSingleBold(p){
   var h='<div class="card"><div class="card-lbl">Single &mdash; Bold</div><div class="card-frame">';
   h+='<div class="t t-sb" id="'+p.id+'">';
-  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">'+p.badge+'</span></div>';
+  h+='<div class="row-top"><img class="logo" src="1.png" alt="M"><span class="pill">'+p.badge+'</span></div>';
   h+='<div class="mid"><div class="bt">'+p.headline+'</div>';
   h+='<div class="sp">'+p.subtext+'</div></div>';
   h+='<div class="row-bot"><span class="bn">Manonym</span><span class="hdl">manonym.buzz</span></div>';
@@ -453,7 +453,7 @@ function renderSingleBold(p){
 function renderQuoteMinimal(p){
   var h='<div class="card"><div class="card-lbl">Quote &mdash; Minimal</div><div class="card-frame">';
   h+='<div class="t t-qm" id="'+p.id+'">';
-  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="qm">\u201C</span></div>';
+  h+='<div class="row-top"><img class="logo" src="1.png" alt="M"><span class="qm">\u201C</span></div>';
   h+='<div class="mid"><div class="qt">'+p.quoteHtml+'</div><div class="div"></div></div>';
   h+='<div class="row-bot"><span class="au">'+p.attribution+'</span><span class="tg">manonym.buzz</span></div>';
   h+='</div></div>';
@@ -464,7 +464,7 @@ function renderQuoteMinimal(p){
 function renderQuoteGreen(p){
   var h='<div class="card"><div class="card-lbl">Quote &mdash; Green</div><div class="card-frame">';
   h+='<div class="t t-qg" id="'+p.id+'">';
-  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="lbl">'+(p.label||'Founder Note')+'</span></div>';
+  h+='<div class="row-top"><img class="logo" src="1.png" alt="M"><span class="lbl">'+(p.label||'Founder Note')+'</span></div>';
   h+='<div class="mid"><div class="qt">'+p.quoteText+'</div><div class="bar"></div><div class="fn">'+p.attribution+'</div></div>';
   h+='<div class="row-bot"><span class="hdl">manonym.buzz</span></div>';
   h+='</div></div>';
@@ -477,7 +477,7 @@ var COLORS=['oa','ob','oc','od'];
 function renderEngagementPoll(p){
   var h='<div class="card"><div class="card-lbl">Poll</div><div class="card-frame">';
   h+='<div class="t t-ep" id="'+p.id+'">';
-  h+='<div class="row-top"><img class="logo" src="manonym.jpg" alt="M"><span class="pill">Poll</span></div>';
+  h+='<div class="row-top"><img class="logo" src="1.png" alt="M"><span class="pill">Poll</span></div>';
   h+='<div class="qb"><div class="q">'+p.questionHtml+'</div>';
   for(var i=0;i<p.options.length;i++){
     var col=COLORS[i]||'oa';
