@@ -6,7 +6,7 @@ import {
   Modal,
   Platform,
 } from 'react-native';
-import { useState, useRef } from 'react';
+import { useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Toast } from '@/lib/toast';
 import { Share2, Smile } from 'lucide-react-native';
 import { captureRef } from 'react-native-view-shot';
@@ -25,7 +25,11 @@ interface ShareableMessageProps {
   onMediaPress?: () => void;
 }
 
-export function ShareableMessage({
+export interface ShareableMessageHandle {
+  triggerShare: () => void;
+}
+
+export const ShareableMessage = forwardRef<ShareableMessageHandle, ShareableMessageProps>(function ShareableMessage({
   message,
   isOwn,
   children,
@@ -33,13 +37,17 @@ export function ShareableMessage({
   groupedReactions,
   onReactionSelect,
   onMediaPress,
-}: ShareableMessageProps) {
+}, ref) {
   const [menuVisible, setMenuVisible] = useState(false);
   const [sharing, setSharing] = useState(false);
   const screenshotRef = useRef<View>(null);
   const [captureMode, setCaptureMode] = useState(false);
   const [mediaReady, setMediaReady] = useState(false);
   const [showWebTooltip, setShowWebTooltip] = useState(false);
+
+  useImperativeHandle(ref, () => ({
+    triggerShare: () => handleShareAsImage(),
+  }));
 
   const handleLongPress = () => {
     setMenuVisible(true);
@@ -179,7 +187,7 @@ export function ShareableMessage({
       </Modal>
     </>
   );
-}
+});
 
 const styles = StyleSheet.create({
   offscreenContainer: {

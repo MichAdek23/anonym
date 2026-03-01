@@ -60,13 +60,14 @@ import {
   QrCode,
   Lock,
   LockOpen,
+  Share2,
 } from 'lucide-react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { MediaMessage } from '@/components/MediaMessage';
 import { MediaViewer } from '@/components/MediaViewer';
 import { ReactionPicker } from '@/components/ReactionPicker';
 import { MediaPreview } from '@/components/MediaPreview';
-import { ShareableMessage } from '@/components/ShareableMessage';
+import { ShareableMessage, ShareableMessageHandle } from '@/components/ShareableMessage';
 import { MessageContent } from '@/components/MessageContent';
 import { StickerPicker } from '@/components/StickerPicker';
 import { GifPicker } from '@/components/GifPicker';
@@ -102,6 +103,7 @@ function MessageItem({
   highlighted,
 }: MessageItemProps) {
   const isOwn = item.session_id === sessionId;
+  const shareRef = useRef<ShareableMessageHandle>(null);
 
   const highlightAnim = useRef(new Animated.Value(0)).current;
 
@@ -133,18 +135,17 @@ function MessageItem({
         translateX.setOffset(0);
       },
       onPanResponderMove: (_, gs) => {
-        if (isOwn && gs.dx < 0) {
-          translateX.setValue(Math.max(gs.dx, -100));
-        } else if (!isOwn && gs.dx > 0) {
-          translateX.setValue(Math.min(gs.dx, 100));
-        }
+        translateX.setValue(Math.max(-100, Math.min(100, gs.dx)));
       },
       onPanResponderRelease: (_, gs) => {
         const threshold = 40;
-        const shouldReply = Math.abs(gs.dx) > threshold;
+        const isReplyDirection = isOwn ? gs.dx < -threshold : gs.dx > threshold;
+        const isShareDirection = isOwn ? gs.dx > threshold : gs.dx < -threshold;
 
-        if (shouldReply) {
+        if (isReplyDirection) {
           onReply(item);
+        } else if (isShareDirection) {
+          shareRef.current?.triggerShare();
         }
 
         Animated.spring(translateX, {
@@ -177,6 +178,12 @@ function MessageItem({
     extrapolate: 'clamp',
   });
 
+  const shareIconOpacity = translateX.interpolate({
+    inputRange: isOwn ? [0, 40, 100] : [-100, -40, 0],
+    outputRange: isOwn ? [0, 0.3, 1] : [1, 0.3, 0],
+    extrapolate: 'clamp',
+  });
+
   return (
     <Animated.View style={[styles.messageRowContainer, { backgroundColor: highlightColor }]}>
       <View style={styles.messageWrapper}>
@@ -189,6 +196,15 @@ function MessageItem({
             <ArrowLeft size={20} color="#4CAF50" />
           </Animated.View>
         )}
+        {isOwn && (
+          <Animated.View
+            style={[
+              styles.shareIconLeft,
+              { opacity: shareIconOpacity },
+            ]}>
+            <Share2 size={18} color="#4CAF50" />
+          </Animated.View>
+        )}
         <Animated.View
           {...panResponder.panHandlers}
           style={[
@@ -197,6 +213,7 @@ function MessageItem({
             { transform: [{ translateX }] },
           ]}>
           <ShareableMessage
+            ref={shareRef}
             message={item}
             isOwn={isOwn}
             onReaction={onReaction}
@@ -220,6 +237,15 @@ function MessageItem({
               { opacity: replyIconOpacity },
             ]}>
             <ArrowLeft size={20} color="#4CAF50" style={{ transform: [{ rotate: '180deg' }] }} />
+          </Animated.View>
+        )}
+        {!isOwn && (
+          <Animated.View
+            style={[
+              styles.shareIconRight,
+              { opacity: shareIconOpacity },
+            ]}>
+            <Share2 size={18} color="#4CAF50" />
           </Animated.View>
         )}
       </View>
@@ -1540,6 +1566,20 @@ const styles = StyleSheet.create({
     right: 0,
     top: '50%',
     marginTop: -10,
+    zIndex: -1,
+  },
+  shareIconLeft: {
+    position: 'absolute',
+    left: 0,
+    top: '50%',
+    marginTop: -9,
+    zIndex: -1,
+  },
+  shareIconRight: {
+    position: 'absolute',
+    right: 0,
+    top: '50%',
+    marginTop: -9,
     zIndex: -1,
   },
   inputContainer: {
