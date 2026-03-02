@@ -70,8 +70,6 @@
   .dots { display: flex; gap: 14px; align-items: center; }
   .dots i { display: block; width: 22px; height: 22px; border-radius: 50%; background: #2a2a2a; font-style: normal; }
   .dots i.a { background: #4ade80; width: 64px; border-radius: 11px; }
-  .dots.dk i { background: #ddd; }
-  .dots.dk i.a { background: #4ade80; }
 
   /* ============ TEMPLATE: CAROUSEL COVER ============ */
   .t-cc {
@@ -81,7 +79,7 @@
     position: relative; overflow: hidden;
   }
   .t-cc .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
-  .t-cc .logo { width: 120px; height: 120px; object-fit: contain; }
+  .t-cc .logo { width: 120px; height: 120px; min-width: 120px; min-height: 120px; object-fit: contain; flex-shrink: 0; }
   .t-cc .pill { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #4ade80; background: rgba(74,222,128,.1); padding: 16px 40px; border-radius: 100px; border: 2px solid rgba(74,222,128,.15); }
   .t-cc .title { font-size: 86px; font-weight: 900; line-height: 1.08; letter-spacing: -2px; color: #fff; max-width: 80%; position: relative; z-index: 2; }
   .t-cc .title .g { color: #4ade80; }
@@ -97,20 +95,20 @@
   .t-cc .illus .typing { position: absolute; display: flex; gap: 10px; right: 100px; bottom: 365px; }
   .t-cc .illus .typing span { display: block; width: 16px; height: 16px; border-radius: 50%; background: rgba(74,222,128,.35); }
 
-  /* ============ TEMPLATE: CAROUSEL CONTENT (Light) ============ */
+  /* ============ TEMPLATE: CAROUSEL CONTENT ============ */
   .t-cn {
-    background: #faf8f5;
+    background: #111;
     display: flex; flex-direction: column; justify-content: center;
     gap: 48px; padding: 90px 100px; position: relative; font-family: 'Inter', sans-serif;
     overflow: hidden;
   }
-  .t-cn .sn { position: absolute; top: 60px; right: 85px; font-size: 200px; font-weight: 900; color: #f0eeeb; line-height: 1; }
+  .t-cn .sn { position: absolute; top: 60px; right: 85px; font-size: 200px; font-weight: 900; color: #1a1a1a; line-height: 1; }
   .t-cn .bar { width: 110px; height: 7px; background: #4ade80; border-radius: 4px; margin-bottom: 50px; }
-  .t-cn .ct { font-size: 60px; font-weight: 800; line-height: 1.22; color: #1a1a1a; margin-bottom: 36px; max-width: 82%; position: relative; z-index: 1; }
-  .t-cn .cb { font-size: 38px; line-height: 1.65; color: #777; max-width: 90%; position: relative; z-index: 1; }
+  .t-cn .ct { font-size: 60px; font-weight: 800; line-height: 1.22; color: #fff; margin-bottom: 36px; max-width: 82%; position: relative; z-index: 1; }
+  .t-cn .cb { font-size: 38px; line-height: 1.65; color: #888; max-width: 90%; position: relative; z-index: 1; }
   .t-cn .row-bot { display: flex; justify-content: space-between; align-items: center; }
-  .t-cn .cta { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #16a34a; }
-  .t-cn .logo { width: 64px; height: 64px; object-fit: contain; }
+  .t-cn .cta { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #4ade80; }
+  .t-cn .logo { width: 64px; height: 64px; min-width: 64px; min-height: 64px; object-fit: contain; flex-shrink: 0; }
 
   .t-cn .illus .arc { position: absolute; border-radius: 50%; border: 3px solid rgba(74,222,128,.08); }
   .t-cn .illus .arc.a1 { width: 260px; height: 260px; right: -60px; bottom: 140px; }
@@ -133,7 +131,7 @@
     text-align: center; padding: 100px; gap: 44px;
     font-family: 'Inter', sans-serif; position: relative; overflow: hidden;
   }
-  .t-cx .logo { width: 150px; height: 150px; object-fit: contain; position: relative; z-index: 2; }
+  .t-cx .logo { width: 150px; height: 150px; min-width: 150px; min-height: 150px; object-fit: contain; flex-shrink: 0; position: relative; z-index: 2; }
   .t-cx .h { font-size: 76px; font-weight: 900; line-height: 1.12; letter-spacing: -2px; color: #fff; position: relative; z-index: 2; }
   .t-cx .sub { font-size: 38px; color: #888; line-height: 1.55; max-width: 720px; position: relative; z-index: 2; }
   .t-cx .btn { display: inline-block; padding: 36px 90px; background: #4ade80; color: #0a0a0a; font-size: 34px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; border-radius: 100px; position: relative; z-index: 2; }
@@ -153,7 +151,7 @@
     position: relative; overflow: hidden;
   }
   .t-sd .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
-  .t-sd .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-sd .logo { width: 110px; height: 110px; min-width: 110px; min-height: 110px; object-fit: contain; flex-shrink: 0; }
   .t-sd .pill { font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: #60a5fa; background: rgba(96,165,250,.08); padding: 16px 40px; border-radius: 100px; border: 2px solid rgba(96,165,250,.12); }
   .t-sd .mid { text-align: center; padding: 0 40px; position: relative; z-index: 2; }
   .t-sd .hl { font-size: 68px; font-weight: 900; line-height: 1.15; letter-spacing: -1.5px; color: #fff; margin-bottom: 28px; }
@@ -176,7 +174,7 @@
     position: relative; overflow: hidden;
   }
   .t-sb .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
-  .t-sb .logo { width: 110px; height: 110px; object-fit: contain; filter: brightness(0); }
+  .t-sb .logo { width: 110px; height: 110px; min-width: 110px; min-height: 110px; object-fit: contain; flex-shrink: 0; filter: brightness(0); }
   .t-sb .pill { font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 4px; color: #0a0a0a; background: rgba(0,0,0,.1); padding: 16px 40px; border-radius: 100px; }
   .t-sb .mid { padding: 0 16px; position: relative; z-index: 2; }
   .t-sb .bt { font-size: 96px; font-weight: 900; line-height: 1.04; letter-spacing: -3px; color: #0a0a0a; margin-bottom: 36px; }
@@ -199,7 +197,7 @@
     position: relative; overflow: hidden;
   }
   .t-qm .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
-  .t-qm .logo { width: 100px; height: 100px; object-fit: contain; }
+  .t-qm .logo { width: 100px; height: 100px; min-width: 100px; min-height: 100px; object-fit: contain; flex-shrink: 0; }
   .t-qm .qm { font-size: 240px; font-weight: 900; color: #1a1a1a; line-height: .65; font-family: 'Playfair Display', serif; }
   .t-qm .mid { padding: 0 16px; position: relative; z-index: 2; }
   .t-qm .qt { font-family: 'Playfair Display', serif; font-size: 76px; font-weight: 700; line-height: 1.3; color: #fff; letter-spacing: -1px; }
@@ -222,7 +220,7 @@
     position: relative; overflow: hidden;
   }
   .t-qg .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
-  .t-qg .logo { width: 100px; height: 100px; object-fit: contain; }
+  .t-qg .logo { width: 100px; height: 100px; min-width: 100px; min-height: 100px; object-fit: contain; flex-shrink: 0; }
   .t-qg .lbl { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 4px; color: #4ade80; }
   .t-qg .mid { text-align: center; padding: 0 40px; position: relative; z-index: 2; }
   .t-qg .qt { font-family: 'Playfair Display', serif; font-size: 82px; font-weight: 800; line-height: 1.22; color: #fff; letter-spacing: -1px; margin-bottom: 44px; }
@@ -245,7 +243,7 @@
     position: relative; overflow: hidden;
   }
   .t-ep .row-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
-  .t-ep .logo { width: 110px; height: 110px; object-fit: contain; }
+  .t-ep .logo { width: 110px; height: 110px; min-width: 110px; min-height: 110px; object-fit: contain; flex-shrink: 0; }
   .t-ep .pill { font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: #fb923c; background: rgba(251,146,60,.08); padding: 16px 40px; border-radius: 100px; border: 2px solid rgba(251,146,60,.12); }
   .t-ep .qb { padding: 0 8px; position: relative; z-index: 2; }
   .t-ep .q { font-size: 62px; font-weight: 900; line-height: 1.12; letter-spacing: -1.5px; color: #fff; margin-bottom: 40px; }
@@ -261,21 +259,21 @@
   .t-ep .vc { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #fb923c; }
   .t-ep .bn { font-size: 28px; color: #282828; letter-spacing: 1px; }
 
-  /* ============ TEMPLATE: ENGAGEMENT QUESTION (Light) ============ */
+  /* ============ TEMPLATE: ENGAGEMENT QUESTION ============ */
   .t-eq {
-    background: #faf8f5; border: 2px solid #eee;
+    background: #0a0a0a; border: 2px solid #1a1a1a;
     display: flex; flex-direction: column; justify-content: space-between;
     align-items: center; text-align: center; padding: 90px 100px;
     font-family: 'Inter', sans-serif; position: relative; overflow: hidden;
   }
-  .t-eq .logo { width: 110px; height: 110px; object-fit: contain; position: relative; z-index: 2; }
+  .t-eq .logo { width: 110px; height: 110px; min-width: 110px; min-height: 110px; object-fit: contain; flex-shrink: 0; position: relative; z-index: 2; }
   .t-eq .mid { padding: 0 40px; position: relative; z-index: 2; }
-  .t-eq .qt { font-size: 70px; font-weight: 900; line-height: 1.18; letter-spacing: -1.5px; color: #1a1a1a; margin-bottom: 28px; }
-  .t-eq .qs { font-size: 38px; color: #888; line-height: 1.55; }
+  .t-eq .qt { font-size: 70px; font-weight: 900; line-height: 1.18; letter-spacing: -1.5px; color: #fff; margin-bottom: 28px; }
+  .t-eq .qs { font-size: 38px; color: #555; line-height: 1.55; }
   .t-eq .qs .o { color: #fb923c; font-weight: 600; }
   .t-eq .bot { display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative; z-index: 2; }
   .t-eq .cc { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: #fb923c; }
-  .t-eq .hdl { font-size: 26px; color: #bbb; }
+  .t-eq .hdl { font-size: 26px; color: #282828; }
 
   .t-eq .illus .thought { position: absolute; border-radius: 50%; background: rgba(251,146,60,.06); border: 2px solid rgba(251,146,60,.06); }
   .t-eq .illus .thought.t1 { width: 100px; height: 100px; left: 80px; top: 260px; }
@@ -542,8 +540,7 @@ var W1 = [
 var COLORS = ['oa','ob','oc','od'];
 
 function makeDots(total, active) {
-  var cls = total > 4 ? ' dk' : '';
-  var h = '<div class="dots' + cls + '">';
+  var h = '<div class="dots">';
   for (var i = 0; i < total; i++) h += i === active ? '<i class="a"></i>' : '<i></i>';
   return h + '</div>';
 }
