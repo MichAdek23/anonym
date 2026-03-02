@@ -21,10 +21,10 @@ export default function PrivacyPolicyScreen() {
   useSEO({
     title: 'Privacy Policy',
     description:
-      'Manonym Privacy Policy. Learn how we protect your anonymity and handle data in our anonymous messaging platform. No personal data collected, no tracking, complete privacy.',
+      'Manonym Privacy Policy. Learn how we protect your anonymity and handle data in our anonymous messaging platform. No personal data collected, transparent ad-supported model, your conversations stay private.',
     path: '/legal/privacy',
     ogType: 'article',
-    keywords: 'manonym privacy policy, anonymous messaging privacy, data protection, no tracking policy',
+    keywords: 'manonym privacy policy, anonymous messaging privacy, data protection, ad-supported privacy app',
   });
 
   return (
@@ -54,7 +54,7 @@ export default function PrivacyPolicyScreen() {
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}>
-          <Text style={styles.lastUpdated}>Last Updated: February 22, 2026</Text>
+          <Text style={styles.lastUpdated}>Last Updated: March 2, 2026</Text>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Introduction</Text>
@@ -65,7 +65,10 @@ export default function PrivacyPolicyScreen() {
             </Text>
             <Text style={styles.paragraph}>
               Our core principle is simple: We do not collect, store, or sell your personal
-              information. We believe in true anonymity.
+              information. We never read, analyse, or monetise your conversations.
+              Manonym is ad-supported on the web (free tier), but your chat content
+              is never used for ad targeting. Premium users enjoy a completely ad-free
+              experience.
             </Text>
           </View>
 
@@ -286,24 +289,38 @@ export default function PrivacyPolicyScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>11. Advertising</Text>
             <Text style={styles.paragraph}>
-              Manonym displays advertisements on the web version only:
+              Manonym is ad-supported on the web version to keep the service free.
+              We believe in being transparent about how this works:
             </Text>
             <Text style={styles.bulletPoint}>
-              • Ads are served by Google AdSense
+              • Ads are served by Google AdSense on the web version only
             </Text>
             <Text style={styles.bulletPoint}>
-              • Ads appear periodically within the chat interface and in sidebar placements on desktop
+              • Manonym never shares your chat content, message data, or room
+              activity with Google or any advertiser
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Google AdSense may use cookies, device identifiers, and browsing
+              data to serve personalised ads according to Google's own privacy
+              policies
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • This tracking is performed by Google, not by Manonym — we do not
+              receive, store, or have access to any data Google collects through ads
             </Text>
             <Text style={styles.bulletPoint}>
               • No ads are displayed on iOS or Android native apps
             </Text>
             <Text style={styles.bulletPoint}>
-              • Premium subscribers see no ads on any platform
+              • Premium subscribers see no ads on any platform, removing all
+              third-party tracking from their experience
             </Text>
             <Text style={styles.paragraph}>
-              Google AdSense may collect anonymised browsing data and use cookies
-              in accordance with Google's privacy policies. We do not share any
-              Manonym-specific user data with advertisers.
+              In summary: Manonym never reads your chats or uses your conversations
+              for advertising. Google may track general browsing behaviour through its
+              ad network independently. If you want a completely tracker-free
+              experience, upgrading to Premium removes all ads and associated
+              third-party scripts.
             </Text>
           </View>
 
@@ -343,6 +360,14 @@ export default function PrivacyPolicyScreen() {
             </Text>
             <Text style={styles.bulletPoint}>
               • Request removal of your waitlist entry if you signed up
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Upgrade to Premium to remove all ads and associated third-party
+              tracking from your experience
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Use your browser's cookie settings or ad personalisation controls
+              to manage Google's ad tracking independently
             </Text>
           </View>
 
