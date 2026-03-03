@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { supabase } from '@/lib/supabase';
 import { parseUTCDate } from '@/lib/dateUtils';
-import { Home } from 'lucide-react-native';
+import { Hop as Home } from 'lucide-react-native';
 import { storeRoomKey, extractKeyFromHash, deriveKeyFromCode } from '@/lib/encryption';
 
 const APP_STORE_ID = 'YOUR_IOS_APP_ID';
