@@ -5,7 +5,7 @@ import { LocalStorageService } from './localStorageService';
 import { MessageQueue } from './messageQueue';
 import { OfflineService } from './offlineService';
 import { parseUTCDate } from './dateUtils';
-import { decryptMessages, getRoomKey, decryptMessage, isEncrypted } from './encryption';
+import { decryptMessages, getRoomKey, decryptMessage, isEncrypted, deriveKeyFromCode, storeRoomKey } from './encryption';
 
 export class DatabaseService {
 
@@ -38,6 +38,16 @@ export class DatabaseService {
       .eq('id', roomId)
       .maybeSingle();
 
+    if (room) {
+      const key = await deriveKeyFromCode(room.room_code);
+      await supabase
+        .from('chat_rooms')
+        .update({ encryption_key: key } as any)
+        .eq('id', room.id);
+      room.encryption_key = key;
+      await storeRoomKey(room.id, key);
+    }
+
     return { room };
   }
 
@@ -59,6 +69,10 @@ export class DatabaseService {
 
     if (data.expires_at && parseUTCDate(data.expires_at) < new Date()) {
       return null;
+    }
+
+    if (data.encryption_key) {
+      await storeRoomKey(data.id, data.encryption_key);
     }
 
     await LocalStorageService.saveRoom(data);
@@ -418,6 +432,8 @@ export class DatabaseService {
     const roomCode = await this.generateUniqueRoomCode();
     const expirationHours = dmLink.expiration_hours;
 
+    const dmKey = await deriveKeyFromCode(dmLink.link_code);
+
     const { data: newRoom, error } = await supabase
       .from('chat_rooms')
       .insert({
@@ -427,6 +443,7 @@ export class DatabaseService {
         expires_at: new Date(Date.now() + expirationHours * 60 * 60 * 1000).toISOString(),
         room_type: 'dm',
         dm_link_id: dmLinkId,
+        encryption_key: dmKey,
       } as any)
       .select('*')
       .single();
@@ -434,6 +451,10 @@ export class DatabaseService {
     if (error) {
       console.error('Error creating DM room:', error);
       return null;
+    }
+
+    if (newRoom) {
+      await storeRoomKey(newRoom.id, dmKey);
     }
 
     return newRoom;

@@ -441,9 +441,10 @@ export default function ChatScreen() {
           if (dmLink && dmLink.creator_session_id === sid) {
             allowed = true;
           }
-          if (dmLink?.link_code) {
-            const existingKey = await getRoomKey(roomToUse.id);
-            if (!existingKey) {
+          if (!await getRoomKey(roomToUse.id)) {
+            if (roomToUse.encryption_key) {
+              await storeRoomKey(roomToUse.id, roomToUse.encryption_key);
+            } else if (dmLink?.link_code) {
               const derivedKey = await deriveKeyFromCode(dmLink.link_code);
               await storeRoomKey(roomToUse.id, derivedKey);
             }
@@ -460,6 +461,10 @@ export default function ChatScreen() {
       await SessionManager.addActiveRoom(roomToUse.id);
 
       let storedKey = await getRoomKey(roomToUse.id);
+      if (!storedKey && roomToUse.encryption_key) {
+        storedKey = roomToUse.encryption_key;
+        await storeRoomKey(roomToUse.id, storedKey);
+      }
       if (!storedKey) {
         storedKey = await deriveKeyFromCode(roomToUse.room_code);
         await storeRoomKey(roomToUse.id, storedKey);

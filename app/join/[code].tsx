@@ -48,7 +48,7 @@ export default function JoinRoom() {
 
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         const hash = window.location.hash;
-        const encKey = extractKeyFromHash(hash) || await deriveKeyFromCode(code.toUpperCase());
+        const encKey = extractKeyFromHash(hash) || room.encryption_key || await deriveKeyFromCode(code.toUpperCase());
         await storeRoomKey(room.id, encKey);
       }
 

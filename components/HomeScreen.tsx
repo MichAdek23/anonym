@@ -250,8 +250,6 @@ export function HomeScreen() {
     const result = await DatabaseService.createChatRoom(hours);
 
     if (result.room) {
-      const key = await deriveKeyFromCode(result.room.room_code);
-      await storeRoomKey(result.room.id, key);
       router.push(`/chat/${result.room.id}`);
     }
     setLoading(false);
@@ -293,7 +291,7 @@ export function HomeScreen() {
     const room = await DatabaseService.getChatRoomByCode(code);
 
     if (room) {
-      const key = keyFromUrl || await deriveKeyFromCode(code);
+      const key = keyFromUrl || room.encryption_key || await deriveKeyFromCode(code);
       await storeRoomKey(room.id, key);
       router.push(`/chat/${room.id}`);
     }

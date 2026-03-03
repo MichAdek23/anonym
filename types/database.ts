@@ -7,6 +7,7 @@ export interface ChatRoom {
   expires_at: string;
   room_type: 'group' | 'dm';
   dm_link_id: string | null;
+  encryption_key: string | null;
 }
 
 export interface DmLink {
