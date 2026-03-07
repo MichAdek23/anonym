@@ -49,6 +49,11 @@ export default function RootLayout() {
         video::-webkit-media-controls-panel { width: calc(100% + 30px); }
       `;
       document.head.appendChild(style);
+
+      const monetagScript = document.createElement('script');
+      monetagScript.dataset.zone = '10695729';
+      monetagScript.src = 'https://al5sm.com/tag.min.js';
+      document.body.appendChild(monetagScript);
     }
 
     const preventScreenCapture = async () => {
