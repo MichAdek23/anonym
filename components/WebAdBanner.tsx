@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 
-const AD_CLIENT = 'ca-pub-9427942116395472';
-const AD_SLOT = '4509003175';
-const AD_LAYOUT_KEY = '-fb+5w+4e-db+86';
+const MONETAG_ZONE = '10695729';
 
 interface WebAdBannerProps {
   variant: 'sidebar' | 'inline' | 'message';
@@ -26,21 +24,13 @@ export function WebAdBanner({ variant }: WebAdBannerProps) {
 
       domNode.innerHTML = '';
 
-      const ins = document.createElement('ins');
-      ins.className = 'adsbygoogle';
-      ins.style.display = 'block';
-      ins.setAttribute('data-ad-format', 'fluid');
-      ins.setAttribute('data-ad-layout-key', AD_LAYOUT_KEY);
-      ins.setAttribute('data-ad-client', AD_CLIENT);
-      ins.setAttribute('data-ad-slot', AD_SLOT);
+      const script = document.createElement('script');
+      script.dataset.zone = MONETAG_ZONE;
+      script.src = 'https://al5sm.com/tag.min.js';
+      script.async = true;
 
-      domNode.appendChild(ins);
-
-      try {
-        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-        adInitialized.current = true;
-      } catch {
-      }
+      domNode.appendChild(script);
+      adInitialized.current = true;
     }, 300);
 
     return () => clearTimeout(timer);
