@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 
-const MONETAG_ZONE = '10695968';
+const AD_CLIENT = 'ca-pub-9427942116395472';
+const AD_SLOT = '4509003175';
+const AD_LAYOUT_KEY = '-fb+5w+4e-db+86';
 
 interface WebAdBannerProps {
   variant: 'sidebar' | 'inline' | 'message';
@@ -24,13 +26,21 @@ export function WebAdBanner({ variant }: WebAdBannerProps) {
 
       domNode.innerHTML = '';
 
-      const script = document.createElement('script');
-      script.src = `https://5gvci.com/act/files/tag.min.js?z=${MONETAG_ZONE}`;
-      script.async = true;
-      script.dataset.cfasync = 'false';
+      const ins = document.createElement('ins');
+      ins.className = 'adsbygoogle';
+      ins.style.display = 'block';
+      ins.setAttribute('data-ad-format', 'fluid');
+      ins.setAttribute('data-ad-layout-key', AD_LAYOUT_KEY);
+      ins.setAttribute('data-ad-client', AD_CLIENT);
+      ins.setAttribute('data-ad-slot', AD_SLOT);
 
-      domNode.appendChild(script);
-      adInitialized.current = true;
+      domNode.appendChild(ins);
+
+      try {
+        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
+        adInitialized.current = true;
+      } catch {
+      }
     }, 300);
 
     return () => clearTimeout(timer);
