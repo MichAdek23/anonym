@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 
-const MONETAG_ZONE = '10695729';
+const MONETAG_ZONE = '10695968';
 
 interface WebAdBannerProps {
   variant: 'sidebar' | 'inline' | 'message';
@@ -25,9 +25,9 @@ export function WebAdBanner({ variant }: WebAdBannerProps) {
       domNode.innerHTML = '';
 
       const script = document.createElement('script');
-      script.dataset.zone = MONETAG_ZONE;
-      script.src = 'https://al5sm.com/tag.min.js';
+      script.src = `https://5gvci.com/act/files/tag.min.js?z=${MONETAG_ZONE}`;
       script.async = true;
+      script.dataset.cfasync = 'false';
 
       domNode.appendChild(script);
       adInitialized.current = true;
