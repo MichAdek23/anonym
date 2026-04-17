@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Video, ResizeMode } from 'expo-av';
-import { Play } from 'lucide-react-native';
+import { Play, AlertCircle } from 'lucide-react-native';
 import { MediaCacheService } from '@/lib/mediaCacheService';
+import { LinearGradient } from 'expo-linear-gradient';
 
 function useWebProtect(ref: React.RefObject<View | null>) {
   useEffect(() => {
@@ -36,7 +37,9 @@ function useWebProtect(ref: React.RefObject<View | null>) {
     const videos = node.querySelectorAll('video');
     videos.forEach((vid: HTMLVideoElement) => {
       vid.addEventListener('contextmenu', block);
-      vid.controlsList?.add('nodownload');
+      if ((vid as any).controlsList) {
+        (vid as any).controlsList.add('nodownload');
+      }
     });
 
     return () => {
@@ -118,7 +121,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
     if (mediaType !== 'image' || !cachedUrl) return;
 
     if (Platform.OS === 'web') {
-      const img = new window.Image();
+      const img = new (window as any).Image();
       img.onload = () => {
         setAspectRatio(clampAspect(img.naturalWidth, img.naturalHeight));
       };
@@ -146,6 +149,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
   if (error) {
     return (
       <View style={styles.errorContainer}>
+        <AlertCircle size={32} color="#ff3b30" />
         <Text style={styles.errorText}>Failed to load {mediaType}</Text>
       </View>
     );
@@ -159,7 +163,7 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
       activeOpacity={0.9}>
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#4CAF50" />
+          <ActivityIndicator size="large" color="#fff" />
         </View>
       )}
 
@@ -196,13 +200,20 @@ export function MediaMessage({ mediaUrl, mediaType, onPress, onMediaLoaded }: Me
           />
           {!loading && (
             <View style={styles.playButtonOverlay}>
-              <View style={styles.playButton}>
-                <Play size={32} color="#fff" fill="#fff" />
-              </View>
+              <LinearGradient
+                colors={['rgba(0,0,0,0.5)', 'rgba(0,0,0,0.2)']}
+                style={styles.playButton}
+              >
+                <Play size={28} color="#fff" fill="#fff" />
+              </LinearGradient>
             </View>
           )}
         </View>
       )}
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.4)']}
+        style={styles.mediaShadow}
+      />
     </TouchableOpacity>
   );
 }
@@ -211,9 +222,14 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     maxWidth: MAX_WIDTH,
-    borderRadius: 12,
+    borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#111',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   media: {
     width: '100%',
@@ -223,6 +239,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     position: 'relative',
+    backgroundColor: '#000',
   },
   loadingOverlay: {
     position: 'absolute',
@@ -232,7 +249,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     zIndex: 1,
   },
   playButtonOverlay: {
@@ -245,26 +262,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   playButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  mediaShadow: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 40,
+    pointerEvents: 'none',
   },
   errorContainer: {
     width: '100%',
     maxWidth: MAX_WIDTH,
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 20,
     backgroundColor: '#1a1a1a',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: 24,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,0,0,0.2)',
   },
   errorText: {
-    color: '#888',
-    fontSize: 14,
+    color: '#ff3b30',
+    fontSize: 13,
     textAlign: 'center',
+    fontWeight: '600',
   },
 });

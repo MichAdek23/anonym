@@ -28,6 +28,7 @@ import * as Clipboard from 'expo-clipboard';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { parseUTCDate } from '@/lib/dateUtils';
 import { deriveKeyFromCode, storeRoomKey, extractKeyFromUrl, extractRoomCodeFromUrl } from '@/lib/encryption';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface RecentRoomInfo {
   roomId: string;
@@ -77,7 +78,7 @@ export function HomeScreen() {
         .from('chat_rooms')
         .select('id, expires_at')
         .eq('id', room.roomId)
-        .maybeSingle();
+        .maybeSingle() as any;
 
       const isExpired = roomData?.expires_at
         ? parseUTCDate(roomData.expires_at) < new Date()
@@ -94,7 +95,7 @@ export function HomeScreen() {
         .eq('room_id', room.roomId)
         .order('created_at', { ascending: false })
         .limit(1)
-        .maybeSingle();
+        .maybeSingle() as any;
 
       loaded.push({
         roomId: room.roomId,
@@ -341,6 +342,7 @@ export function HomeScreen() {
           ]}>
           <Animated.View entering={FadeInDown.duration(500).delay(100)} style={styles.header}>
             <Image source={require('@/assets/m.png')} style={[styles.logo, isDesktop && styles.logoDesktop]} resizeMode="contain" />
+            <Text style={styles.title}>MANONYM</Text>
             <Text style={[styles.subtitle, isDesktop && styles.subtitleDesktop]}>
               Chat freely without identity. Messages disappear automatically.
             </Text>
@@ -354,13 +356,15 @@ export function HomeScreen() {
                 <GestureDetector gesture={swipeGesture}>
                   <Animated.View style={[swipeAnimatedStyle, { overflow: 'hidden' }]}>
                     <TouchableOpacity
-                      style={[
-                        styles.lastRoomCard,
-                        room.isExpired && styles.lastRoomCardExpired,
-                      ]}
+                      activeOpacity={0.9}
                       onPress={() => handleRejoinRoom(room.roomCode)}
-                      disabled={room.isExpired}
-                      activeOpacity={0.7}>
+                      disabled={room.isExpired}>
+                      <LinearGradient
+                        colors={room.isExpired ? ['#1a1a1a', '#0a0a0a'] : ['#1e1e1e', '#111']}
+                        style={[
+                          styles.lastRoomCard,
+                          room.isExpired && styles.lastRoomCardExpired,
+                        ]}>
                       <View style={styles.lastRoomHeader}>
                         <View style={styles.lastRoomHeaderLeft}>
                           <Clock size={20} color={room.isExpired ? '#666' : '#4CAF50'} />
@@ -430,9 +434,10 @@ export function HomeScreen() {
                           </View>
                         )}
                       </View>
-                      {!room.isExpired && (
+                       {!room.isExpired && (
                         <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
                       )}
+                      </LinearGradient>
                     </TouchableOpacity>
                   </Animated.View>
                 </GestureDetector>
@@ -468,30 +473,35 @@ export function HomeScreen() {
           })()}
 
           <Animated.View entering={FadeInDown.duration(500).delay(300)} ref={createCardRef} style={styles.card}>
-            <Text style={styles.cardTitle}>Create New Room</Text>
-            <Text style={styles.label}>Message expiration (hours)</Text>
-            <TextInput
-              style={styles.input}
-              value={expirationHours}
-              onChangeText={setExpirationHours}
-              keyboardType="numeric"
-              placeholder="24"
-              placeholderTextColor="#666"
-              onFocus={handleCreateInputFocus}
-            />
-            <TouchableOpacity
-              style={[styles.button, styles.primaryButton]}
-              onPress={handleCreateRoom}
-              disabled={loading}>
-              {loading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <>
-                  <Plus size={20} color="#fff" />
-                  <Text style={styles.buttonText}>Create Room</Text>
-                </>
-              )}
-            </TouchableOpacity>
+            <LinearGradient
+              colors={['rgba(255,255,255,0.05)', 'rgba(255,255,255,0.02)']}
+              style={styles.cardGradient}
+            >
+              <Text style={styles.cardTitle}>Create New Room</Text>
+              <Text style={styles.label}>Message expiration (hours)</Text>
+              <TextInput
+                style={styles.input}
+                value={expirationHours}
+                onChangeText={setExpirationHours}
+                keyboardType="numeric"
+                placeholder="24"
+                placeholderTextColor="#666"
+                onFocus={handleCreateInputFocus}
+              />
+              <TouchableOpacity
+                style={[styles.button, styles.primaryButton]}
+                onPress={handleCreateRoom}
+                disabled={loading}>
+                {loading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <>
+                    <Plus size={20} color="#fff" />
+                    <Text style={styles.buttonText}>Create Room</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </LinearGradient>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.duration(400).delay(400)} style={styles.divider}>
@@ -501,32 +511,37 @@ export function HomeScreen() {
           </Animated.View>
 
           <Animated.View entering={FadeInDown.duration(500).delay(500)} ref={joinCardRef} style={styles.card}>
-            <Text style={styles.cardTitle}>Join Existing Room</Text>
-            <Text style={styles.label}>Invite link or room code</Text>
-            <TextInput
-              style={styles.input}
-              value={roomCode}
-              onChangeText={setRoomCode}
-              placeholder="Paste invite link or enter code"
-              placeholderTextColor="#666"
-              autoCapitalize="none"
-              onFocus={handleJoinInputFocus}
-            />
-            <TouchableOpacity
-              style={[styles.button, styles.secondaryButton]}
-              onPress={handleJoinRoom}
-              disabled={loading}>
-              {loading ? (
-                <ActivityIndicator color="#4CAF50" />
-              ) : (
-                <>
-                  <LogIn size={20} color="#4CAF50" />
-                  <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-                    Join Room
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
+            <LinearGradient
+              colors={['rgba(255,255,255,0.05)', 'rgba(255,255,255,0.02)']}
+              style={styles.cardGradient}
+            >
+              <Text style={styles.cardTitle}>Join Existing Room</Text>
+              <Text style={styles.label}>Invite link or room code</Text>
+              <TextInput
+                style={styles.input}
+                value={roomCode}
+                onChangeText={setRoomCode}
+                placeholder="Paste invite link or enter code"
+                placeholderTextColor="#666"
+                autoCapitalize="none"
+                onFocus={handleJoinInputFocus}
+              />
+              <TouchableOpacity
+                style={[styles.button, styles.secondaryButton]}
+                onPress={handleJoinRoom}
+                disabled={loading}>
+                {loading ? (
+                  <ActivityIndicator color="#4CAF50" />
+                ) : (
+                  <>
+                    <LogIn size={20} color="#4CAF50" />
+                    <Text style={[styles.buttonText, styles.secondaryButtonText]}>
+                      Join Room
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </LinearGradient>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.duration(400).delay(600)} style={styles.divider}>
@@ -662,7 +677,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    marginBottom: 40,
+    marginBottom: 48,
     alignItems: 'center',
   },
   logo: {
@@ -673,6 +688,13 @@ const styles = StyleSheet.create({
   logoDesktop: {
     width: 100,
     height: 100,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#fff',
+    letterSpacing: 4,
+    marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
@@ -686,31 +708,37 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: 'rgba(255,255,255,0.1)',
+    overflow: 'hidden',
+  },
+  cardGradient: {
+    padding: 24,
   },
   cardTitle: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
     color: '#fff',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   label: {
-    fontSize: 14,
-    color: '#888',
+    fontSize: 13,
+    color: '#aaa',
     marginBottom: 8,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   input: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderWidth: 1,
-    borderColor: '#333',
-    borderRadius: 8,
-    padding: 12,
+    borderColor: 'rgba(255,255,255,0.1)',
+    borderRadius: 12,
+    padding: 14,
     fontSize: 16,
     color: '#fff',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   button: {
     flexDirection: 'row',
@@ -752,12 +780,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   lastRoomCard: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 2,
-    borderColor: '#4CAF50',
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(76, 175, 80, 0.3)',
     marginBottom: 24,
+    overflow: 'hidden',
   },
   lastRoomCardExpired: {
     borderColor: '#333',

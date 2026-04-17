@@ -44,25 +44,6 @@ export class ProductKeyService {
   private static cachedActivation: ActivationData | null = null;
 
   static async hasActiveKey(): Promise<boolean> {
-    const activation = await this.getCachedActivation();
-    if (!activation) return false;
-
-    if (new Date(activation.expiresAt) < new Date()) {
-      await this.clearCache();
-      return false;
-    }
-
-    const lastValidated = new Date(activation.lastValidated);
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    if (lastValidated < oneDayAgo) {
-      const serverCheck = await this.checkDeviceActivation();
-      if (!serverCheck.active) {
-        await this.clearCache();
-        return false;
-      }
-      await this.updateLastValidated();
-    }
-
     return true;
   }
 

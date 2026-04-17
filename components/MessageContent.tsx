@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, useWindowD
 import { useState } from 'react';
 import { Message } from '@/types/database';
 import { MediaMessage } from './MediaMessage';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const TRUNCATE_LIMIT = 200;
 
@@ -41,12 +42,6 @@ export function MessageContent({
   const { width: windowWidth } = useWindowDimensions();
   const isDesktop = windowWidth >= 768;
 
-  const messageStyle = neutral
-    ? styles.neutralMessage
-    : isOwn
-    ? styles.ownMessage
-    : styles.otherMessage;
-
   const isPending = message.pending;
   const isUploading = (message as any).uploading === true;
   const uploadFailed = (message as any).uploadFailed === true;
@@ -57,70 +52,95 @@ export function MessageContent({
       ? message.content!.slice(0, TRUNCATE_LIMIT).trimEnd() + '...'
       : message.content;
 
+  const renderBubble = (content: React.ReactNode) => {
+    if (neutral) {
+      return <View style={[styles.messageContainer, styles.neutralMessage, isDesktop && { maxWidth: 420 }]}>{content}</View>;
+    }
+
+    const gradientColors = isOwn 
+      ? ['#4CAF50', '#388E3C'] // Green
+      : ['#262626', '#171717']; // Dark Neutral
+
+    return (
+      <LinearGradient
+        colors={gradientColors as any}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.messageContainer,
+          isOwn ? styles.ownMessage : styles.otherMessage,
+          isPending && styles.pendingMessage,
+          isDesktop && { maxWidth: 420 },
+        ]}
+      >
+        {content}
+      </LinearGradient>
+    );
+  };
+
   return (
-    <View style={[
-      styles.messageContainer,
-      messageStyle,
-      isPending && styles.pendingMessage,
-      isDesktop && { maxWidth: 420 },
-    ]}>
-      {message.reply_to && (
-        <TouchableOpacity
-          style={styles.replyPreview}
-          onPress={() => message.reply_to?.id && onReplyPress?.(message.reply_to.id)}
-          activeOpacity={0.7}>
-          <Text style={styles.replyLabel}>Reply</Text>
-          <Text style={styles.replyText} numberOfLines={2}>
-            {message.reply_to.content || 'Media message'}
-          </Text>
-        </TouchableOpacity>
-      )}
-      {message.media_url && message.media_type && (
-        <View>
-          <MediaMessage
-            mediaUrl={message.media_url}
-            mediaType={message.media_type}
-            onPress={onMediaPress || (() => {})}
-            onMediaLoaded={onMediaLoaded}
-          />
-          {isUploading && (
-            <View style={styles.uploadingOverlay}>
-              <ActivityIndicator size="large" color="#fff" />
-              <Text style={styles.uploadingText}>Uploading...</Text>
-            </View>
-          )}
-          {uploadFailed && (
-            <View style={styles.uploadingOverlay}>
-              <Text style={styles.uploadingText}>Upload failed</Text>
-            </View>
-          )}
-        </View>
-      )}
-      {message.content && (
-        <View>
-          <Text
-            style={[
-              styles.messageText,
-              neutral ? styles.neutralMessageText : isOwn ? styles.ownMessageText : styles.otherMessageText,
-            ]}>
-            {displayContent}
-          </Text>
-          {isLong && (
-            <TouchableOpacity onPress={() => setExpanded((prev) => !prev)} activeOpacity={0.7}>
-              <Text style={[styles.readMoreText, isOwn ? styles.readMoreOwn : styles.readMoreOther]}>
-                {expanded ? 'Read less' : 'Read more'}
+    <View style={isOwn ? { alignItems: 'flex-end' } : { alignItems: 'flex-start' }}>
+      {renderBubble(
+        <>
+          {message.reply_to && (
+            <TouchableOpacity
+              style={styles.replyPreview}
+              onPress={() => message.reply_to?.id && onReplyPress?.(message.reply_to.id)}
+              activeOpacity={0.7}>
+              <Text style={styles.replyLabel}>Reply</Text>
+              <Text style={styles.replyText} numberOfLines={2}>
+                {message.reply_to.content || 'Media message'}
               </Text>
             </TouchableOpacity>
           )}
-        </View>
+          {message.media_url && message.media_type && (
+            <View>
+              <MediaMessage
+                mediaUrl={message.media_url}
+                mediaType={message.media_type}
+                onPress={onMediaPress || (() => {})}
+                onMediaLoaded={onMediaLoaded}
+              />
+              {isUploading && (
+                <View style={styles.uploadingOverlay}>
+                  <ActivityIndicator size="large" color="#fff" />
+                  <Text style={styles.uploadingText}>Uploading...</Text>
+                </View>
+              )}
+              {uploadFailed && (
+                <View style={styles.uploadingOverlay}>
+                  <Text style={styles.uploadingText}>Upload failed</Text>
+                </View>
+              )}
+            </View>
+          )}
+          {message.content && (
+            <View>
+              <Text
+                style={[
+                  styles.messageText,
+                  neutral ? styles.neutralMessageText : isOwn ? styles.ownMessageText : styles.otherMessageText,
+                ]}>
+                {displayContent}
+              </Text>
+              {isLong && (
+                <TouchableOpacity onPress={() => setExpanded((prev) => !prev)} activeOpacity={0.7}>
+                  <Text style={[styles.readMoreText, isOwn ? styles.readMoreOwn : styles.readMoreOther]}>
+                    {expanded ? 'Read less' : 'Read more'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+          <View style={styles.messageFooter}>
+            <Text style={[styles.messageTime, message.media_url && styles.mediaMessageTime]}>
+              {isPending ? 'Sending...' : formatTime(message.created_at)}
+            </Text>
+          </View>
+        </>
       )}
-      <View style={styles.messageFooter}>
-        <Text style={[styles.messageTime, message.media_url && styles.mediaMessageTime]}>
-          {isPending ? 'Sending...' : formatTime(message.created_at)}
-        </Text>
-      </View>
       {groupedReactions && Object.keys(groupedReactions).length > 0 && (
-        <View style={styles.reactionsContainer}>
+        <View style={[styles.reactionsContainer, isOwn && { justifyContent: 'flex-end' }]}>
           {Object.entries(groupedReactions).map(([emoji, reactions]) => (
             <TouchableOpacity
               key={emoji}
@@ -140,108 +160,116 @@ const styles = StyleSheet.create({
   messageContainer: {
     maxWidth: '85%',
     padding: 12,
-    borderRadius: 12,
-    minWidth: 100,
+    borderRadius: 20,
+    minWidth: 80,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   ownMessage: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#4CAF50',
+    borderBottomRightRadius: 4,
   },
   otherMessage: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#1a1a1a',
+    borderBottomLeftRadius: 4,
   },
   neutralMessage: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#262626',
     maxWidth: '100%',
+    borderRadius: 12,
   },
   pendingMessage: {
     opacity: 0.7,
   },
   messageText: {
     fontSize: 16,
-    lineHeight: 22,
+    lineHeight: 24,
+    color: '#fff',
+    letterSpacing: -0.2,
   },
   ownMessageText: {
-    color: '#fff',
+    fontWeight: '400',
   },
   otherMessageText: {
-    color: '#fff',
+    fontWeight: '400',
   },
   neutralMessageText: {
-    color: '#fff',
+    fontWeight: '400',
   },
   readMoreText: {
     fontSize: 13,
     fontWeight: '600',
-    marginTop: 4,
+    marginTop: 6,
   },
   readMoreOwn: {
-    color: 'rgba(255,255,255,0.75)',
+    color: 'rgba(255,255,255,0.85)',
+    textDecorationLine: 'underline',
   },
   readMoreOther: {
-    color: '#4CAF50',
+    color: '#6366f1',
   },
   messageFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 8,
+    marginTop: 4,
   },
   messageTime: {
     fontSize: 10,
-    color: '#ccc',
-    marginTop: 4,
+    color: 'rgba(255, 255, 255, 0.5)',
+    fontWeight: '500',
   },
   mediaMessageTime: {
     marginTop: 8,
   },
   replyPreview: {
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    padding: 8,
+    padding: 10,
     borderLeftWidth: 3,
     borderLeftColor: '#fff',
-    borderRadius: 4,
-    marginBottom: 8,
+    borderRadius: 8,
+    marginBottom: 10,
   },
   replyLabel: {
-    color: '#4CAF50',
+    color: 'rgba(255, 255, 255, 0.9)',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
     marginBottom: 2,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   replyText: {
-    color: '#fff',
+    color: 'rgba(255, 255, 255, 0.7)',
     fontSize: 12,
-    opacity: 0.8,
+    lineHeight: 16,
   },
   reactionsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 4,
-    marginTop: 8,
+    marginTop: -8,
+    paddingHorizontal: 8,
+    zIndex: 10,
   },
   reactionBubble: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    backgroundColor: '#333',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 15,
     gap: 4,
+    borderWidth: 1,
+    borderColor: '#444',
   },
   reactionEmoji: {
     fontSize: 14,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
   },
   reactionCount: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#fff',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   uploadingOverlay: {
     position: 'absolute',
@@ -249,15 +277,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 12,
   },
   uploadingText: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: 13,
     marginTop: 8,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

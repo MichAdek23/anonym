@@ -1166,14 +1166,9 @@ export default function ChatScreen() {
                 <TouchableOpacity
                   style={styles.cameraIconButton}
                   onPress={() => {
-                    if (Platform.OS === 'web') {
-                      setShowMediaTooltip(true);
-                      setTimeout(() => setShowMediaTooltip(false), 3000);
-                    } else {
-                      setInlineCameraVisible(true);
-                    }
+                    setInlineCameraVisible(true);
                   }}>
-                  <Camera size={22} color={Platform.OS === 'web' ? '#666' : '#4CAF50'} />
+                  <Camera size={22} color="#4CAF50" />
                 </TouchableOpacity>
               </View>
             )}
