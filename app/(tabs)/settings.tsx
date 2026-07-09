@@ -26,7 +26,6 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Toast } from '@/lib/toast';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export default function SettingsScreen() {
   const [hasSubscription, setHasSubscription] = useState(false);
@@ -108,12 +107,6 @@ export default function SettingsScreen() {
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
         <View style={styles.header}>
-          <LinearGradient
-            colors={['#6366f1', '#a855f7']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.headerGradient}
-          />
           <Text style={styles.title}>Settings</Text>
         </View>
 
@@ -285,37 +278,21 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: 24,
-    paddingTop: 60,
-    alignItems: 'center',
-    position: 'relative',
-  },
-  headerGradient: {
-    position: 'absolute',
-    top: 0,
-    left: -20,
-    right: -20,
-    height: 140,
-    opacity: 0.15,
+    paddingTop: 40,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: 32,
+    fontWeight: 'bold',
     color: '#fff',
-    letterSpacing: 1,
   },
   premiumCard: {
-    backgroundColor: '#111',
-    borderRadius: 24,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
     padding: 24,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 215, 0, 0.4)',
+    borderWidth: 2,
+    borderColor: '#FFD700',
     marginBottom: 24,
-    shadowColor: '#FFD700',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
   },
   premiumTitle: {
     fontSize: 22,
@@ -377,12 +354,11 @@ const styles = StyleSheet.create({
   },
   upgradeCard: {
     backgroundColor: '#1a1a1a',
-    borderRadius: 24,
+    borderRadius: 16,
     padding: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: '#333',
     marginBottom: 24,
-    overflow: 'hidden',
   },
   upgradeRow: {
     flexDirection: 'row',

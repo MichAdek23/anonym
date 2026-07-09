@@ -9,7 +9,39 @@ export class SubscriptionService {
   private static cachedStatus: boolean | null = null;
 
   static async hasActiveSubscription(): Promise<boolean> {
-    return true;
+    if (this.cachedStatus !== null) {
+      return this.cachedStatus;
+    }
+
+    const hasKey = await ProductKeyService.hasActiveKey();
+    if (hasKey) {
+      this.cachedStatus = true;
+      return true;
+    }
+
+    const legacyCached = await AsyncStorage.getItem(SUBSCRIPTION_CACHE_KEY);
+    if (legacyCached === 'true') {
+      this.cachedStatus = true;
+      return true;
+    }
+
+    const sessionId = await SessionManager.getSessionId();
+    const { data, error } = await supabase
+      .from('premium_subscriptions')
+      .select('status, verified_at')
+      .eq('session_id', sessionId)
+      .eq('status', 'success')
+      .not('verified_at', 'is', null)
+      .maybeSingle();
+
+    const isActive = !error && data !== null;
+    this.cachedStatus = isActive;
+
+    if (isActive) {
+      await AsyncStorage.setItem(SUBSCRIPTION_CACHE_KEY, 'true');
+    }
+
+    return isActive;
   }
 
   static async initializePayment(email?: string): Promise<string | null> {
