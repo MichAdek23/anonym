@@ -1,0 +1,57 @@
+{
+  "title": "Child Safety Standards",
+  "description": "The child safety standards of Manonym: Anonymous Chat by Deliva Globe LTD: child sexual abuse and exploitation (CSAE) is prohibited, how to report it, and what we do.",
+  "updated": "December 30, 2026",
+  "sections": [
+    {
+      "title": "Our standards against child sexual abuse and exploitation (CSAE)",
+      "text": [
+        "These are the published child safety standards of the app “Manonym: Anonymous Chat” (Manonym), published on Google Play by Deliva Globe LTD.",
+        "Manonym: Anonymous Chat strictly prohibits child sexual abuse and exploitation (CSAE) and child sexual abuse material (CSAM) in any form. This applies to every room, personal link, message, photo, video and sticker.",
+        "The app is only for adults aged 18 and over."
+      ]
+    },
+    {
+      "title": "What is not allowed",
+      "text": [
+        "• Child sexual abuse material (CSAM), real, drawn or made with AI",
+        "• Asking for, selling, sharing or linking to such material",
+        "• Grooming, or any sexual conversation with or about a child",
+        "• Threatening or blackmailing a child with images or information",
+        "• Trafficking a child, or arranging to meet one for abuse",
+        "• Anything that presents the sexual abuse of children as normal or acceptable"
+      ]
+    },
+    {
+      "title": "How to report it in the app",
+      "text": [
+        "• Hold the message and tap “Report”",
+        "• Choose “Harm to a child”",
+        "• Tap “Report and block” to stop seeing that person as well",
+        "We get the message’s text, your reason and the room’s ID. We do not learn who reported it. Do not save, copy or share the material yourself.",
+        "If a child is in danger now, contact your local police or emergency number first."
+      ]
+    },
+    {
+      "title": "What we do",
+      "text": [
+        "• We review reports about harm to a child before any others",
+        "• We remove rooms that break this rule, which closes them for everyone",
+        "• When we confirm CSAM, we report it to the National Center for Missing & Exploited Children (NCMEC) or the authority responsible in the region",
+        "• We follow child safety laws and work with law enforcement when the law requires it"
+      ]
+    },
+    {
+      "title": "What we can and cannot see",
+      "text": [
+        "Chats are end-to-end encrypted and people have no accounts, so we cannot search conversations or look up who someone is. That makes reports important: they are how we find out."
+      ]
+    },
+    {
+      "title": "Child safety contact",
+      "text": [
+        "For child safety questions, write to Deliva Globe LTD using the developer contact email on the Google Play page of Manonym: Anonymous Chat. To report a message, use “Report” in the app."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "title": "Privacy Policy",
+  "description": "How Manonym: Anonymous Chat by Deliva Globe LTD protects your privacy. End-to-end encrypted, no accounts, no ads and no trackers.",
+  "updated": "December 30, 2026",
+  "sections": [
+    {
+      "title": "1. Introduction",
+      "text": [
+        "Manonym (on Google Play: “Manonym: Anonymous Chat”) is published by Deliva Globe LTD. In this document “we” and “us” mean Deliva Globe LTD.",
+        "Manonym is built so that we know as little about you as possible. This policy explains what the app keeps, where, and for how long.",
+        "Everything in Manonym is free. There are no ads, no analytics, no trackers and no payments, and we never sell data."
+      ]
+    },
+    {
+      "title": "2. Information We Do NOT Collect",
+      "text": [
+        "We do not ask for or keep:",
+        "• Your name, phone number, address or social media accounts",
+        "• Your email address, unless you join the waitlist",
+        "• Your contacts or location",
+        "• Advertising or device identifiers",
+        "• Analytics about how you use the app",
+        "To stop abuse, our server counts requests using a scrambled form of your IP address that changes every day. It cannot be used to look up your activity on another day, and it is not attached to your messages."
+      ]
+    },
+    {
+      "title": "3. How Messages Work",
+      "text": [
+        "Messages, captions, reactions, photos and videos are encrypted on your device before they are sent. The key comes from the room code, which is never sent to our server.",
+        "• Only people who have the room code can read a room",
+        "• We can see that an encrypted message exists, when it was sent, its approximate size and which anonymous member sent it, but not what it says",
+        "• Everything in a room is deleted from our database when the room’s time runs out",
+        "• Neither we nor anyone else can recover a room after that",
+        "Anyone with the code or invite link can open the room, so share it only with people you trust."
+      ]
+    },
+    {
+      "title": "4. Anonymous IDs",
+      "text": [
+        "Your device creates a random secret when you first use Manonym. For every room it makes a different ID from that secret, so the rooms you use cannot be linked to each other through it.",
+        "• It is not connected to your name, phone or email",
+        "• The secret itself stays on your device",
+        "• Clearing the app’s data or reinstalling creates a new one"
+      ]
+    },
+    {
+      "title": "5. Photos, Videos and Stickers",
+      "text": [
+        "• Photos are re-encoded on your device before sending, which removes hidden details such as location",
+        "• GIFs, stickers and videos are sent as they are, so any details saved inside a video file go with it to the people in the room",
+        "• Files are encrypted on your device before upload and deleted with the room",
+        "• Your own stickers stay on your device until you send one",
+        "• On Android you can choose to let Manonym read your WhatsApp stickers folder. It only reads stickers, and you can withdraw access in Android settings"
+      ]
+    },
+    {
+      "title": "6. Security Features",
+      "text": [
+        "• End-to-end encryption with keys our server never receives",
+        "• Screenshots and screen recording are blocked in the Android and iPhone apps. Browsers do not allow websites to do this",
+        "• Rooms and everything in them expire automatically",
+        "• Limits on repeated requests to prevent abuse",
+        "No app can stop someone from photographing a screen with another device or repeating what you said."
+      ]
+    },
+    {
+      "title": "7. Data on Your Device",
+      "text": [
+        "Manonym keeps the following on your device:",
+        "• Your random device secret",
+        "• The codes and names of your rooms and personal links",
+        "• Recent messages and media, so you can open them offline",
+        "• Messages waiting to be sent",
+        "• Your own stickers",
+        "Rooms are removed from your device after they expire. You can erase everything at once in Settings."
+      ]
+    },
+    {
+      "title": "8. Data Retention",
+      "text": [
+        "• Rooms, messages, reactions and files: until the room expires, then deleted automatically, usually within a few minutes",
+        "• Personal links: until they expire, at most 72 hours",
+        "• Request counters used to prevent abuse: at most two days",
+        "• Waitlist entries: until launch or until you ask us to remove them"
+      ]
+    },
+    {
+      "title": "9. Where Manonym Runs",
+      "text": [
+        "Two companies run the servers Manonym needs:",
+        "• Vercel: hosts the website and the server. Like any web host, it processes your IP address to deliver the service and may keep technical logs for a limited time",
+        "• MongoDB: stores the encrypted rooms until they expire",
+        "Neither can read your messages. There are no advertising, analytics, payment or GIF services in the app."
+      ]
+    },
+    {
+      "title": "10. Blocking and Reporting",
+      "text": [
+        "• Blocking happens only on your device. Neither we nor the other person is told",
+        "• A report sends us the text of the message you chose, your reason and the room’s ID. It does not say who reported it or who wrote it, and pictures and videos are not included",
+        "• We use reports to remove rooms that break our Terms, and delete them after 30 days"
+      ]
+    },
+    {
+      "title": "11. Waitlist Data",
+      "text": [
+        "If you sign up for our waitlist:",
+        "• We collect your name and email address",
+        "• This information is used solely to notify you about product availability",
+        "• We do not share waitlist data with third parties",
+        "• You can request removal from the waitlist at any time"
+      ]
+    },
+    {
+      "title": "12. Your Choices",
+      "text": [
+        "• Erase all Manonym data from your device in Settings",
+        "• Turn off a personal link at any time",
+        "• Let a room expire, which deletes it for everyone",
+        "• Ask to be removed from the waitlist",
+        "We cannot look up or export your messages, because we cannot tell which ones are yours or read them."
+      ]
+    },
+    {
+      "title": "13. Device Permissions",
+      "text": [
+        "Manonym may request the following device permissions:",
+        "• Camera: To take photos and videos for sharing in chat",
+        "• Photo Library: To select existing images and videos for sharing",
+        "• Microphone: Required for video recording",
+        "All permissions are optional. If denied, the app continues to function but certain media features will be unavailable. We do not access your camera, photos, or microphone for any purpose other than the features you explicitly use."
+      ]
+    },
+    {
+      "title": "14. Children's Privacy",
+      "text": [
+        "Manonym is only for people aged 18 and over. We do not knowingly collect information from children. Since we don't collect personal information, we cannot identify users' ages."
+      ]
+    },
+    {
+      "title": "15. International Data Transfers",
+      "text": [
+        "Our server and database providers may process the encrypted data described above in countries other than yours."
+      ]
+    },
+    {
+      "title": "16. Changes to This Policy",
+      "text": [
+        "We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Changes are effective when posted."
+      ]
+    },
+    {
+      "title": "17. Contact Us",
+      "text": [
+        "For questions about privacy, write to Deliva Globe LTD using the developer contact email on the Google Play page of Manonym: Anonymous Chat. We cannot look up your messages, because we cannot read them or tell which ones are yours."
+      ]
+    }
+  ]
+}

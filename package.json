@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "cross-env EXPO_NO_TELEMETRY=1 expo start",
-    "build:web": "expo export --platform web && node scripts/inject-seo.js",
+    "build:web": "expo export --platform web && node scripts/inject-seo.js && node scripts/build-legal.js",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "android": "expo run:android",

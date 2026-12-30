@@ -10,21 +10,26 @@ import {
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSEO } from '@/lib/useSEO';
 import { colors } from '@/lib/theme';
 
-export interface LegalSection {
+/** One file in content/legal. The website build also writes each one as a plain web page. */
+interface LegalContent {
   title: string;
-  /** Paragraphs; those that start with "•" are shown as list items. */
-  text: string[];
+  description: string;
+  updated: string;
+  /** Text that starts with "•" is shown as a list item. */
+  sections: { title: string; text: string[] }[];
 }
 
 interface LegalPageProps {
-  title: string;
-  updated: string;
-  sections: LegalSection[];
+  path: string;
+  page: LegalContent;
 }
 
-export function LegalPage({ title, updated, sections }: LegalPageProps) {
+export function LegalPage({ path, page }: LegalPageProps) {
+  const { title, description, updated, sections } = page;
+  useSEO({ title, description, path, ogType: 'article' });
   const router = useRouter();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
@@ -50,6 +55,9 @@ export function LegalPage({ title, updated, sections }: LegalPageProps) {
           <Text style={styles.title} accessibilityRole="header">
             {title}
           </Text>
+          <Text style={styles.updated}>
+            Manonym: Anonymous Chat · Deliva Globe LTD
+          </Text>
           <Text style={styles.updated}>Last updated: {updated}</Text>
           {sections.map((section) => (
             <View key={section.title} style={styles.section}>
@@ -60,9 +68,9 @@ export function LegalPage({ title, updated, sections }: LegalPageProps) {
               >
                 {section.title}
               </Text>
-              {section.text.map((text) => (
+              {section.text.map((text, i) => (
                 <Text
-                  key={text}
+                  key={i}
                   style={[styles.text, text.startsWith('•') && styles.item]}
                 >
                   {text}

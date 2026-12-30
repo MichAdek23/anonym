@@ -1,0 +1,188 @@
+{
+  "title": "Terms of Service",
+  "description": "The terms for using Manonym: Anonymous Chat by Deliva Globe LTD.",
+  "updated": "December 30, 2026",
+  "sections": [
+    {
+      "title": "1. Acceptance of Terms",
+      "text": [
+        "Manonym (on Google Play: “Manonym: Anonymous Chat”) is published by Deliva Globe LTD. In this document “we” and “us” mean Deliva Globe LTD.",
+        "By downloading, installing, or using Manonym, you agree to be bound by these Terms of Service. If you do not agree to these terms, do not use the application.",
+        "These terms constitute a legally binding agreement between you and Deliva Globe LTD. We reserve the right to modify these terms at any time."
+      ]
+    },
+    {
+      "title": "2. Description of Service",
+      "text": [
+        "Manonym is a privacy-focused messaging application that allows users to communicate anonymously. It is free, with no ads and no paid features. Key features include:",
+        "• Anonymous messaging without registration or account creation",
+        "• Rooms that delete themselves after 1 to 72 hours",
+        "• End-to-end encrypted messages, photos and videos",
+        "• Screenshot and screen recording blocking in the Android and iPhone apps, but not in web browsers",
+        "• Sharing photos, videos, GIFs and stickers, including your WhatsApp stickers on Android if you allow it",
+        "• Cropping photos and adding captions before sending",
+        "• Reactions, replies and exporting messages as a watermarked image",
+        "• Room-based conversations with shareable codes and QR code invitations",
+        "• Personal links that let people write to you without saying who they are",
+        "• Offline message queuing and automatic sync",
+        "• Real-time message delivery"
+      ]
+    },
+    {
+      "title": "3. User Responsibilities",
+      "text": [
+        "You agree to use Manonym responsibly and lawfully. You must NOT:",
+        "• Use the service for any illegal activities",
+        "• Share content that violates laws or regulations",
+        "• Harass, threaten, or harm other users",
+        "• Share child sexual abuse material (CSAM)",
+        "• Distribute malware, viruses, or harmful code",
+        "• Attempt to hack, compromise, or disrupt the service",
+        "• Impersonate others or misrepresent your identity",
+        "• Spam or send unsolicited commercial messages",
+        "• Violate intellectual property rights",
+        "• Use the service to facilitate crime or terrorism",
+        "• Attempt to circumvent rate limiting or abuse prevention measures"
+      ]
+    },
+    {
+      "title": "4. Prohibited Content",
+      "text": [
+        "The following types of content are strictly prohibited:",
+        "• Child sexual abuse material (CSAM). See our Child Safety Standards at manonym.buzz/legal/child-safety",
+        "• Content promoting violence or terrorism",
+        "• Non-consensual intimate imagery",
+        "• Content that promotes self-harm or suicide",
+        "• Hate speech or discriminatory content",
+        "• Illegal drugs or controlled substances",
+        "• Stolen goods or fraudulent content",
+        "You can block people and report messages by holding a message in a chat. We review reports and remove rooms that break these terms.",
+        "Messages are end-to-end encrypted, so we cannot read or monitor them unless someone reports a message to us. We will cooperate with law enforcement when legally required, but we can only provide what we hold, which does not include readable messages or room codes."
+      ]
+    },
+    {
+      "title": "5. Age Requirements",
+      "text": [
+        "You must be at least 18 years old to use Manonym. The app is not made for children, and nobody under 18 may use it.",
+        "By using the service, you represent and warrant that you meet these age requirements."
+      ]
+    },
+    {
+      "title": "6. Account and Sessions",
+      "text": [
+        "Manonym does not require account creation. Instead:",
+        "• Each installation creates a random secret that identifies it anonymously",
+        "• You are responsible for maintaining your device security",
+        "• Anyone with a room’s code or invite link can read it, so share them only with people you trust",
+        "• We cannot recover lost room codes or messages, because we never receive the codes",
+        "• Reinstalling the app generates a new session, and your previous session data cannot be recovered"
+      ]
+    },
+    {
+      "title": "7. Message Expiration",
+      "text": [
+        "All messages in Manonym are temporary:",
+        "• Messages automatically expire based on room settings configured at room creation",
+        "• Once expired, messages, reactions, replies, and associated media are permanently deleted",
+        "• We cannot recover expired messages under any circumstances",
+        "• You are responsible for saving important information before it expires, and other people in a room can save or export what you send",
+        "• Our database removes expired rooms and their contents automatically, usually within a few minutes"
+      ]
+    },
+    {
+      "title": "8. Rate Limiting",
+      "text": [
+        "To maintain service quality and prevent abuse, Manonym enforces rate limits on certain actions including room creation. Exceeding these limits may temporarily restrict your ability to use certain features. Limits reset automatically."
+      ]
+    },
+    {
+      "title": "9. Service Availability",
+      "text": [
+        "We strive to provide reliable service, but we cannot guarantee:",
+        "• Uninterrupted or error-free operation",
+        "• That the service will be available at all times",
+        "• That messages will always be delivered",
+        "• That offline-queued messages will always sync successfully",
+        "• That the service will meet your specific requirements",
+        "We reserve the right to modify, suspend, or discontinue any part of the service at any time without notice."
+      ]
+    },
+    {
+      "title": "10. Intellectual Property",
+      "text": [
+        "Manonym’s source code is available under the MIT Licence, which lets you use, change and share it. The licence covers the code only. The Manonym name and logo are not part of it.",
+        "You keep ownership of content you share through the service. By sharing content, you allow us to store and send it, in encrypted form, only as needed to run the service."
+      ]
+    },
+    {
+      "title": "11. Disclaimers",
+      "text": [
+        "MANONYM IS PROVIDED \"AS IS\" AND \"AS AVAILABLE\" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.",
+        "We disclaim all warranties, including:",
+        "• Merchantability and fitness for a particular purpose",
+        "• Non-infringement of third-party rights",
+        "• Security or accuracy of the service",
+        "• That the service will be error-free or virus-free",
+        "• That screenshot or screen recording prevention will be effective in all circumstances"
+      ]
+    },
+    {
+      "title": "12. Limitation of Liability",
+      "text": [
+        "TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR:",
+        "• Any indirect, incidental, or consequential damages",
+        "• Loss of data, profits, or business opportunities",
+        "• Damages resulting from unauthorized access to your device",
+        "• Content shared by other users",
+        "• Service interruptions or data loss",
+        "• Loss of messages due to expiration, network issues, or offline sync failures",
+        "Manonym is provided free of charge, and our total liability shall not exceed the amount you paid to use it."
+      ]
+    },
+    {
+      "title": "13. Indemnification",
+      "text": [
+        "You agree to indemnify and hold harmless Manonym from any claims, damages, losses, and expenses (including legal fees) arising from:",
+        "• Your use of the service",
+        "• Your violation of these terms",
+        "• Your violation of any laws or rights of third parties",
+        "• Content you share through the service"
+      ]
+    },
+    {
+      "title": "14. Termination",
+      "text": [
+        "We reserve the right to:",
+        "• Suspend or terminate your access at any time for any reason",
+        "• Remove rooms that violate these terms",
+        "• Block connections that abuse the service",
+        "• Report illegal activities to law enforcement",
+        "You may stop using the service at any time by uninstalling the application."
+      ]
+    },
+    {
+      "title": "15. Governing Law",
+      "text": [
+        "These Terms of Service are governed by the laws of the Federal Republic of Nigeria. Any disputes shall be resolved in Nigerian courts."
+      ]
+    },
+    {
+      "title": "16. Changes to Terms",
+      "text": [
+        "We may update these Terms of Service at any time. Continued use of the service after changes constitutes acceptance of the new terms. Material changes will be communicated through the app."
+      ]
+    },
+    {
+      "title": "17. Severability",
+      "text": [
+        "If any provision of these terms is found to be unenforceable, the remaining provisions will continue in full force and effect."
+      ]
+    },
+    {
+      "title": "18. Entire Agreement",
+      "text": [
+        "These Terms of Service, along with our Privacy Policy, constitute the entire agreement between you and Deliva Globe LTD."
+      ]
+    }
+  ]
+}
