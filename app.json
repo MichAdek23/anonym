@@ -103,7 +103,7 @@
           "isAccessMediaLocationEnabled": false
         }
       ],
-      "./plugins/withAnimatedStickers"
+      "./plugins/withAndroidBuild"
     ],
     "experiments": {
       "typedRoutes": true
