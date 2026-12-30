@@ -22,11 +22,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RoomList } from '@/components/RoomList';
 import { Button } from '@/components/ui/Button';
+import { CodeInput } from '@/components/ui/CodeInput';
 import { KeyboardScrollView } from '@/components/ui/Keyboard';
 import { HoursPicker } from '@/components/ui/HoursPicker';
 import { ApiError, errorMessage } from '@/lib/api';
 import { dmUrl } from '@/lib/config';
-import { CODE_LENGTH, formatCode, normalizeCode, readCode } from '@/lib/crypto';
+import { CODE_LENGTH, readCode } from '@/lib/crypto';
 import { createLink, createRoom, joinRoom } from '@/lib/rooms';
 import { colors } from '@/lib/theme';
 import { SavedLink } from '@/types/chat';
@@ -169,13 +170,7 @@ function JoinCard() {
 
   const change = (value: string) => {
     setError(null);
-    const code = readCode(value);
-    const isLink = value.includes('/') || value.includes('#');
-    setText(
-      code || !isLink
-        ? formatCode(code ?? normalizeCode(value).slice(0, CODE_LENGTH))
-        : value,
-    );
+    setText(value);
   };
 
   const join = async () => {
@@ -205,18 +200,12 @@ function JoinCard() {
 
   return (
     <Card title="Join a room" body="Type the code or paste an invite link.">
-      <TextInput
-        style={[styles.input, styles.codeInput]}
+      <CodeInput
         value={text}
-        onChangeText={change}
-        placeholder="XXXXX-XXXXX"
-        placeholderTextColor={colors.textFaint}
-        accessibilityLabel="Room code or invite link"
-        autoCapitalize="characters"
-        autoCorrect={false}
-        autoComplete="off"
-        returnKeyType="go"
-        onSubmitEditing={join}
+        onChange={change}
+        onSubmit={join}
+        invalid={!!error}
+        onUnreadable={() => setError('There’s no room code in that link.')}
       />
       <ErrorText>{error}</ErrorText>
       <Button
@@ -380,12 +369,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     paddingHorizontal: 14,
-  },
-  codeInput: {
-    fontSize: 20,
-    fontWeight: '600',
-    letterSpacing: 2,
-    textAlign: 'center',
   },
   nameInput: { marginBottom: 16 },
   error: { color: colors.danger, fontSize: 14, lineHeight: 20, marginTop: 10 },

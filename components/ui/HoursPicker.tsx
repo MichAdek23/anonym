@@ -4,9 +4,9 @@ import { colors } from '@/lib/theme';
 const OPTIONS = [
   { hours: 1, label: '1h' },
   { hours: 6, label: '6h' },
-  { hours: 24, label: '1 day' },
-  { hours: 48, label: '2 days' },
-  { hours: 72, label: '3 days' },
+  { hours: 24, label: '24h' },
+  { hours: 48, label: '48h' },
+  { hours: 72, label: '72h' },
 ];
 
 interface HoursPickerProps {

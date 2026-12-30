@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.anonymouschat.app",
+      "sha256_cert_fingerprints": ["71:23:A2:12:6E:AA:2E:E4:3D:BA:C5:21:4D:83:3D:3E:03:3C:9E:A2:D5:BE:D1:26:89:D2:37:C0:4E:FF:4F:AB"]
+    }
+  }
+]

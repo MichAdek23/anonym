@@ -6,8 +6,7 @@ Phones only open an app for a web address when the site confirms that the two be
 
 ## Android
 
-1. Copy `.well-known/assetlinks.json.example` to `public/.well-known/assetlinks.json`.
-2. Replace `YOUR_APP_SHA256_FINGERPRINT_HERE` with the fingerprint of your signing key. `eas credentials` shows it.
+`public/.well-known/assetlinks.json` holds the fingerprint of the key that signs the app. If you sign with another key, or Google Play signs for you, add that fingerprint to the list. Forks need their own package name and key.
 
 ## iPhone
 

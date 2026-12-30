@@ -91,36 +91,39 @@ export default function TermsOfServiceScreen() {
             <Text style={styles.sectionTitle}>2. Description of Service</Text>
             <Text style={styles.paragraph}>
               Manonym is a privacy-focused messaging application that allows
-              users to communicate anonymously. Key features include:
+              users to communicate anonymously. It is free, with no ads and no
+              paid features. Key features include:
             </Text>
             <Text style={styles.bulletPoint}>
               • Anonymous messaging without registration or account creation
             </Text>
             <Text style={styles.bulletPoint}>
-              • Self-destructing messages that automatically expire based on
-              room settings
+              • Rooms that delete themselves after 1 to 72 hours
             </Text>
             <Text style={styles.bulletPoint}>
               • End-to-end encrypted messages, photos and videos
             </Text>
             <Text style={styles.bulletPoint}>
-              • Screenshot and screen recording prevention on iOS and Android
+              • Screenshot and screen recording blocking in the Android and
+              iPhone apps, but not in web browsers
             </Text>
             <Text style={styles.bulletPoint}>
-              • Sharing photos, videos, GIFs and your own stickers
+              • Sharing photos, videos, GIFs and stickers, including your
+              WhatsApp stickers on Android if you allow it
             </Text>
             <Text style={styles.bulletPoint}>
               • Cropping photos and adding captions before sending
             </Text>
             <Text style={styles.bulletPoint}>
-              • Emoji reactions and message replies
+              • Reactions, replies and exporting messages as a watermarked image
             </Text>
             <Text style={styles.bulletPoint}>
               • Room-based conversations with shareable codes and QR code
               invitations
             </Text>
             <Text style={styles.bulletPoint}>
-              • Deep link support for joining rooms via web links
+              • Personal links that let people write to you without saying who
+              they are
             </Text>
             <Text style={styles.bulletPoint}>
               • Offline message queuing and automatic sync
@@ -195,9 +198,10 @@ export default function TermsOfServiceScreen() {
               • Stolen goods or fraudulent content
             </Text>
             <Text style={styles.paragraph}>
-              While we cannot monitor all content due to the anonymous and
-              self-destructing nature of messages, we will cooperate with law
-              enforcement when legally required.
+              Messages are end-to-end encrypted, so we cannot read or monitor
+              them. We will cooperate with law enforcement when legally
+              required, but we can only provide what we hold, which does not
+              include readable messages or room codes.
             </Text>
           </View>
 
@@ -227,7 +231,8 @@ export default function TermsOfServiceScreen() {
               • You are responsible for maintaining your device security
             </Text>
             <Text style={styles.bulletPoint}>
-              • Room codes should be shared only with intended participants
+              • Anyone with a room’s code or invite link can read it, so share
+              them only with people you trust
             </Text>
             <Text style={styles.bulletPoint}>
               • We cannot recover lost room codes or messages, because we never
@@ -256,12 +261,13 @@ export default function TermsOfServiceScreen() {
               • We cannot recover expired messages under any circumstances
             </Text>
             <Text style={styles.bulletPoint}>
-              • You are responsible for saving important information before
-              expiration
+              • You are responsible for saving important information before it
+              expires, and other people in a room can save or export what you
+              send
             </Text>
             <Text style={styles.bulletPoint}>
-              • Expired rooms and all associated data are automatically cleaned
-              up by scheduled server processes
+              • Our database removes expired rooms and their contents
+              automatically, usually within a few minutes
             </Text>
           </View>
 
@@ -304,14 +310,15 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>10. Intellectual Property</Text>
             <Text style={styles.paragraph}>
-              All content, features, and functionality of Manonym are owned by
-              us and are protected by copyright, trademark, and other
-              intellectual property laws.
+              The Manonym name, logo and software belong to us or our licensors.
+              If we publish source code under an open-source licence, that
+              licence decides how you may use that code. It does not give you
+              rights to the Manonym name or logo.
             </Text>
             <Text style={styles.paragraph}>
-              You retain ownership of content you share through the service. By
-              sharing content, you grant us a license to store and transmit it
-              as necessary to provide the service.
+              You keep ownership of content you share through the service. By
+              sharing content, you allow us to store and send it, in encrypted
+              form, only as needed to run the service.
             </Text>
           </View>
 
@@ -398,10 +405,10 @@ export default function TermsOfServiceScreen() {
               • Suspend or terminate your access at any time for any reason
             </Text>
             <Text style={styles.bulletPoint}>
-              • Remove content that violates these terms
+              • Remove rooms that violate these terms
             </Text>
             <Text style={styles.bulletPoint}>
-              • Block specific devices or sessions
+              • Block connections that abuse the service
             </Text>
             <Text style={styles.bulletPoint}>
               • Report illegal activities to law enforcement
