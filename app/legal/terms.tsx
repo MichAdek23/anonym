@@ -198,10 +198,15 @@ export default function TermsOfServiceScreen() {
               • Stolen goods or fraudulent content
             </Text>
             <Text style={styles.paragraph}>
+              You can block people and report messages by holding a message in a
+              chat. We review reports and remove rooms that break these terms.
+            </Text>
+            <Text style={styles.paragraph}>
               Messages are end-to-end encrypted, so we cannot read or monitor
-              them. We will cooperate with law enforcement when legally
-              required, but we can only provide what we hold, which does not
-              include readable messages or room codes.
+              them unless someone reports a message to us. We will cooperate
+              with law enforcement when legally required, but we can only
+              provide what we hold, which does not include readable messages or
+              room codes.
             </Text>
           </View>
 

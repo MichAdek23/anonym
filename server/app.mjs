@@ -533,6 +533,43 @@ route('POST', '/links/:link/rooms', async ({ db, request, params }) => {
   return json(showRoom(room), 201);
 });
 
+/* ---------- Reports ---------- */
+
+const REASONS = [
+  'harassment',
+  'child_safety',
+  'sexual',
+  'violence',
+  'illegal',
+  'spam',
+];
+const KINDS = ['text', 'image', 'video', 'sticker'];
+const REPORT_DAYS = 30;
+
+/**
+ * Holds only what the person chose to send. Neither the reporter nor the writer is stored.
+ * To remove a reported room, delete the document with that `room` as `_id` from `rooms`.
+ */
+route('POST', '/reports', async ({ db, request }) => {
+  await limit(db, request, 'report', 20, 3600);
+  const input = await readJson(request);
+  const room = id(input.room, 'room');
+  if (!REASONS.includes(input.reason)) throw invalid('Choose a reason.');
+  if (!KINDS.includes(input.kind)) throw invalid('Invalid message type.');
+  if (typeof input.text !== 'string') throw invalid('Invalid message.');
+  if (!(await db.rooms.findOne({ _id: room, ...live() })))
+    throw notFound('Room');
+  await db.reports.insertOne({
+    room,
+    reason: input.reason,
+    kind: input.kind,
+    text: input.text.slice(0, 5000),
+    createdAt: new Date(),
+    expireAt: new Date(Date.now() + REPORT_DAYS * 24 * HOUR),
+  });
+  return json({ ok: true }, 201);
+});
+
 /* ---------- Waitlist ---------- */
 
 route('POST', '/waitlist', async ({ db, request }) => {

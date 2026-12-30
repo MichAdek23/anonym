@@ -73,6 +73,10 @@ The API tests need `MONGODB_URI`. They use a separate database and remove it aft
 npm run test:api
 ```
 
+## Handle reports
+
+People can report a message. Reports are in the `reports` collection for 30 days, with the message text, the reason and the room ID, but nothing about who sent or reported it. To remove a room, delete the document whose `_id` is that room ID from the `rooms` collection. The room closes for everyone at once.
+
 ## Put it online
 
 The website and server run together on Vercel; `vercel.json` has the settings.

@@ -16,7 +16,10 @@ interface FloatingNavbarProps {
   onDownloadPress: () => void;
 }
 
-export function FloatingNavbar({ visible, onDownloadPress }: FloatingNavbarProps) {
+export function FloatingNavbar({
+  visible,
+  onDownloadPress,
+}: FloatingNavbarProps) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 640;
   const router = useRouter();
@@ -51,12 +54,19 @@ export function FloatingNavbar({ visible, onDownloadPress }: FloatingNavbarProps
     >
       <View style={[styles.container, isTablet && styles.containerTablet]}>
         <View style={styles.navLeft}>
-          <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
+          <Image
+            source={require('@/assets/m.png')}
+            style={styles.navLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.navBrand}>Manonym</Text>
         </View>
         <View style={styles.navRight}>
           {isTablet && (
-            <TouchableOpacity onPress={() => router.push('/open')} style={styles.navTextLink}>
+            <TouchableOpacity
+              onPress={() => router.push('/open')}
+              style={styles.navTextLink}
+            >
               <Monitor size={15} color="#aaa" />
               <Text style={styles.navLinkText}>Use in Browser</Text>
             </TouchableOpacity>

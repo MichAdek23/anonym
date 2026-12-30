@@ -82,6 +82,15 @@ export async function markRead(id: string, count: number): Promise<void> {
   );
 }
 
+export async function changeRoom(
+  id: string,
+  changes: Partial<SavedRoom>,
+): Promise<void> {
+  await updateJson<SavedRoom[]>(ROOMS, [], (all) =>
+    all.map((room) => (room.id === id ? { ...room, ...changes } : room)),
+  );
+}
+
 /** Removes the key, the cached messages and the media of a room from this device. */
 export async function forgetRoom(id: string): Promise<void> {
   await updateJson<SavedRoom[]>(ROOMS, [], (all) =>

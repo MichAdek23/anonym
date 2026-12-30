@@ -344,6 +344,41 @@ test('bad input is refused', async () => {
   assert.equal(await status('GET', '/nowhere'), 404);
 });
 
+test('a report keeps only the message, the reason and the room', async () => {
+  const alice = person();
+  const room = await newRoom(alice);
+  const body = { room, reason: 'spam', kind: 'text', text: 'buy now' };
+  assert.equal((await call('POST', '/reports', { body })).status, 201);
+  const [saved] = await db.reports.find({ room }).toArray();
+  assert.deepEqual(Object.keys(saved).sort(), [
+    '_id',
+    'createdAt',
+    'expireAt',
+    'kind',
+    'reason',
+    'room',
+    'text',
+  ]);
+  for (const bad of [
+    { reason: 'x' },
+    { room: 'x' },
+    { text: 1 },
+    { kind: 'x' },
+  ])
+    assert.equal(
+      (await call('POST', '/reports', { body: { ...body, ...bad } })).status,
+      400,
+    );
+  assert.equal(
+    (await call('POST', '/reports', { body: { ...body, room: hex() } })).status,
+    404,
+  );
+
+  // Removing the room closes it for everyone at once.
+  await db.rooms.deleteOne({ _id: room });
+  assert.equal((await say(room, alice)).status, 404);
+});
+
 test('rate limits apply and store no address', async () => {
   const from = '203.0.113.77';
   const join = () =>

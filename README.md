@@ -12,6 +12,7 @@ the first version worked, but it had premium, it had ads, and it depended on a l
 - invite people with a code, a link or a QR code
 - share your own link and let people message you without you knowing who they are
 - send photos, videos, GIFs and stickers. on android you can even bring your whatsapp stickers
+- block someone or report a message, and nobody will know it was you
 - react, reply, and keep typing when your network is bad. it sends when you are back
 - export a chat as a picture, with the manonym watermark on it like tiktok does
 - no screenshots inside the android and iphone apps. browsers do not let me block that one, so on the website it is not possible

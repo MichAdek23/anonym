@@ -26,6 +26,7 @@ import {
   openConversation,
   setLinkActive,
 } from '@/lib/rooms';
+import { getBlockedChats } from '@/lib/safety';
 import { colors } from '@/lib/theme';
 import { Toast } from '@/lib/toast';
 import { SavedLink } from '@/types/chat';
@@ -41,7 +42,11 @@ interface InboxLink {
 }
 
 async function loadInbox(): Promise<InboxLink[]> {
-  const [links, saved] = await Promise.all([getLinks(), getRooms()]);
+  const [links, saved, blocked] = await Promise.all([
+    getLinks(),
+    getRooms(),
+    getBlockedChats(),
+  ]);
   const read = new Map(saved.map((room) => [room.id, room.readCount]));
   return Promise.all(
     links.map(async (link) => {
@@ -50,7 +55,7 @@ async function loadInbox(): Promise<InboxLink[]> {
         link,
         // A chat someone opened without writing anything is not worth showing yet.
         conversations: rooms
-          .filter((room) => room.count > 0)
+          .filter((room) => room.count > 0 && !blocked.has(room.id))
           .map((room) => ({
             room,
             unread: Math.max(0, room.count - (read.get(room.id) ?? 0)),

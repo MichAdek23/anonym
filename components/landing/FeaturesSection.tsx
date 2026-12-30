@@ -1,38 +1,58 @@
-import { View, Text, StyleSheet, useWindowDimensions, Platform, Animated } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  useWindowDimensions,
+  Platform,
+  Animated,
+} from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { UserX, Clock, EyeOff, Lock, Zap, Smartphone } from 'lucide-react-native';
+import {
+  UserX,
+  Clock,
+  EyeOff,
+  Lock,
+  Zap,
+  Smartphone,
+} from 'lucide-react-native';
 import { AnimatedSpiral } from './AnimatedSpiral';
 
 const FEATURES = [
   {
     icon: UserX,
     title: 'Zero Identity',
-    description: 'No email, phone, or sign-up needed. Start chatting instantly with complete anonymity.',
+    description:
+      'No email, phone, or sign-up needed. Start chatting instantly with complete anonymity.',
   },
   {
     icon: Clock,
     title: 'Self-Destructing',
-    description: 'Set your timer. Messages vanish automatically, leaving no digital trace behind.',
+    description:
+      'Set your timer. Messages vanish automatically, leaving no digital trace behind.',
   },
   {
     icon: EyeOff,
     title: 'Screenshot Blocking',
-    description: 'Built-in screen capture protection prevents others from saving your conversations.',
+    description:
+      'Built-in screen capture protection prevents others from saving your conversations.',
   },
   {
     icon: Lock,
     title: 'End-to-End Private',
-    description: 'Your messages stay between you and your chat partners. We never see your content.',
+    description:
+      'Your messages stay between you and your chat partners. We never see your content.',
   },
   {
     icon: Zap,
     title: 'Real-Time Sync',
-    description: 'Instant message delivery with live updates. Fast, reliable, and always connected.',
+    description:
+      'Instant message delivery with live updates. Fast, reliable, and always connected.',
   },
   {
     icon: Smartphone,
     title: 'Cross-Platform',
-    description: 'Works on iOS, Android, and web. Same privacy experience on every device.',
+    description:
+      'Works on iOS, Android, and web. Same privacy experience on every device.',
   },
 ];
 
@@ -52,7 +72,7 @@ function useInView(threshold = 0.15, settleMs = 800) {
           setSettled(false);
         }
       },
-      { threshold }
+      { threshold },
     );
     observer.observe(ref.current as unknown as Element);
     return () => observer.disconnect();
@@ -90,8 +110,10 @@ export function FeaturesSection() {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const inside =
-        e.clientY >= rect.top && e.clientY <= rect.bottom &&
-        e.clientX >= rect.left && e.clientX <= rect.right;
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom &&
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right;
 
       if (!inside) {
         Animated.timing(glowOpacity, {
@@ -139,7 +161,10 @@ export function FeaturesSection() {
   }, []);
 
   return (
-    <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
+    <View
+      ref={sectionRef}
+      style={[styles.container, isDesktop && styles.containerDesktop]}
+    >
       <AnimatedSpiral
         size={600}
         opacity={0.25}
@@ -166,10 +191,7 @@ export function FeaturesSection() {
           styles.sectionGlow,
           {
             opacity: glowOpacity,
-            transform: [
-              { translateX: glowX },
-              { translateY: glowY },
-            ],
+            transform: [{ translateX: glowX }, { translateY: glowY }],
           },
         ]}
       />
@@ -183,9 +205,10 @@ export function FeaturesSection() {
               opacity: visible ? 1 : 0,
               transform: [{ translateY: visible ? 0 : 30 }],
             },
-            Platform.OS === 'web' && ({
-              transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
-            } as any),
+            Platform.OS === 'web' &&
+              ({
+                transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
+              } as any),
           ]}
         >
           Built for Privacy
@@ -197,9 +220,11 @@ export function FeaturesSection() {
               opacity: visible ? 1 : 0,
               transform: [{ translateY: visible ? 0 : 30 }],
             },
-            Platform.OS === 'web' && ({
-              transition: 'opacity 0.6s ease-out 0.1s, transform 0.6s ease-out 0.1s',
-            } as any),
+            Platform.OS === 'web' &&
+              ({
+                transition:
+                  'opacity 0.6s ease-out 0.1s, transform 0.6s ease-out 0.1s',
+              } as any),
           ]}
         >
           Every feature designed to keep your conversations truly private
@@ -211,7 +236,8 @@ export function FeaturesSection() {
             const isHovered = hoveredIndex === index;
             const delay = 0.15 + index * 0.08;
             const entranceTransition = `opacity 0.5s ease-out ${delay}s, transform 0.5s ease-out ${delay}s, border-color 0.3s ease, background-color 0.3s ease`;
-            const hoverTransition = 'transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease';
+            const hoverTransition =
+              'transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease';
             return (
               <View
                 key={index}
@@ -228,28 +254,36 @@ export function FeaturesSection() {
                       { translateY: visible ? (isHovered ? -6 : 0) : 30 },
                       { scale: isHovered ? 1.02 : 1 },
                     ],
-                    borderColor: isHovered ? 'rgba(76, 175, 80, 0.3)' : '#1a1a1a',
+                    borderColor: isHovered
+                      ? 'rgba(76, 175, 80, 0.3)'
+                      : '#1a1a1a',
                     backgroundColor: isHovered ? '#151515' : '#111',
                   },
-                  Platform.OS === 'web' && ({
-                    transition: settled ? hoverTransition : entranceTransition,
-                    cursor: 'default',
-                  } as any),
+                  Platform.OS === 'web' &&
+                    ({
+                      transition: settled
+                        ? hoverTransition
+                        : entranceTransition,
+                      cursor: 'default',
+                    } as any),
                 ]}
               >
                 <View
                   style={[
                     styles.iconContainer,
                     isHovered && styles.iconContainerHovered,
-                    Platform.OS === 'web' && ({
-                      transition: 'background-color 0.3s ease',
-                    } as any),
+                    Platform.OS === 'web' &&
+                      ({
+                        transition: 'background-color 0.3s ease',
+                      } as any),
                   ]}
                 >
                   <IconComponent size={24} color="#4CAF50" />
                 </View>
                 <Text style={styles.cardTitle}>{feature.title}</Text>
-                <Text style={styles.cardDescription}>{feature.description}</Text>
+                <Text style={styles.cardDescription}>
+                  {feature.description}
+                </Text>
               </View>
             );
           })}

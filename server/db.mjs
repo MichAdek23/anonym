@@ -15,7 +15,15 @@ async function connect() {
   const db = client.db(process.env.MONGODB_DB || 'manonym');
 
   // Self-destruction: MongoDB removes each document once its own `expireAt` passes.
-  const expiring = ['rooms', 'messages', 'files', 'chunks', 'links', 'limits'];
+  const expiring = [
+    'rooms',
+    'messages',
+    'files',
+    'chunks',
+    'links',
+    'limits',
+    'reports',
+  ];
   await Promise.all([
     ...expiring.map((name) =>
       db
@@ -36,6 +44,7 @@ async function connect() {
     chunks: db.collection('chunks'),
     links: db.collection('links'),
     limits: db.collection('limits'),
+    reports: db.collection('reports'),
     waitlist: db.collection('waitlist'),
   };
 }

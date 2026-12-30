@@ -265,7 +265,24 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>10. Waitlist Data</Text>
+            <Text style={styles.sectionTitle}>10. Blocking and Reporting</Text>
+            <Text style={styles.bulletPoint}>
+              • Blocking happens only on your device. Neither we nor the other
+              person is told
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • A report sends us the text of the message you chose, your reason
+              and the room’s ID. It does not say who reported it or who wrote
+              it, and pictures and videos are not included
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • We use reports to remove rooms that break our Terms, and delete
+              them after 30 days
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>11. Waitlist Data</Text>
             <Text style={styles.paragraph}>
               If you sign up for our waitlist:
             </Text>
@@ -285,7 +302,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>11. Your Choices</Text>
+            <Text style={styles.sectionTitle}>12. Your Choices</Text>
             <Text style={styles.bulletPoint}>
               • Erase all Manonym data from your device in Settings
             </Text>
@@ -305,7 +322,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>12. Device Permissions</Text>
+            <Text style={styles.sectionTitle}>13. Device Permissions</Text>
             <Text style={styles.paragraph}>
               Manonym may request the following device permissions:
             </Text>
@@ -327,7 +344,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>13. Children's Privacy</Text>
+            <Text style={styles.sectionTitle}>14. Children's Privacy</Text>
             <Text style={styles.paragraph}>
               Our service is not intended for users under 13 years of age. We do
               not knowingly collect information from children. Since we don't
@@ -337,7 +354,7 @@ export default function PrivacyPolicyScreen() {
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
-              14. International Data Transfers
+              15. International Data Transfers
             </Text>
             <Text style={styles.paragraph}>
               Our server and database providers may process the encrypted data
@@ -346,7 +363,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>15. Changes to This Policy</Text>
+            <Text style={styles.sectionTitle}>16. Changes to This Policy</Text>
             <Text style={styles.paragraph}>
               We may update this Privacy Policy from time to time. We will
               notify you of any changes by posting the new policy in the app.
@@ -355,7 +372,7 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>16. Contact Us</Text>
+            <Text style={styles.sectionTitle}>17. Contact Us</Text>
             <Text style={styles.paragraph}>
               If you have questions about this Privacy Policy, please understand
               that we cannot respond to individual inquiries as we have no way

@@ -56,6 +56,8 @@ export interface SavedRoom {
   isLinkOwner?: boolean;
   expiresAt: string;
   /** Messages already seen, compared with the room's total to count unread ones. */
+  /** People in a group room this device doesn't want to see. */
+  blocked?: string[];
   readCount: number;
 }
 

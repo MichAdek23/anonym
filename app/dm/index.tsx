@@ -5,10 +5,12 @@ import { Clock, EyeOff, MessageSquare } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
+import { TermsNote } from '@/components/ui/TermsNote';
 import { useInviteCode } from '@/hooks/useInviteCode';
 import { ApiError, errorMessage } from '@/lib/api';
 import { formatTimeLeft } from '@/lib/dateUtils';
 import { OpenedLink, openLink, startConversation } from '@/lib/rooms';
+import { acceptTerms } from '@/lib/safety';
 import { colors } from '@/lib/theme';
 
 export default function DmLinkScreen() {
@@ -97,6 +99,7 @@ export default function DmLinkScreen() {
     setStarting(true);
     setError(null);
     try {
+      await acceptTerms();
       const room = await startConversation(link);
       router.replace(`/chat/${room.id}`);
     } catch (e) {
@@ -138,6 +141,7 @@ export default function DmLinkScreen() {
           loading={starting}
           style={styles.button}
         />
+        <TermsNote />
       </View>
     </SafeAreaView>
   );

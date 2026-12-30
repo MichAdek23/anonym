@@ -105,7 +105,10 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
     <LinearGradient
       colors={['#0a0a0a', '#0d1a0d', '#0a0a0a']}
       locations={[0, 0.5, 1]}
-      style={[styles.outer, Platform.OS === 'web' ? { height: height } : { minHeight: height }]}
+      style={[
+        styles.outer,
+        Platform.OS === 'web' ? { height: height } : { minHeight: height },
+      ]}
     >
       <AnimatedSpiral
         size={700}
@@ -143,14 +146,26 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
         <View style={styles.glow} />
       </Animated.View>
 
-      <View style={[styles.navbar, { maxWidth: 1200, alignSelf: 'center' as const, width: '100%' }]}>
+      <View
+        style={[
+          styles.navbar,
+          { maxWidth: 1200, alignSelf: 'center' as const, width: '100%' },
+        ]}
+      >
         <View style={styles.navLeft}>
-          <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
+          <Image
+            source={require('@/assets/m.png')}
+            style={styles.navLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.navBrand}>Manonym</Text>
         </View>
         <View style={styles.navRight}>
           {isTablet && (
-            <TouchableOpacity onPress={() => router.push('/open')} style={styles.navTextLink}>
+            <TouchableOpacity
+              onPress={() => router.push('/open')}
+              style={styles.navTextLink}
+            >
               <Monitor size={16} color="#aaa" />
               <Text style={styles.navLinkText}>Use in Browser</Text>
             </TouchableOpacity>
@@ -181,8 +196,15 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
           Private conversations.{'\n'}Zero footprint.
         </Animated.Text>
 
-        <Animated.Text style={[styles.subtitle, isDesktop && styles.subtitleDesktop, animatedStyle(2)]}>
-          Experience truly anonymous messaging. No accounts, no tracking, no trace. Your conversations disappear on your terms.
+        <Animated.Text
+          style={[
+            styles.subtitle,
+            isDesktop && styles.subtitleDesktop,
+            animatedStyle(2),
+          ]}
+        >
+          Experience truly anonymous messaging. No accounts, no tracking, no
+          trace. Your conversations disappear on your terms.
         </Animated.Text>
 
         <Animated.View style={[styles.ctaContainer, animatedStyle(3)]}>
@@ -205,7 +227,10 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
           </View>
 
           {!isTablet && (
-            <TouchableOpacity onPress={() => router.push('/open')} style={styles.browserLink}>
+            <TouchableOpacity
+              onPress={() => router.push('/open')}
+              style={styles.browserLink}
+            >
               <Monitor size={14} color="#888" />
               <Text style={styles.browserLinkText}>Or use in browser</Text>
             </TouchableOpacity>

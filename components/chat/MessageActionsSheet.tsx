@@ -1,7 +1,9 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
+  Ban,
   Copy,
+  Flag,
   ImageDown,
   ListChecks,
   Sticker,
@@ -30,6 +32,8 @@ interface MessageActionsSheetProps {
   onShareImage: (message: Message) => void;
   onSelect: (message: Message) => void;
   onKeepSticker: (message: Message) => void;
+  onBlock: (message: Message) => void;
+  onReport: (message: Message) => void;
 }
 
 export function MessageActionsSheet({
@@ -44,6 +48,8 @@ export function MessageActionsSheet({
   onShareImage,
   onSelect,
   onKeepSticker,
+  onBlock,
+  onReport,
 }: MessageActionsSheetProps) {
   // Keeps the last message on screen while the sheet animates out.
   const [shown, setShown] = useState<Message | null>(message);
@@ -115,7 +121,7 @@ export function MessageActionsSheet({
           }}
         />
       ) : (
-        <>
+        <ScrollView style={styles.menu}>
           <View style={styles.preview}>
             {shown.media?.kind === 'image' && (
               <MediaThumb media={shown.media} style={styles.thumb} />
@@ -166,7 +172,23 @@ export function MessageActionsSheet({
             label="Select messages"
             onPress={run(() => onSelect(shown))}
           />
-        </>
+          {shown.senderId !== senderId && (
+            <>
+              <Action
+                icon={<Ban size={20} color={colors.danger} />}
+                label="Block this person"
+                danger
+                onPress={run(() => onBlock(shown))}
+              />
+              <Action
+                icon={<Flag size={20} color={colors.danger} />}
+                label="Report"
+                danger
+                onPress={run(() => onReport(shown))}
+              />
+            </>
+          )}
+        </ScrollView>
       )}
     </BottomSheet>
   );
@@ -175,10 +197,12 @@ export function MessageActionsSheet({
 function Action({
   icon,
   label,
+  danger,
   onPress,
 }: {
   icon: ReactNode;
   label: string;
+  danger?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -191,12 +215,13 @@ function Action({
       accessibilityRole="button"
     >
       {icon}
-      <Text style={styles.actionLabel}>{label}</Text>
+      <Text style={[styles.actionLabel, danger && styles.danger]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  menu: { flexGrow: 0, flexShrink: 1 },
   quickRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -245,5 +270,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
   },
   actionActive: { backgroundColor: colors.surfaceRaised },
+  danger: { color: colors.danger },
   actionLabel: { flex: 1, color: colors.text, fontSize: 16 },
 });

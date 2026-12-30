@@ -33,11 +33,16 @@ export function LandingFooter() {
         <View style={[styles.content, isDesktop && styles.contentDesktop]}>
           <View style={styles.brandSection}>
             <View style={styles.brandRow}>
-              <Image source={require('@/assets/m.png')} style={styles.logo} resizeMode="contain" />
+              <Image
+                source={require('@/assets/m.png')}
+                style={styles.logo}
+                resizeMode="contain"
+              />
               <Text style={styles.brandName}>Manonym</Text>
             </View>
             <Text style={styles.brandDescription}>
-              Anonymous messaging platform.{'\n'}No accounts. No tracking. Just pure, private communication.
+              Anonymous messaging platform.{'\n'}No accounts. No tracking. Just
+              pure, private communication.
             </Text>
           </View>
 

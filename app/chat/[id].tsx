@@ -34,6 +34,7 @@ import {
 } from '@/components/chat/ExpressionSheet';
 import { MessageActionsSheet } from '@/components/chat/MessageActionsSheet';
 import { MessageRow } from '@/components/chat/MessageRow';
+import { SafetyRequest, SafetySheet } from '@/components/chat/SafetySheet';
 import { ShareImageSheet } from '@/components/chat/ShareImageSheet';
 import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
@@ -53,6 +54,7 @@ import { formatCode } from '@/lib/crypto';
 import { formatDayLabel, formatTimeLeft, isSameDay } from '@/lib/dateUtils';
 import { MediaSelection, openMedia, pickFromSystem } from '@/lib/media';
 import { forgetRoom } from '@/lib/rooms';
+import { blockChat, setBlocked, withoutBlocked } from '@/lib/safety';
 import { addSticker } from '@/lib/stickers';
 import { colors, DESKTOP_BREAKPOINT } from '@/lib/theme';
 import { Toast } from '@/lib/toast';
@@ -60,6 +62,7 @@ import { Message } from '@/types/chat';
 
 const MAX_WIDTH = 860;
 const GROUP_WITHIN_MS = 5 * 60 * 1000;
+const NOBODY: string[] = [];
 const NEAR_BOTTOM = 90;
 const MAX_EXPORT = 30;
 const isWeb = Platform.OS === 'web';
@@ -78,7 +81,13 @@ export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const chat = useChatRoom(id);
-  const { room, messages, senderId, status } = chat;
+  const { room, senderId, status } = chat;
+  const [blocked, setBlockedHere] = useState<string[] | null>(null);
+  const hidden = blocked ?? room?.blocked ?? NOBODY;
+  const messages = useMemo(
+    () => withoutBlocked(chat.messages, hidden),
+    [chat.messages, hidden],
+  );
   const now = useNow();
 
   const goHome = useCallback(
@@ -126,6 +135,11 @@ export default function ChatScreen() {
         messages={messages}
         senderId={senderId}
         timeLeft={timeLeft!}
+        blocked={hidden}
+        onBlockedChange={(people) => {
+          setBlockedHere(people);
+          setBlocked(room, people);
+        }}
         onBack={goHome}
       />
     </RoomAccessContext.Provider>
@@ -138,6 +152,8 @@ interface ChatRoomViewProps {
   messages: Message[];
   senderId: string;
   timeLeft: string;
+  blocked: string[];
+  onBlockedChange: (people: string[]) => void;
   onBack: () => void;
 }
 
@@ -147,6 +163,8 @@ function ChatRoomView({
   messages,
   senderId,
   timeLeft,
+  blocked,
+  onBlockedChange,
   onBack,
 }: ChatRoomViewProps) {
   const insets = useSafeAreaInsets();
@@ -167,6 +185,7 @@ function ChatRoomView({
     message: Message;
     emojis: boolean;
   } | null>(null);
+  const [safety, setSafety] = useState<SafetyRequest | null>(null);
   const [exporting, setExporting] = useState<Message[] | null>(null);
   /** Ids chosen for export, or null when not choosing. */
   const [selection, setSelection] = useState<string[] | null>(null);
@@ -402,6 +421,31 @@ function ChatRoomView({
     ? (chat.byId.get(actions.message.id) ?? null)
     : null;
 
+  const quoted = (messageId: string) => {
+    const message = chat.byId.get(messageId);
+    return message && !blocked.includes(message.senderId) ? message : undefined;
+  };
+
+  const askSafety = (type: SafetyRequest['type']) => (message: Message) =>
+    afterSheetCloses(() =>
+      setSafety({
+        type,
+        message,
+        name: identities.get(message.senderId)?.name ?? 'this person',
+      }),
+    );
+
+  const block = async (message: Message) => {
+    if (isGroup) {
+      setReplyingTo(null);
+      onBlockedChange([...blocked, message.senderId]);
+      return;
+    }
+    await blockChat(room);
+    Toast.quick('Blocked', 'The chat is gone from this device.');
+    onBack();
+  };
+
   const renderItem = ({ item, index }: { item: Message; index: number }) => {
     const previous = messages[index - 1];
     const next = messages[index + 1];
@@ -415,7 +459,7 @@ function ChatRoomView({
         )}
         <MessageRow
           message={item}
-          replyTo={item.replyToId ? chat.byId.get(item.replyToId) : undefined}
+          replyTo={item.replyToId ? quoted(item.replyToId) : undefined}
           senderId={senderId}
           identity={identities.get(item.senderId)}
           isFirst={startsGroup(item, previous)}
@@ -535,6 +579,25 @@ function ChatRoomView({
           <Text style={styles.offlineText}>
             Reconnecting… Messages you send will go out when you’re back.
           </Text>
+        </View>
+      )}
+
+      {isGroup && blocked.length > 0 && (
+        <View style={styles.blocked}>
+          <Text style={styles.blockedText}>
+            {blocked.length === 1
+              ? '1 person blocked'
+              : `${blocked.length} people blocked`}
+          </Text>
+          <Pressable
+            onPress={() => onBlockedChange([])}
+            hitSlop={12}
+            accessibilityRole="button"
+          >
+            <Text style={styles.unblock}>
+              {blocked.length === 1 ? 'Unblock' : 'Unblock all'}
+            </Text>
+          </Pressable>
         </View>
       )}
 
@@ -706,6 +769,15 @@ function ChatRoomView({
         }
         onSelect={(message) => setSelection([message.id])}
         onKeepSticker={keepSticker}
+        onBlock={askSafety('block')}
+        onReport={askSafety('report')}
+      />
+      <SafetySheet
+        room={room}
+        request={safety}
+        onClose={() => setSafety(null)}
+        onBlock={block}
+        onReported={() => Toast.quick('Report sent', 'Thank you.')}
       />
       <ShareImageSheet
         messages={exporting}
@@ -822,6 +894,15 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 6,
   },
+  blocked: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 8,
+    backgroundColor: colors.surface,
+  },
+  blockedText: { color: colors.textMuted, fontSize: 14 },
+  unblock: { color: colors.primary, fontSize: 14, fontWeight: '600' },
   exportBar: { paddingHorizontal: 14, paddingTop: 10 },
   hidden: { display: 'none' },
   day: { alignItems: 'center', marginVertical: 14 },

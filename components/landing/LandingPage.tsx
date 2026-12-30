@@ -1,5 +1,11 @@
 import { useState, useCallback } from 'react';
-import { ScrollView, StyleSheet, NativeSyntheticEvent, NativeScrollEvent, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  View,
+} from 'react-native';
 import { HeroSection } from './HeroSection';
 import { FeaturesSection } from './FeaturesSection';
 import { StepsSection } from './StepsSection';
@@ -15,10 +21,13 @@ export function LandingPage() {
 
   const openWaitlist = useCallback(() => setWaitlistVisible(true), []);
 
-  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    setShowFloatingNav(offsetY > SCROLL_THRESHOLD);
-  }, []);
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offsetY = event.nativeEvent.contentOffset.y;
+      setShowFloatingNav(offsetY > SCROLL_THRESHOLD);
+    },
+    [],
+  );
 
   return (
     <View style={styles.container}>
@@ -33,8 +42,14 @@ export function LandingPage() {
         <StepsSection onDownloadPress={openWaitlist} />
         <LandingFooter />
       </ScrollView>
-      <FloatingNavbar visible={showFloatingNav} onDownloadPress={openWaitlist} />
-      <WaitlistModal visible={waitlistVisible} onClose={() => setWaitlistVisible(false)} />
+      <FloatingNavbar
+        visible={showFloatingNav}
+        onDownloadPress={openWaitlist}
+      />
+      <WaitlistModal
+        visible={waitlistVisible}
+        onClose={() => setWaitlistVisible(false)}
+      />
     </View>
   );
 }

@@ -16,17 +16,20 @@ const STEPS = [
   {
     number: '01',
     title: 'Create a Room',
-    description: 'Set up an anonymous chat room in seconds. Choose how long your messages last.',
+    description:
+      'Set up an anonymous chat room in seconds. Choose how long your messages last.',
   },
   {
     number: '02',
     title: 'Share the Code',
-    description: 'Send the room code or invite link to anyone you want to invite.',
+    description:
+      'Send the room code or invite link to anyone you want to invite.',
   },
   {
     number: '03',
     title: 'Chat Freely',
-    description: 'Talk without identity or tracking. Messages expire automatically.',
+    description:
+      'Talk without identity or tracking. Messages expire automatically.',
   },
 ];
 
@@ -46,7 +49,7 @@ function useInView(threshold = 0.15, settleMs = 800) {
           setSettled(false);
         }
       },
-      { threshold }
+      { threshold },
     );
     observer.observe(ref.current as unknown as Element);
     return () => observer.disconnect();
@@ -87,8 +90,10 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const inside =
-        e.clientY >= rect.top && e.clientY <= rect.bottom &&
-        e.clientX >= rect.left && e.clientX <= rect.right;
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom &&
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right;
 
       if (!inside) {
         Animated.timing(glowOpacity, {
@@ -136,7 +141,10 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
   }, []);
 
   return (
-    <View ref={sectionRef} style={[styles.container, isDesktop && styles.containerDesktop]}>
+    <View
+      ref={sectionRef}
+      style={[styles.container, isDesktop && styles.containerDesktop]}
+    >
       <AnimatedSpiral
         size={550}
         opacity={0.25}
@@ -163,10 +171,7 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
           styles.sectionGlow,
           {
             opacity: glowOpacity,
-            transform: [
-              { translateX: glowX },
-              { translateY: glowY },
-            ],
+            transform: [{ translateX: glowX }, { translateY: glowY }],
           },
         ]}
       />
@@ -179,9 +184,10 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
               opacity: visible ? 1 : 0,
               transform: [{ translateY: visible ? 0 : 30 }],
             },
-            Platform.OS === 'web' && ({
-              transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
-            } as any),
+            Platform.OS === 'web' &&
+              ({
+                transition: 'opacity 0.6s ease-out, transform 0.6s ease-out',
+              } as any),
           ]}
         >
           How It Works
@@ -193,9 +199,11 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
               opacity: visible ? 1 : 0,
               transform: [{ translateY: visible ? 0 : 30 }],
             },
-            Platform.OS === 'web' && ({
-              transition: 'opacity 0.6s ease-out 0.1s, transform 0.6s ease-out 0.1s',
-            } as any),
+            Platform.OS === 'web' &&
+              ({
+                transition:
+                  'opacity 0.6s ease-out 0.1s, transform 0.6s ease-out 0.1s',
+              } as any),
           ]}
         >
           Start a private conversation in three simple steps
@@ -206,7 +214,8 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
             const isHovered = hoveredIndex === index;
             const delay = 0.15 + index * 0.12;
             const entranceTransition = `opacity 0.5s ease-out ${delay}s, transform 0.5s ease-out ${delay}s, border-color 0.3s ease, background-color 0.3s ease`;
-            const hoverTransition = 'transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease';
+            const hoverTransition =
+              'transform 0.3s ease-out, border-color 0.3s ease, background-color 0.3s ease';
             return (
               <View
                 key={index}
@@ -223,22 +232,28 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
                       { translateY: visible ? (isHovered ? -6 : 0) : 30 },
                       { scale: isHovered ? 1.02 : 1 },
                     ],
-                    borderColor: isHovered ? 'rgba(76, 175, 80, 0.3)' : '#1a1a1a',
+                    borderColor: isHovered
+                      ? 'rgba(76, 175, 80, 0.3)'
+                      : '#1a1a1a',
                     backgroundColor: isHovered ? '#151515' : '#111',
                   },
-                  Platform.OS === 'web' && ({
-                    transition: settled ? hoverTransition : entranceTransition,
-                    cursor: 'default',
-                  } as any),
+                  Platform.OS === 'web' &&
+                    ({
+                      transition: settled
+                        ? hoverTransition
+                        : entranceTransition,
+                      cursor: 'default',
+                    } as any),
                 ]}
               >
                 <Text
                   style={[
                     styles.stepNumber,
                     isHovered && { color: '#66BB6A' },
-                    Platform.OS === 'web' && ({
-                      transition: 'color 0.3s ease',
-                    } as any),
+                    Platform.OS === 'web' &&
+                      ({
+                        transition: 'color 0.3s ease',
+                      } as any),
                   ]}
                 >
                   {step.number}
@@ -256,11 +271,12 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
               opacity: visible ? 1 : 0,
               transform: [{ translateY: visible ? 0 : 30 }],
             },
-            Platform.OS === 'web' && ({
-              transition: settled
-                ? 'none'
-                : 'opacity 0.6s ease-out 0.6s, transform 0.6s ease-out 0.6s',
-            } as any),
+            Platform.OS === 'web' &&
+              ({
+                transition: settled
+                  ? 'none'
+                  : 'opacity 0.6s ease-out 0.6s, transform 0.6s ease-out 0.6s',
+              } as any),
           ]}
         >
           <LinearGradient
@@ -270,13 +286,21 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
             end={{ x: 1, y: 1 }}
           >
             <View style={styles.ctaBannerContent}>
-              <Text style={[styles.ctaTitle, isDesktop && styles.ctaTitleDesktop]}>
+              <Text
+                style={[styles.ctaTitle, isDesktop && styles.ctaTitleDesktop]}
+              >
                 Ready to chat without a trace?
               </Text>
               <Text style={styles.ctaSubtitle}>
-                Download Manonym and start your first anonymous conversation in under 30 seconds.
+                Download Manonym and start your first anonymous conversation in
+                under 30 seconds.
               </Text>
-              <View style={[styles.ctaButtons, !isTablet && styles.ctaButtonsMobile]}>
+              <View
+                style={[
+                  styles.ctaButtons,
+                  !isTablet && styles.ctaButtonsMobile,
+                ]}
+              >
                 <TouchableOpacity
                   style={styles.ctaPrimary}
                   onPress={onDownloadPress}

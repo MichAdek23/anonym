@@ -48,7 +48,10 @@ export function AnimatedSpiral({
   turns = 6,
 }: AnimatedSpiralProps) {
   const containerRef = useRef<View>(null);
-  const spiralPath = useMemo(() => generateSpiralPath(size, turns), [size, turns]);
+  const spiralPath = useMemo(
+    () => generateSpiralPath(size, turns),
+    [size, turns],
+  );
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -98,7 +101,10 @@ export function AnimatedSpiral({
     if (!attachSpiral()) {
       const t1 = setTimeout(attachSpiral, 50);
       const t2 = setTimeout(attachSpiral, 200);
-      return () => { clearTimeout(t1); clearTimeout(t2); };
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
     }
   }, [size, spiralPath, color, strokeWidth, duration, direction]);
 
@@ -117,11 +123,7 @@ export function AnimatedSpiral({
 
   if (Platform.OS === 'web') {
     return (
-      <View
-        ref={containerRef}
-        style={positionStyle}
-        pointerEvents="none"
-      />
+      <View ref={containerRef} style={positionStyle} pointerEvents="none" />
     );
   }
 
@@ -129,11 +131,7 @@ export function AnimatedSpiral({
   const Path = require('react-native-svg').Path;
 
   return (
-    <View
-      ref={containerRef}
-      style={positionStyle}
-      pointerEvents="none"
-    >
+    <View ref={containerRef} style={positionStyle} pointerEvents="none">
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <Path
           d={spiralPath}

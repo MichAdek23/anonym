@@ -25,10 +25,12 @@ import { Button } from '@/components/ui/Button';
 import { CodeInput } from '@/components/ui/CodeInput';
 import { KeyboardScrollView } from '@/components/ui/Keyboard';
 import { HoursPicker } from '@/components/ui/HoursPicker';
+import { TermsNote } from '@/components/ui/TermsNote';
 import { ApiError, errorMessage } from '@/lib/api';
 import { dmUrl } from '@/lib/config';
 import { CODE_LENGTH, readCode } from '@/lib/crypto';
 import { createLink, createRoom, joinRoom } from '@/lib/rooms';
+import { acceptTerms } from '@/lib/safety';
 import { colors } from '@/lib/theme';
 import { SavedLink } from '@/types/chat';
 
@@ -60,6 +62,7 @@ export function HomeScreen() {
             <Text style={styles.tagline}>
               Private rooms with no accounts. Everything disappears on its own.
             </Text>
+            <TermsNote />
           </View>
           <RoomList />
           <CreateCard />
@@ -131,6 +134,7 @@ function CreateCard() {
     setBusy(true);
     setError(null);
     try {
+      await acceptTerms();
       const room = await createRoom(hours);
       router.push(`/chat/${room.id}`);
     } catch (e) {
@@ -184,6 +188,7 @@ function JoinCard() {
     setBusy(true);
     setError(null);
     try {
+      await acceptTerms();
       const room = await joinRoom(code);
       setText('');
       router.push(`/chat/${room.id}`);
@@ -240,6 +245,7 @@ function DmLinkCard() {
     setBusy(true);
     setError(null);
     try {
+      await acceptTerms();
       setLink(await createLink(name.trim(), hours));
     } catch (e) {
       setError(errorMessage(e));
