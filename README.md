@@ -1,99 +1,59 @@
 # Manonym
 
-**Private conversations. Zero footprint.**
+so here is the story.
 
-Manonym is an anonymous chat app for Android, iPhone and the web. People open a room, share its code and talk. There are no accounts, and everything in a room is deleted when its time runs out. It is free, with no ads, analytics or trackers.
+i wanted a place where people can just talk. no sign up, no phone number, no email, nobody asking who you are. you open a room, you share the code, you talk, and when the time is up everything is gone. that is the whole idea.
 
-## What it does
+the first version worked, but it had premium, it had ads, and it depended on a lot of other platforms. for an app about privacy that did not sit right with me. so i scrapped all of that and rebuilt it properly. no premium, no freemium, no ads. everything is free and open.
 
-- **Rooms** that delete themselves after 1 to 72 hours, joined by code, link or QR code
-- **Personal links** that let strangers start a private conversation with you
-- **End-to-end encryption** of messages, reactions, photos and videos
-- **Photos and videos** with a gallery picker, camera, cropping and captions
-- **Stickers and GIFs** from your own pictures, from chats and, on Android, from your WhatsApp stickers folder
-- **Reactions, replies, copy, retry** and sending while offline
-- **Export as an image**, with a watermark, for one message or many
-- **No screenshots** in the Android and iPhone apps (browsers don't let websites block them)
+## what you can do with it
 
-## How the privacy works
+- open a room for 1 hour or up to 3 days, and after that it deletes itself
+- invite people with a code, a link or a QR code
+- share your own link and let people message you without you knowing who they are
+- send photos, videos, GIFs and stickers. on android you can even bring your whatsapp stickers
+- react, reply, and keep typing when your network is bad. it sends when you are back
+- export a chat as a picture, with the manonym watermark on it like tiktok does
+- no screenshots inside the android and iphone apps. browsers do not let me block that one, so on the website it is not possible
 
-The room code is the only key.
+## how is it private
 
-1. The device turns the code into a room ID and an encryption key. The server sees only the ID.
-2. Messages and files are encrypted on the device (XChaCha20-Poly1305) before they are sent.
-3. Invite links carry the code after `#`, a part of an address that browsers never send to a server.
-4. Each device has a different anonymous ID in every room.
-5. MongoDB deletes each document when it expires.
+the room code is the key. your phone uses it to lock every message, photo and video before they leave, and the code itself never reaches the server. so even me, i cannot read your chats.
 
-The server can still see when messages are sent, their approximate size and which anonymous member sent them. Anyone who has a room's code can read that room. The encryption has not been audited by an outside expert.
+two honest things though. anybody who has the code can read the room, so share it with people you trust. and no security expert has audited it yet, so if you are one, please look.
 
-## Project layout
+## what it is built with
 
-| Folder | Contents |
-| --- | --- |
-| `app/` | Screens (Expo Router) |
-| `components/` | Interface parts; the chat is in `components/chat/` |
-| `hooks/` | Live room data, media loading, timers |
-| `lib/` | Encryption, API client, storage, sending queue, stickers |
-| `server/` | API and MongoDB code |
-| `api/` | Entry point Vercel runs |
+expo and react native for the android app, the iphone app and the website. the server runs on vercel and the database is mongodb.
 
-New messages arrive by long polling: the app asks for changes and the server answers as soon as there are some, or after about 20 seconds.
+## try it
 
-## Run it on your computer
+it is live at [manonym.buzz](https://manonym.buzz).
 
-You need Node.js 22.9 or newer and MongoDB running as a replica set. A free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster works too.
+to run it yourself you need node and a mongodb database. copy `.env.example` to `.env`, then:
 
 ```bash
 npm install
 ```
 
 ```bash
-cp .env.example .env
-```
-
-Start a local MongoDB (skip this with Atlas):
-
-```bash
-docker run -d --name manonym-db -p 27017:27017 mongo:8 --replSet rs0
-```
-
-```bash
-docker exec manonym-db mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
-```
-
-Start the server, then the app in a second terminal:
-
-```bash
 npm run api
 ```
+
+and in another terminal:
 
 ```bash
 npm run dev
 ```
 
-The app uses native modules that Expo Go does not include, so use `npm run android` or `npm run ios` for a phone or simulator.
+the full steps are in [docs/SETUP.md](docs/SETUP.md).
 
-### Checks
+## want to help
 
-```bash
-npm run typecheck
-```
+it is open now, so come in. if something is broken open an issue, if you can fix it send a pull request. it does not have to be big.
 
-The API tests need `MONGODB_URI`. They use a separate database and remove it afterwards.
+## licence
 
-```bash
-npm run test:api
-```
+[MIT](LICENSE). use it, change it, share it. just keep the licence with it.
 
-## Put it online
-
-The website and server run together on Vercel; `vercel.json` has the settings.
-
-1. Create a MongoDB Atlas cluster and allow connections from Vercel.
-2. Import this repository in Vercel.
-3. Add `MONGODB_URI` in the project's environment variables, then deploy.
-
-The phone apps use `https://manonym.buzz` unless `EXPO_PUBLIC_API_URL` is set when they are built. Change `SITE_URL` in `lib/config.ts` to use another domain.
-
-To make invite links open the phone apps, follow [DEEP_LINK_SETUP.md](DEEP_LINK_SETUP.md).
+— Adeleke Michael Olamide

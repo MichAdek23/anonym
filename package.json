@@ -2,6 +2,7 @@
   "name": "manonym",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "cross-env EXPO_NO_TELEMETRY=1 expo start",
