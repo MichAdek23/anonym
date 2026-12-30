@@ -8,6 +8,7 @@ import {
   Animated,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnimatedSpiral } from './AnimatedSpiral';
@@ -69,6 +70,7 @@ interface StepsSectionProps {
 }
 
 export function StepsSection({ onDownloadPress }: StepsSectionProps) {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const isTablet = width >= 640;
@@ -306,15 +308,17 @@ export function StepsSection({ onDownloadPress }: StepsSectionProps) {
                   onPress={onDownloadPress}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.ctaPrimaryText}>Download for iOS</Text>
+                  <Text style={styles.ctaPrimaryText}>
+                    Get it on Google Play
+                  </Text>
                   <ArrowRight size={18} color="#fff" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.ctaSecondary}
-                  onPress={onDownloadPress}
+                  onPress={() => router.push('/open')}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.ctaSecondaryText}>Get on Android</Text>
+                  <Text style={styles.ctaSecondaryText}>Use in browser</Text>
                 </TouchableOpacity>
               </View>
             </View>

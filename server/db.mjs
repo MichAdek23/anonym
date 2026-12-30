@@ -45,7 +45,6 @@ async function connect() {
     links: db.collection('links'),
     limits: db.collection('limits'),
     reports: db.collection('reports'),
-    waitlist: db.collection('waitlist'),
   };
 }
 

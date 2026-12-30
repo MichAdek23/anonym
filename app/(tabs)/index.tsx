@@ -8,7 +8,7 @@ export default function IndexScreen() {
     title:
       'Manonym - Anonymous Messaging | Private Conversations, Zero Footprint',
     description:
-      'Experience truly anonymous messaging with Manonym. No accounts, no tracking, no trace. Create self-destructing chat rooms and communicate privately. Free on iOS, Android, and web.',
+      'Experience truly anonymous messaging with Manonym. No accounts, no tracking, no trace. Create self-destructing chat rooms and communicate privately. Free on Android and the web.',
     path: '/',
     keywords:
       'anonymous messaging, private chat, encrypted messaging, self-destructing messages, anonymous chat rooms, secure communication, no tracking, privacy messaging app, disappearing messages, secret chat, anonymous text, untraceable messaging, no sign up chat',

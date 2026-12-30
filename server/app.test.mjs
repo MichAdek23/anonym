@@ -381,15 +381,12 @@ test('a report keeps only the message, the reason and the room', async () => {
 
 test('rate limits apply and store no address', async () => {
   const from = '203.0.113.77';
-  const join = () =>
-    call('POST', '/waitlist', {
-      from,
-      body: { name: 'A', email: 'a@example.com' },
-    });
+  const room = await newRoom(person());
+  const body = { room, reason: 'spam', kind: 'text', text: '' };
   const results = [];
-  for (let i = 0; i < 6; i++) results.push((await join()).status);
-  assert.deepEqual(results, [201, 201, 201, 201, 201, 429]);
-  assert.equal(await db.waitlist.countDocuments({ _id: 'a@example.com' }), 1);
+  for (let i = 0; i < 21; i++)
+    results.push((await call('POST', '/reports', { from, body })).status);
+  assert.deepEqual(results, [...Array(20).fill(201), 429]);
   const stored = JSON.stringify(await db.limits.find().toArray());
   assert.ok(!stored.includes(from));
 });

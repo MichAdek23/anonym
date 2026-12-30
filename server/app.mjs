@@ -570,28 +570,6 @@ route('POST', '/reports', async ({ db, request }) => {
   return json({ ok: true }, 201);
 });
 
-/* ---------- Waitlist ---------- */
-
-route('POST', '/waitlist', async ({ db, request }) => {
-  await limit(db, request, 'waitlist', 5, 3600);
-  const input = await readJson(request);
-  const name =
-    typeof input.name === 'string' ? input.name.trim().slice(0, 100) : '';
-  const email =
-    typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
-  if (!name) throw invalid('Please enter your name.');
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw invalid('Please enter a valid email.');
-  }
-  // The same answer either way, so nobody can check whether an address signed up.
-  await db.waitlist.updateOne(
-    { _id: email },
-    { $setOnInsert: { name, createdAt: new Date() } },
-    { upsert: true },
-  );
-  return json({ ok: true }, 201);
-});
-
 /* ---------- Dispatch ---------- */
 
 function match(method, path) {

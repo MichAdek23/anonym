@@ -31,7 +31,7 @@ expo and react native for the android app, the iphone app and the website. the s
 
 ## try it
 
-it is live at [manonym.buzz](https://manonym.buzz).
+it is live at [manonym.buzz](https://manonym.buzz) and on [google play](https://play.google.com/store/apps/details?id=com.deliva.manonym).
 
 to run it yourself you need node and a mongodb database. copy `.env.example` to `.env`, then:
 

@@ -16,7 +16,7 @@
       "text": [
         "We do not ask for or keep:",
         "• Your name, phone number, address or social media accounts",
-        "• Your email address, unless you join the waitlist",
+        "• Your email address",
         "• Your contacts or location",
         "• Advertising or device identifiers",
         "• Analytics about how you use the app",
@@ -80,8 +80,7 @@
       "text": [
         "• Rooms, messages, reactions and files: until the room expires, then deleted automatically, usually within a few minutes",
         "• Personal links: until they expire, at most 72 hours",
-        "• Request counters used to prevent abuse: at most two days",
-        "• Waitlist entries: until launch or until you ask us to remove them"
+        "• Request counters used to prevent abuse: at most two days"
       ]
     },
     {
@@ -102,27 +101,16 @@
       ]
     },
     {
-      "title": "11. Waitlist Data",
-      "text": [
-        "If you sign up for our waitlist:",
-        "• We collect your name and email address",
-        "• This information is used solely to notify you about product availability",
-        "• We do not share waitlist data with third parties",
-        "• You can request removal from the waitlist at any time"
-      ]
-    },
-    {
-      "title": "12. Your Choices",
+      "title": "11. Your Choices",
       "text": [
         "• Erase all Manonym data from your device in Settings",
         "• Turn off a personal link at any time",
         "• Let a room expire, which deletes it for everyone",
-        "• Ask to be removed from the waitlist",
         "We cannot look up or export your messages, because we cannot tell which ones are yours or read them."
       ]
     },
     {
-      "title": "13. Device Permissions",
+      "title": "12. Device Permissions",
       "text": [
         "Manonym may request the following device permissions:",
         "• Camera: To take photos and videos for sharing in chat",
@@ -132,25 +120,25 @@
       ]
     },
     {
-      "title": "14. Children's Privacy",
+      "title": "13. Children's Privacy",
       "text": [
         "Manonym is only for people aged 18 and over. We do not knowingly collect information from children. Since we don't collect personal information, we cannot identify users' ages."
       ]
     },
     {
-      "title": "15. International Data Transfers",
+      "title": "14. International Data Transfers",
       "text": [
         "Our server and database providers may process the encrypted data described above in countries other than yours."
       ]
     },
     {
-      "title": "16. Changes to This Policy",
+      "title": "15. Changes to This Policy",
       "text": [
         "We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Changes are effective when posted."
       ]
     },
     {
-      "title": "17. Contact Us",
+      "title": "16. Contact Us",
       "text": [
         "For questions about privacy, write to Deliva Globe LTD using the developer contact email on the Google Play page of Manonym: Anonymous Chat. We cannot look up your messages, because we cannot read them or tell which ones are yours."
       ]

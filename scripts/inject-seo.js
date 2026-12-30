@@ -5,7 +5,7 @@ const DIST_HTML = path.join(__dirname, '..', 'dist', 'index.html');
 
 const SEO_TAGS = `
     <title>Manonym - Anonymous Messaging | Private Conversations, Zero Footprint</title>
-    <meta name="description" content="Experience truly anonymous messaging with Manonym. No accounts, no tracking, no trace. Create self-destructing chat rooms and communicate privately. Free on iOS, Android, and web." />
+    <meta name="description" content="Experience truly anonymous messaging with Manonym. No accounts, no tracking, no trace. Create self-destructing chat rooms and communicate privately. Free on Android and the web." />
     <meta name="keywords" content="anonymous messaging, private chat, encrypted messaging, self-destructing messages, anonymous chat rooms, secure communication, no tracking, privacy messaging app, disappearing messages, secret chat, anonymous text, untraceable messaging, no sign up chat, private messaging app, end to end private chat" />
     <meta name="author" content="Manonym" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -16,7 +16,7 @@ const SEO_TAGS = `
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Manonym" />
     <meta property="og:title" content="Manonym - Anonymous Messaging | Private Conversations, Zero Footprint" />
-    <meta property="og:description" content="Truly anonymous messaging. No accounts, no tracking, no trace. Self-destructing chat rooms with complete privacy. Free on iOS, Android, and web." />
+    <meta property="og:description" content="Truly anonymous messaging. No accounts, no tracking, no trace. Self-destructing chat rooms with complete privacy. Free on Android and the web." />
     <meta property="og:image" content="https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="800" />
@@ -95,7 +95,7 @@ const SEO_TAGS = `
           "@type": "SoftwareApplication",
           "@id": "https://manonym.buzz/#app",
           "name": "Manonym",
-          "operatingSystem": "iOS, Android, Web",
+          "operatingSystem": "Android, Web",
           "applicationCategory": "CommunicationApplication",
           "applicationSubCategory": "Messaging",
           "description": "Anonymous messaging app with self-destructing chat rooms. No accounts, no tracking, no trace. Complete privacy for your conversations.",
@@ -111,7 +111,7 @@ const SEO_TAGS = `
             "Screenshot protection and blocking",
             "End-to-end private conversations",
             "Real-time message delivery",
-            "Cross-platform support for iOS, Android, and web",
+            "Cross-platform support for Android and the web",
             "QR code room sharing",
             "Media sharing with photos, videos, and GIFs",
             "Message reactions and replies"
@@ -169,7 +169,7 @@ const SEO_TAGS = `
               "name": "Is Manonym free to use?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. Manonym is free to use on iOS, Android, and web. No sign-up or payment required to start chatting anonymously."
+                "text": "Yes. Manonym is free to use on Android and the web. No sign-up or payment required to start chatting anonymously."
               }
             },
             {

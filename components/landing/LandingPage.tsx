@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import {
+  Linking,
   ScrollView,
   StyleSheet,
   NativeSyntheticEvent,
@@ -11,15 +12,14 @@ import { FeaturesSection } from './FeaturesSection';
 import { StepsSection } from './StepsSection';
 import { LandingFooter } from './LandingFooter';
 import { FloatingNavbar } from './FloatingNavbar';
-import { WaitlistModal } from '@/components/WaitlistModal';
+import { PLAY_STORE_URL } from '@/lib/config';
+
+const openPlayStore = () => Linking.openURL(PLAY_STORE_URL);
 
 const SCROLL_THRESHOLD = 120;
 
 export function LandingPage() {
   const [showFloatingNav, setShowFloatingNav] = useState(false);
-  const [waitlistVisible, setWaitlistVisible] = useState(false);
-
-  const openWaitlist = useCallback(() => setWaitlistVisible(true), []);
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -37,18 +37,14 @@ export function LandingPage() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <HeroSection onDownloadPress={openWaitlist} />
+        <HeroSection onDownloadPress={openPlayStore} />
         <FeaturesSection />
-        <StepsSection onDownloadPress={openWaitlist} />
+        <StepsSection onDownloadPress={openPlayStore} />
         <LandingFooter />
       </ScrollView>
       <FloatingNavbar
         visible={showFloatingNav}
-        onDownloadPress={openWaitlist}
-      />
-      <WaitlistModal
-        visible={waitlistVisible}
-        onClose={() => setWaitlistVisible(false)}
+        onDownloadPress={openPlayStore}
       />
     </View>
   );

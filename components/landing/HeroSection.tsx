@@ -214,27 +214,17 @@ export function HeroSection({ onDownloadPress }: HeroSectionProps) {
               onPress={onDownloadPress}
               activeOpacity={0.8}
             >
-              <Text style={styles.primaryCtaText}>Download for iOS</Text>
+              <Text style={styles.primaryCtaText}>Get it on Google Play</Text>
               <ArrowRight size={18} color="#fff" />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.secondaryCta}
-              onPress={onDownloadPress}
+              onPress={() => router.push('/open')}
               activeOpacity={0.8}
             >
-              <Text style={styles.secondaryCtaText}>Get on Android</Text>
+              <Text style={styles.secondaryCtaText}>Use in browser</Text>
             </TouchableOpacity>
           </View>
-
-          {!isTablet && (
-            <TouchableOpacity
-              onPress={() => router.push('/open')}
-              style={styles.browserLink}
-            >
-              <Monitor size={14} color="#888" />
-              <Text style={styles.browserLinkText}>Or use in browser</Text>
-            </TouchableOpacity>
-          )}
 
           <Text style={styles.freeNote}>Free to use. No sign-up required.</Text>
         </Animated.View>
@@ -418,17 +408,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#ccc',
-  },
-  browserLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 8,
-    paddingVertical: 8,
-  },
-  browserLinkText: {
-    fontSize: 14,
-    color: '#888',
   },
   freeNote: {
     fontSize: 13,

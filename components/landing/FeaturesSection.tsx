@@ -52,7 +52,7 @@ const FEATURES = [
     icon: Smartphone,
     title: 'Cross-Platform',
     description:
-      'Works on iOS, Android, and web. Same privacy experience on every device.',
+      'Works on Android and in any browser. Same privacy experience on every device.',
   },
 ];
 
