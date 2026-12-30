@@ -177,7 +177,8 @@ export default function TermsOfServiceScreen() {
               The following types of content are strictly prohibited:
             </Text>
             <Text style={styles.bulletPoint}>
-              • Child sexual abuse material (CSAM)
+              • Child sexual abuse material (CSAM). See our Child Safety
+              Standards at manonym.buzz/legal/child-safety
             </Text>
             <Text style={styles.bulletPoint}>
               • Content promoting violence or terrorism
@@ -213,9 +214,8 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>5. Age Requirements</Text>
             <Text style={styles.paragraph}>
-              You must be at least 13 years old to use Manonym. If you are under
-              18, you must have permission from a parent or guardian. We do not
-              knowingly collect information from children under 13.
+              You must be at least 18 years old to use Manonym. The app is not
+              made for children, and nobody under 18 may use it.
             </Text>
             <Text style={styles.paragraph}>
               By using the service, you represent and warrant that you meet

@@ -346,9 +346,9 @@ export default function PrivacyPolicyScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>14. Children's Privacy</Text>
             <Text style={styles.paragraph}>
-              Our service is not intended for users under 13 years of age. We do
-              not knowingly collect information from children. Since we don't
-              collect personal information, we cannot identify users' ages.
+              Manonym is only for people aged 18 and over. We do not knowingly
+              collect information from children. Since we don't collect personal
+              information, we cannot identify users' ages.
             </Text>
           </View>
 

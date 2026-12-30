@@ -111,10 +111,17 @@ export default function SettingsScreen() {
                 onPress={() => router.push('/legal/privacy')}
               />
             </View>
+            <View style={styles.divided}>
+              <Row
+                icon={<Scale size={20} color={colors.textMuted} />}
+                label="Terms of Service"
+                onPress={() => router.push('/legal/terms')}
+              />
+            </View>
             <Row
-              icon={<Scale size={20} color={colors.textMuted} />}
-              label="Terms of Service"
-              onPress={() => router.push('/legal/terms')}
+              icon={<ShieldCheck size={20} color={colors.textMuted} />}
+              label="Child Safety"
+              onPress={() => router.push('/legal/child-safety')}
             />
           </View>
 

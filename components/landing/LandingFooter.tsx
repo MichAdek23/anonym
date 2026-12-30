@@ -51,6 +51,11 @@ export function LandingFooter() {
             <TouchableOpacity onPress={() => router.push('/legal/privacy')}>
               <Text style={styles.linkText}>Privacy Policy</Text>
             </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => router.push('/legal/child-safety')}
+            >
+              <Text style={styles.linkText}>Child Safety</Text>
+            </TouchableOpacity>
             <TouchableOpacity onPress={() => router.push('/legal/terms')}>
               <Text style={styles.linkText}>Terms of Service</Text>
             </TouchableOpacity>

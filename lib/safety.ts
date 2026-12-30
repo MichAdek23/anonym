@@ -80,7 +80,7 @@ export async function report(
 
 /* ---------- Terms ---------- */
 
-const ACCEPTED = 'terms_accepted';
+const ACCEPTED = 'terms_accepted_18';
 export const acceptTerms = () => AsyncStorage.setItem(ACCEPTED, '1');
 export const hasAcceptedTerms = async () =>
   (await AsyncStorage.getItem(ACCEPTED).catch(() => null)) === '1';

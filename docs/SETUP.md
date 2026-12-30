@@ -77,6 +77,8 @@ npm run test:api
 
 People can report a message. Reports are in the `reports` collection for 30 days, with the message text, the reason and the room ID, but nothing about who sent or reported it. To remove a room, delete the document whose `_id` is that room ID from the `rooms` collection. The room closes for everyone at once.
 
+Look at `child_safety` reports first. If one shows child sexual abuse, report it to the police or to [NCMEC](https://report.cybertip.org) before removing the room, and don't copy or share the material. The public rules are at `/legal/child-safety`.
+
 ## Put it online
 
 The website and server run together on Vercel; `vercel.json` has the settings.

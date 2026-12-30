@@ -5,7 +5,7 @@ import { colors } from '@/lib/theme';
 export function TermsNote() {
   return (
     <Text style={styles.text}>
-      By continuing you agree to the{' '}
+      By continuing you confirm you’re 18 or older and agree to the{' '}
       <Link href="/legal/terms" style={styles.link}>
         Terms
       </Link>{' '}

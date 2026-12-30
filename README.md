@@ -17,6 +17,8 @@ the first version worked, but it had premium, it had ads, and it depended on a l
 - export a chat as a picture, with the manonym watermark on it like tiktok does
 - no screenshots inside the android and iphone apps. browsers do not let me block that one, so on the website it is not possible
 
+it is for adults, 18 and above.
+
 ## how is it private
 
 the room code is the key. your phone uses it to lock every message, photo and video before they leave, and the code itself never reaches the server. so even me, i cannot read your chats.
