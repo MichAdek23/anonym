@@ -288,9 +288,10 @@ function ChatRoomView({
   }, []);
 
   const openGallery = useCallback(() => {
-    // Browsers only open a file picker directly from a click, so no waiting there.
-    if (isWeb) openPicker();
-    else setShowGallery(true);
+    // Android's own photo picker shows everything without asking for access to all
+    // photos, which Google Play restricts. Browsers have their own picker as well.
+    if (Platform.OS === 'ios') setShowGallery(true);
+    else openPicker();
   }, [openPicker]);
 
   const closeAttachThen = (action: () => void) => () => {

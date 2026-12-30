@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.anonymouschat.app",
-      "sha256_cert_fingerprints": ["71:23:A2:12:6E:AA:2E:E4:3D:BA:C5:21:4D:83:3D:3E:03:3C:9E:A2:D5:BE:D1:26:89:D2:37:C0:4E:FF:4F:AB"]
+      "sha256_cert_fingerprints": [
+        "2C:0C:93:EB:2D:EE:7F:99:06:25:A0:25:EC:0C:D8:56:C0:29:F1:66:48:CB:09:BC:97:99:3F:36:F6:D3:E7:F9"
+      ]
     }
   }
 ]
