@@ -7,15 +7,17 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: Platform.OS === 'web'
-          ? { display: 'none' }
-          : {
-              backgroundColor: '#1a1a1a',
-              borderTopColor: '#333',
-            },
+        tabBarStyle:
+          Platform.OS === 'web'
+            ? { display: 'none' }
+            : {
+                backgroundColor: '#1a1a1a',
+                borderTopColor: '#333',
+              },
         tabBarActiveTintColor: '#4CAF50',
         tabBarInactiveTintColor: '#888',
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
@@ -27,7 +29,9 @@ export default function TabLayout() {
         name="inbox"
         options={{
           title: 'DM Inbox',
-          tabBarIcon: ({ size, color }) => <MessageSquare size={size} color={color} />,
+          tabBarIcon: ({ size, color }) => (
+            <MessageSquare size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen

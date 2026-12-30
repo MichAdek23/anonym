@@ -5,7 +5,8 @@ import { useSEO } from '@/lib/useSEO';
 
 export default function IndexScreen() {
   useSEO({
-    title: 'Manonym - Anonymous Messaging | Private Conversations, Zero Footprint',
+    title:
+      'Manonym - Anonymous Messaging | Private Conversations, Zero Footprint',
     description:
       'Experience truly anonymous messaging with Manonym. No accounts, no tracking, no trace. Create self-destructing chat rooms and communicate privately. Free on iOS, Android, and web.',
     path: '/',

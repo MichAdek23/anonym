@@ -1,4 +1,11 @@
-import { View, Image, StyleSheet, Dimensions, Animated, Easing } from 'react-native';
+import {
+  View,
+  Image,
+  StyleSheet,
+  Dimensions,
+  Animated,
+  Easing,
+} from 'react-native';
 import { useEffect, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -39,8 +46,8 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
 
     Animated.timing(screenOpacity, {
       toValue: 0,
-      duration: 500,
-      delay: 2000,
+      duration: 300,
+      delay: 900,
       easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
     }).start(({ finished }) => {
@@ -57,12 +64,14 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
         locations={[0, 0.6, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
-        style={styles.gradient}>
+        style={styles.gradient}
+      >
         <Animated.View
           style={[
             styles.logoContainer,
             { opacity: logoOpacity, transform: [{ scale: logoScale }] },
-          ]}>
+          ]}
+        >
           <Image
             source={require('@/assets/m.png')}
             style={styles.logo}

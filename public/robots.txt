@@ -2,12 +2,10 @@ User-agent: *
 Allow: /
 Allow: /legal/privacy
 Allow: /legal/terms
-Allow: /legal/refund
 
 Disallow: /chat/
-Disallow: /join/
-Disallow: /payment
-Disallow: /open
+Disallow: /join
+Disallow: /dm
 
 Sitemap: https://manonym.buzz/sitemap.xml
 

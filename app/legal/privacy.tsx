@@ -21,10 +21,11 @@ export default function PrivacyPolicyScreen() {
   useSEO({
     title: 'Privacy Policy',
     description:
-      'Manonym Privacy Policy. Learn how we protect your anonymity and handle data in our anonymous messaging platform. No personal data collected, transparent ad-supported model, your conversations stay private.',
+      'Manonym Privacy Policy. Learn how we protect your anonymity and handle data in our anonymous messaging platform. End-to-end encrypted, no ads and no trackers.',
     path: '/legal/privacy',
     ogType: 'article',
-    keywords: 'manonym privacy policy, anonymous messaging privacy, data protection, ad-supported privacy app',
+    keywords:
+      'manonym privacy policy, anonymous messaging privacy, data protection, end-to-end encrypted chat',
   });
 
   return (
@@ -32,8 +33,15 @@ export default function PrivacyPolicyScreen() {
       {isWeb ? (
         <View style={styles.navbar}>
           <View style={[styles.navInner, isDesktop && styles.navInnerDesktop]}>
-            <TouchableOpacity onPress={() => router.push('/')} style={styles.navLeft}>
-              <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
+            <TouchableOpacity
+              onPress={() => router.push('/')}
+              style={styles.navLeft}
+            >
+              <Image
+                source={require('@/assets/m.png')}
+                style={styles.navLogo}
+                resizeMode="contain"
+              />
               <Text style={styles.navBrand}>Manonym</Text>
             </TouchableOpacity>
             <View style={styles.navRight}>
@@ -45,287 +53,219 @@ export default function PrivacyPolicyScreen() {
         </View>
       ) : (
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
             <ArrowLeft size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Privacy Policy</Text>
         </View>
       )}
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}>
-          <Text style={styles.lastUpdated}>Last Updated: March 2, 2026</Text>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}
+        >
+          <Text style={styles.lastUpdated}>
+            Last Updated: December 30, 2026
+          </Text>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Introduction</Text>
             <Text style={styles.paragraph}>
-              Welcome to Manonym. We are committed to protecting your privacy and
-              ensuring your anonymity. This Privacy Policy explains how our application
-              works and what limited information we handle.
+              Manonym is built so that we know as little about you as possible.
+              This policy explains what the app keeps, where, and for how long.
             </Text>
             <Text style={styles.paragraph}>
-              Our core principle is simple: We do not collect, store, or sell your personal
-              information. We never read, analyse, or monetise your conversations.
-              Manonym is ad-supported on the web (free tier), but your chat content
-              is never used for ad targeting. Premium users enjoy a completely ad-free
-              experience.
+              Everything in Manonym is free. There are no ads, no analytics, no
+              trackers and no payments, and we never sell data.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>2. Information We Do NOT Collect</Text>
-            <Text style={styles.paragraph}>
-              We explicitly do NOT collect:
+            <Text style={styles.sectionTitle}>
+              2. Information We Do NOT Collect
             </Text>
-            <Text style={styles.bulletPoint}>• Your name or personal identity</Text>
-            <Text style={styles.bulletPoint}>• Email addresses (except optionally for payment receipts)</Text>
-            <Text style={styles.bulletPoint}>• Phone numbers</Text>
-            <Text style={styles.bulletPoint}>• Physical addresses</Text>
-            <Text style={styles.bulletPoint}>• Social media accounts</Text>
-            <Text style={styles.bulletPoint}>• IP addresses for identification purposes</Text>
-            <Text style={styles.bulletPoint}>• Device identifiers for tracking</Text>
-            <Text style={styles.bulletPoint}>• Contact lists or address books</Text>
-            <Text style={styles.bulletPoint}>• Usage analytics or behavioural data</Text>
+            <Text style={styles.paragraph}>We do not ask for or keep:</Text>
+            <Text style={styles.bulletPoint}>
+              • Your name, phone number, address or social media accounts
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Your email address, unless you join the waitlist
+            </Text>
+            <Text style={styles.bulletPoint}>• Your contacts or location</Text>
+            <Text style={styles.bulletPoint}>
+              • Advertising or device identifiers
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Analytics about how you use the app
+            </Text>
+            <Text style={styles.paragraph}>
+              To stop abuse, our server counts requests using a scrambled form
+              of your IP address that changes every day. It cannot be used to
+              look up your activity on another day, and it is not attached to
+              your messages.
+            </Text>
           </View>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>3. How Messages Work</Text>
             <Text style={styles.paragraph}>
-              Manonym supports text messages, image and video sharing, GIFs, stickers,
-              emoji reactions, and message replies. All messages in Manonym are:
+              Messages, captions, reactions, photos and videos are encrypted on
+              your device before they are sent. The key comes from the room
+              code, which is never sent to our server.
             </Text>
             <Text style={styles.bulletPoint}>
-              • Temporarily stored in encrypted form on secure servers
+              • Only people who have the room code can read a room
             </Text>
             <Text style={styles.bulletPoint}>
-              • Automatically deleted based on the room's expiration settings
+              • We can see that an encrypted message exists, when it was sent,
+              its approximate size and which anonymous member sent it, but not
+              what it says
             </Text>
             <Text style={styles.bulletPoint}>
-              • Not backed up or archived anywhere
+              • Everything in a room is deleted from our database when the
+              room’s time runs out
             </Text>
             <Text style={styles.bulletPoint}>
-              • Not accessible to us or any third parties
+              • Neither we nor anyone else can recover a room after that
             </Text>
             <Text style={styles.paragraph}>
-              Once a message expires, it is permanently deleted from our servers and
-              cannot be recovered by anyone, including us. Reactions and replies
-              associated with expired messages are also permanently removed.
+              Anyone with the code or invite link can open the room, so share it
+              only with people you trust.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>4. Anonymous Session IDs</Text>
+            <Text style={styles.sectionTitle}>4. Anonymous IDs</Text>
             <Text style={styles.paragraph}>
-              To enable messaging functionality, we generate a random anonymous session ID
-              and device ID for each installation using cryptographically secure random
-              bytes. These IDs:
+              Your device creates a random secret when you first use Manonym.
+              For every room it makes a different ID from that secret, so the
+              rooms you use cannot be linked to each other through it.
             </Text>
             <Text style={styles.bulletPoint}>
-              • Are completely random and cannot be linked to your identity
+              • It is not connected to your name, phone or email
             </Text>
             <Text style={styles.bulletPoint}>
-              • Change every time you reinstall the app
+              • The secret itself stays on your device
             </Text>
             <Text style={styles.bulletPoint}>
-              • Are only used to distinguish different users in the same chat room
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Are stored locally on your device and not associated with any personal information
+              • Clearing the app’s data or reinstalling creates a new one
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>5. Media Files</Text>
-            <Text style={styles.paragraph}>
-              When you share images, videos, GIFs, or stickers:
+            <Text style={styles.sectionTitle}>
+              5. Photos, Videos and Stickers
             </Text>
             <Text style={styles.bulletPoint}>
-              • Images and videos are uploaded to secure, encrypted storage
+              • Photos are re-encoded on your device before sending, which
+              removes hidden details such as location
             </Text>
             <Text style={styles.bulletPoint}>
-              • Files are automatically deleted when the room expires
+              • GIFs, stickers and videos are sent as they are, so any details
+              saved inside a video file go with it to the people in the room
             </Text>
             <Text style={styles.bulletPoint}>
-              • Metadata (such as location data) is stripped from images before uploading
+              • Files are encrypted on your device before upload and deleted
+              with the room
             </Text>
             <Text style={styles.bulletPoint}>
-              • Media files are cached locally on your device for up to 7 days for faster loading
+              • Your own stickers stay on your device until you send one
             </Text>
             <Text style={styles.bulletPoint}>
-              • GIFs are sourced from the GIPHY API and cached locally on your device
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Media editing tools (cropping, drawing, text overlays, video trimming) process content locally on your device
+              • On Android you can choose to let Manonym read your WhatsApp
+              stickers folder. It only reads stickers, and you can withdraw
+              access in Android settings
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>6. Premium Subscription</Text>
+            <Text style={styles.sectionTitle}>6. Security Features</Text>
+            <Text style={styles.bulletPoint}>
+              • End-to-end encryption with keys our server never receives
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Screenshots and screen recording are blocked in the Android and
+              iPhone apps. Browsers do not allow websites to do this
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Rooms and everything in them expire automatically
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Limits on repeated requests to prevent abuse
+            </Text>
             <Text style={styles.paragraph}>
-              When you purchase the Premium subscription:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Payment is processed through Paystack, a secure payment provider
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • An email address is required by Paystack for your payment receipt only
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • We store only that a payment was successful and the associated Paystack transaction reference for your session
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • We do not store credit card information or payment details
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Paystack's privacy policy applies to payment processing
+              No app can stop someone from photographing a screen with another
+              device or repeating what you said.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>7. Security Features</Text>
+            <Text style={styles.sectionTitle}>7. Data on Your Device</Text>
             <Text style={styles.paragraph}>
-              We implement several security features to protect your privacy:
+              Manonym keeps the following on your device:
+            </Text>
+            <Text style={styles.bulletPoint}>• Your random device secret</Text>
+            <Text style={styles.bulletPoint}>
+              • The codes and names of your rooms and personal links
             </Text>
             <Text style={styles.bulletPoint}>
-              • Screenshot and screen recording prevention on iOS and Android
+              • Recent messages and media, so you can open them offline
             </Text>
             <Text style={styles.bulletPoint}>
-              • Encrypted message transmission via HTTPS
+              • Messages waiting to be sent
             </Text>
-            <Text style={styles.bulletPoint}>
-              • Automatic message and media expiration
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • No message history or archives
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Rate limiting to prevent abuse
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Cryptographically secure session ID generation
+            <Text style={styles.bulletPoint}>• Your own stickers</Text>
+            <Text style={styles.paragraph}>
+              Rooms are removed from your device after they expire. You can
+              erase everything at once in Settings.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>8. Local Data Storage</Text>
-            <Text style={styles.paragraph}>
-              Manonym stores the following data locally on your device:
+            <Text style={styles.sectionTitle}>8. Data Retention</Text>
+            <Text style={styles.bulletPoint}>
+              • Rooms, messages, reactions and files: until the room expires,
+              then deleted automatically, usually within a few minutes
             </Text>
             <Text style={styles.bulletPoint}>
-              • Your anonymous session ID and device ID
+              • Personal links: until they expire, at most 72 hours
             </Text>
             <Text style={styles.bulletPoint}>
-              • Cached messages and room data for offline access
+              • Request counters used to prevent abuse: at most two days
             </Text>
             <Text style={styles.bulletPoint}>
-              • Pending messages queued for delivery when offline
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Cached media files (automatically expire after 7 days)
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Cached GIFs and recently used stickers
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Premium subscription status
-            </Text>
-            <Text style={styles.paragraph}>
-              All local data can be removed by uninstalling the app or clearing
-              app data in your device settings.
+              • Waitlist entries: until launch or until you ask us to remove
+              them
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>9. Data Retention</Text>
+            <Text style={styles.sectionTitle}>9. Where Manonym Runs</Text>
             <Text style={styles.paragraph}>
-              We retain data for the minimum time necessary:
+              Two companies run the servers Manonym needs:
             </Text>
             <Text style={styles.bulletPoint}>
-              • Messages and reactions: Based on room expiration settings, then permanently deleted
+              • Vercel: hosts the website and the server. Like any web host, it
+              processes your IP address to deliver the service and may keep
+              technical logs for a limited time
             </Text>
             <Text style={styles.bulletPoint}>
-              • Media files: Deleted when the associated room expires
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Room codes: Deleted when the room expires
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Premium status: Until subscription period ends
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Waitlist entries: Name and email retained until product launch
+              • MongoDB: stores the encrypted rooms until they expire
             </Text>
             <Text style={styles.paragraph}>
-              Expired rooms, messages, and associated media are automatically cleaned up
-              by scheduled server-side processes.
+              Neither can read your messages. There are no advertising,
+              analytics, payment or GIF services in the app.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>10. Third-Party Services</Text>
-            <Text style={styles.paragraph}>
-              We use the following third-party services:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Supabase: For database storage, real-time communication, file storage, and server-side functions
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Paystack: For payment processing
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • GIPHY: For providing GIF and sticker content within chat
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Google AdSense: For displaying advertisements on the web version to non-premium users
-            </Text>
-            <Text style={styles.paragraph}>
-              Each service has its own privacy policy governing data collection
-              and use. Google AdSense may use cookies and tracking technologies
-              on the web version of the application. We choose services that
-              respect user privacy.
-            </Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>11. Advertising</Text>
-            <Text style={styles.paragraph}>
-              Manonym is ad-supported on the web version to keep the service free.
-              We believe in being transparent about how this works:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Ads are served by Google AdSense on the web version only
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Manonym never shares your chat content, message data, or room
-              activity with Google or any advertiser
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Google AdSense may use cookies, device identifiers, and browsing
-              data to serve personalised ads according to Google's own privacy
-              policies
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • This tracking is performed by Google, not by Manonym — we do not
-              receive, store, or have access to any data Google collects through ads
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • No ads are displayed on iOS or Android native apps
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Premium subscribers see no ads on any platform, removing all
-              third-party tracking from their experience
-            </Text>
-            <Text style={styles.paragraph}>
-              In summary: Manonym never reads your chats or uses your conversations
-              for advertising. Google may track general browsing behaviour through its
-              ad network independently. If you want a completely tracker-free
-              experience, upgrading to Premium removes all ads and associated
-              third-party scripts.
-            </Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>12. Waitlist Data</Text>
+            <Text style={styles.sectionTitle}>10. Waitlist Data</Text>
             <Text style={styles.paragraph}>
               If you sign up for our waitlist:
             </Text>
@@ -333,7 +273,8 @@ export default function PrivacyPolicyScreen() {
               • We collect your name and email address
             </Text>
             <Text style={styles.bulletPoint}>
-              • This information is used solely to notify you about product availability
+              • This information is used solely to notify you about product
+              availability
             </Text>
             <Text style={styles.bulletPoint}>
               • We do not share waitlist data with third parties
@@ -344,35 +285,27 @@ export default function PrivacyPolicyScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>13. Your Rights</Text>
+            <Text style={styles.sectionTitle}>11. Your Choices</Text>
+            <Text style={styles.bulletPoint}>
+              • Erase all Manonym data from your device in Settings
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Turn off a personal link at any time
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Let a room expire, which deletes it for everyone
+            </Text>
+            <Text style={styles.bulletPoint}>
+              • Ask to be removed from the waitlist
+            </Text>
             <Text style={styles.paragraph}>
-              Since we don't collect personal information during normal use, there's
-              nothing to request, delete, or modify. However, you can:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Delete the app to remove all local data including cached messages and media
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Clear app data in your device settings
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Wait for messages to automatically expire and be permanently deleted
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Request removal of your waitlist entry if you signed up
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Upgrade to Premium to remove all ads and associated third-party
-              tracking from your experience
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Use your browser's cookie settings or ad personalisation controls
-              to manage Google's ad tracking independently
+              We cannot look up or export your messages, because we cannot tell
+              which ones are yours or read them.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>14. Device Permissions</Text>
+            <Text style={styles.sectionTitle}>12. Device Permissions</Text>
             <Text style={styles.paragraph}>
               Manonym may request the following device permissions:
             </Text>
@@ -386,46 +319,47 @@ export default function PrivacyPolicyScreen() {
               • Microphone: Required for video recording
             </Text>
             <Text style={styles.paragraph}>
-              All permissions are optional. If denied, the app continues to function
-              but certain media features will be unavailable. We do not access your
-              camera, photos, or microphone for any purpose other than the features
-              you explicitly use.
+              All permissions are optional. If denied, the app continues to
+              function but certain media features will be unavailable. We do not
+              access your camera, photos, or microphone for any purpose other
+              than the features you explicitly use.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>15. Children's Privacy</Text>
+            <Text style={styles.sectionTitle}>13. Children's Privacy</Text>
             <Text style={styles.paragraph}>
-              Our service is not intended for users under 13 years of age. We do not
-              knowingly collect information from children. Since we don't collect personal
-              information, we cannot identify users' ages.
+              Our service is not intended for users under 13 years of age. We do
+              not knowingly collect information from children. Since we don't
+              collect personal information, we cannot identify users' ages.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>16. International Data Transfers</Text>
+            <Text style={styles.sectionTitle}>
+              14. International Data Transfers
+            </Text>
             <Text style={styles.paragraph}>
-              Our servers are hosted by Supabase and may be located in various countries.
-              By using the app, you consent to the transfer of your data (anonymous
-              session IDs and messages) to these locations.
+              Our server and database providers may process the encrypted data
+              described above in countries other than yours.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>17. Changes to This Policy</Text>
+            <Text style={styles.sectionTitle}>15. Changes to This Policy</Text>
             <Text style={styles.paragraph}>
-              We may update this Privacy Policy from time to time. We will notify you of
-              any changes by posting the new policy in the app. Changes are effective
-              when posted.
+              We may update this Privacy Policy from time to time. We will
+              notify you of any changes by posting the new policy in the app.
+              Changes are effective when posted.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>18. Contact Us</Text>
+            <Text style={styles.sectionTitle}>16. Contact Us</Text>
             <Text style={styles.paragraph}>
-              If you have questions about this Privacy Policy, please understand that
-              we cannot respond to individual inquiries as we have no way to verify
-              your identity or contact you directly.
+              If you have questions about this Privacy Policy, please understand
+              that we cannot respond to individual inquiries as we have no way
+              to verify your identity or contact you directly.
             </Text>
           </View>
 

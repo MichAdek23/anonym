@@ -53,9 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <Text style={styles.message}>
               The app encountered an unexpected error. Please try again.
             </Text>
-            <TouchableOpacity
-              style={styles.button}
-              onPress={this.resetError}>
+            <TouchableOpacity style={styles.button} onPress={this.resetError}>
               <RefreshCw size={20} color="#fff" />
               <Text style={styles.buttonText}>Try Again</Text>
             </TouchableOpacity>

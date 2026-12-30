@@ -49,9 +49,6 @@ export function LandingFooter() {
             <TouchableOpacity onPress={() => router.push('/legal/terms')}>
               <Text style={styles.linkText}>Terms of Service</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/legal/refund')}>
-              <Text style={styles.linkText}>Refund Policy</Text>
-            </TouchableOpacity>
           </View>
         </View>
 

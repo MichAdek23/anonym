@@ -9,11 +9,11 @@ import {
   Pressable,
   ActivityIndicator,
   useWindowDimensions,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { X, Bell, CheckCircle } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
+import { KeyboardView } from '@/components/ui/Keyboard';
+import { api, errorMessage } from '@/lib/api';
 
 interface WaitlistModalProps {
   visible: boolean;
@@ -45,19 +45,16 @@ export function WaitlistModal({ visible, onClose }: WaitlistModalProps) {
     setLoading(true);
     setError('');
 
-    const { error: dbError } = await supabase
-      .from('waitlist')
-      .insert({ name: trimmedName, email: trimmedEmail });
-
-    setLoading(false);
-
-    if (dbError) {
-      if (dbError.code === '23505') {
-        setError('This email is already on the waitlist!');
-      } else {
-        setError('Something went wrong. Please try again.');
-      }
+    try {
+      await api('/waitlist', {
+        method: 'POST',
+        body: { name: trimmedName, email: trimmedEmail },
+      });
+    } catch (e) {
+      setError(errorMessage(e));
       return;
+    } finally {
+      setLoading(false);
     }
 
     setSuccess(true);
@@ -79,11 +76,8 @@ export function WaitlistModal({ visible, onClose }: WaitlistModalProps) {
       animationType="fade"
       onRequestClose={handleClose}
     >
-      <Pressable style={styles.overlay} onPress={handleClose}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardView}
-        >
+      <KeyboardView>
+        <Pressable style={styles.overlay} onPress={handleClose}>
           <Pressable
             style={[styles.card, isDesktop && styles.cardDesktop]}
             onPress={() => {}}
@@ -153,12 +147,13 @@ export function WaitlistModal({ visible, onClose }: WaitlistModalProps) {
                     />
                   </View>
 
-                  {error ? (
-                    <Text style={styles.error}>{error}</Text>
-                  ) : null}
+                  {error ? <Text style={styles.error}>{error}</Text> : null}
 
                   <TouchableOpacity
-                    style={[styles.submitBtn, loading && styles.submitBtnDisabled]}
+                    style={[
+                      styles.submitBtn,
+                      loading && styles.submitBtnDisabled,
+                    ]}
                     onPress={handleSubmit}
                     activeOpacity={0.8}
                     disabled={loading}
@@ -177,8 +172,8 @@ export function WaitlistModal({ visible, onClose }: WaitlistModalProps) {
               </>
             )}
           </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
+        </Pressable>
+      </KeyboardView>
     </Modal>
   );
 }

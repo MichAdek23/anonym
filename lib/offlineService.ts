@@ -1,7 +1,7 @@
 import NetInfo from '@react-native-community/netinfo';
 import { useState, useEffect } from 'react';
 
-class OfflineServiceClass {
+class OfflineStatus {
   private isOnline: boolean = true;
   private listeners: Set<(online: boolean) => void> = new Set();
 
@@ -25,7 +25,9 @@ class OfflineServiceClass {
 
   public subscribe(listener: (online: boolean) => void) {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   private notifyListeners() {
@@ -33,13 +35,13 @@ class OfflineServiceClass {
   }
 }
 
-export const OfflineService = new OfflineServiceClass();
+export const offlineStatus = new OfflineStatus();
 
 export function useOnlineStatus() {
-  const [isOnline, setIsOnline] = useState(OfflineService.getIsOnline());
+  const [isOnline, setIsOnline] = useState(offlineStatus.getIsOnline());
 
   useEffect(() => {
-    return OfflineService.subscribe(setIsOnline);
+    return offlineStatus.subscribe(setIsOnline);
   }, []);
 
   return isOnline;

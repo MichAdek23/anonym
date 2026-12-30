@@ -1,1000 +1,401 @@
+import { ReactNode, useEffect, useState } from 'react';
 import {
-  View,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  ScrollView,
-  useWindowDimensions,
-  Image,
+  View,
 } from 'react-native';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
-import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
-import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { DatabaseService } from '@/lib/database';
-import { SessionManager } from '@/lib/sessionManager';
-import { SubscriptionService } from '@/lib/subscriptionService';
-import { LastViewedService } from '@/lib/lastViewedService';
-import { supabase } from '@/lib/supabase';
-import { Plus, LogIn, Clock, MessageCircle, Users, Link, Copy, Inbox, X, ChevronLeft, ChevronRight, Download, Smartphone } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
-import { RealtimeChannel } from '@supabase/supabase-js';
-import { parseUTCDate } from '@/lib/dateUtils';
-import { deriveKeyFromCode, storeRoomKey, extractKeyFromUrl, extractRoomCodeFromUrl } from '@/lib/encryption';
-
-interface RecentRoomInfo {
-  roomId: string;
-  roomCode: string;
-  timestamp: number;
-  messageCount: number;
-  lastActivity: string | null;
-  isExpired: boolean;
-  expiresAt: string | null;
-  unreadCount?: number;
-}
+import { useRouter } from 'expo-router';
+import {
+  Check,
+  Copy,
+  Inbox,
+  Link,
+  LogIn,
+  Plus,
+  Settings,
+} from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { RoomList } from '@/components/RoomList';
+import { Button } from '@/components/ui/Button';
+import { KeyboardScrollView } from '@/components/ui/Keyboard';
+import { HoursPicker } from '@/components/ui/HoursPicker';
+import { ApiError, errorMessage } from '@/lib/api';
+import { dmUrl } from '@/lib/config';
+import { CODE_LENGTH, formatCode, normalizeCode, readCode } from '@/lib/crypto';
+import { createLink, createRoom, joinRoom } from '@/lib/rooms';
+import { colors } from '@/lib/theme';
+import { SavedLink } from '@/types/chat';
 
 export function HomeScreen() {
   const router = useRouter();
-  const { width: windowWidth } = useWindowDimensions();
-  const isDesktop = windowWidth >= 768;
-  const [roomCode, setRoomCode] = useState('');
-  const [expirationHours, setExpirationHours] = useState('24');
-  const [dmName, setDmName] = useState('');
-  const [dmExpirationHours, setDmExpirationHours] = useState('24');
-  const [loading, setLoading] = useState(false);
-  const [dmLoading, setDmLoading] = useState(false);
-  const [createdDmLink, setCreatedDmLink] = useState<string | null>(null);
-  const [hasActiveDmLink, setHasActiveDmLink] = useState(false);
-  const [recentRooms, setRecentRooms] = useState<RecentRoomInfo[]>([]);
-  const [activeRoomIndex, setActiveRoomIndex] = useState(0);
-  const channelsRef = useRef<RealtimeChannel[]>([]);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const joinCardRef = useRef<Animated.View>(null);
-  const createCardRef = useRef<Animated.View>(null);
-  const dmCardRef = useRef<Animated.View>(null);
-  const swipeTranslateX = useSharedValue(0);
-  const swipeOpacity = useSharedValue(1);
-
-  const loadRecentRooms = useCallback(async () => {
-    const rooms = await SessionManager.getRecentRooms();
-    if (rooms.length === 0) {
-      setRecentRooms([]);
-      return;
-    }
-
-    const unreadCounts = await LastViewedService.getUnreadCounts();
-    const loaded: RecentRoomInfo[] = [];
-
-    for (const room of rooms) {
-      const { data: roomData } = await supabase
-        .from('chat_rooms')
-        .select('id, expires_at')
-        .eq('id', room.roomId)
-        .maybeSingle();
-
-      const isExpired = roomData?.expires_at
-        ? parseUTCDate(roomData.expires_at) < new Date()
-        : false;
-
-      const { count } = await supabase
-        .from('messages')
-        .select('*', { count: 'exact', head: true })
-        .eq('room_id', room.roomId);
-
-      const { data: lastMsg } = await supabase
-        .from('messages')
-        .select('created_at')
-        .eq('room_id', room.roomId)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      loaded.push({
-        roomId: room.roomId,
-        roomCode: room.roomCode,
-        timestamp: room.timestamp,
-        messageCount: count ?? 0,
-        lastActivity: lastMsg?.created_at ?? null,
-        isExpired,
-        expiresAt: roomData?.expires_at ?? null,
-        unreadCount: unreadCounts.get(room.roomId) || 0,
-      });
-    }
-
-    setRecentRooms(loaded);
-    setActiveRoomIndex((prev) => Math.min(prev, Math.max(0, loaded.length - 1)));
-  }, []);
-
-  const checkActiveDmLink = useCallback(async () => {
-    const links = await DatabaseService.getMyDmLinks();
-    const active = links.some(
-      (l) => l.is_active && parseUTCDate(l.link_expires_at).getTime() > Date.now()
-    );
-    setHasActiveDmLink(active);
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadRecentRooms();
-      checkActiveDmLink();
-    }, [loadRecentRooms, checkActiveDmLink])
-  );
-
-  useScreenshotProtection();
-
-  useEffect(() => {
-    channelsRef.current.forEach((ch) => supabase.removeChannel(ch));
-    channelsRef.current = [];
-
-    const activeRooms = recentRooms.filter((r) => !r.isExpired);
-    if (activeRooms.length === 0) return;
-
-    activeRooms.forEach((room) => {
-      const channel = supabase
-        .channel(`home:${room.roomId}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'messages',
-            filter: `room_id=eq.${room.roomId}`,
-          },
-          async (payload) => {
-            const msg = payload.new as { created_at: string; session_id: string };
-            const sessionId = await SessionManager.getSessionId();
-
-            setRecentRooms((prev) =>
-              prev.map((r) => {
-                if (r.roomId !== room.roomId) return r;
-                const isOwnMessage = msg.session_id === sessionId;
-                return {
-                  ...r,
-                  messageCount: r.messageCount + 1,
-                  lastActivity: msg.created_at,
-                  unreadCount: isOwnMessage ? r.unreadCount : (r.unreadCount || 0) + 1,
-                };
-              })
-            );
-          }
-        )
-        .subscribe();
-
-      channelsRef.current.push(channel);
-    });
-
-    return () => {
-      channelsRef.current.forEach((ch) => supabase.removeChannel(ch));
-      channelsRef.current = [];
-    };
-  }, [recentRooms.map((r) => r.roomId).join(',')]);
-
-  const navigateToRoom = useCallback((index: number) => {
-    setActiveRoomIndex(index);
-    swipeTranslateX.value = 0;
-    swipeOpacity.value = 1;
-  }, []);
-
-  const handleSwipeLeft = useCallback(() => {
-    if (activeRoomIndex < recentRooms.length - 1) {
-      swipeTranslateX.value = withTiming(-300, { duration: 200 });
-      swipeOpacity.value = withTiming(0, { duration: 200 }, () => {
-        runOnJS(navigateToRoom)(activeRoomIndex + 1);
-      });
-    }
-  }, [activeRoomIndex, recentRooms.length, navigateToRoom]);
-
-  const handleSwipeRight = useCallback(() => {
-    if (activeRoomIndex > 0) {
-      swipeTranslateX.value = withTiming(300, { duration: 200 });
-      swipeOpacity.value = withTiming(0, { duration: 200 }, () => {
-        runOnJS(navigateToRoom)(activeRoomIndex - 1);
-      });
-    }
-  }, [activeRoomIndex, navigateToRoom]);
-
-  const swipeGesture = Gesture.Pan()
-    .activeOffsetX([-20, 20])
-    .onUpdate((e) => {
-      swipeTranslateX.value = e.translationX * 0.5;
-    })
-    .onEnd((e) => {
-      if (e.translationX < -60) {
-        runOnJS(handleSwipeLeft)();
-      } else if (e.translationX > 60) {
-        runOnJS(handleSwipeRight)();
-      } else {
-        swipeTranslateX.value = withTiming(0, { duration: 150 });
-      }
-    });
-
-  const swipeAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: swipeTranslateX.value }],
-    opacity: swipeOpacity.value,
-  }));
-
-  const handleDismissRoom = useCallback(async (roomId: string) => {
-    await SessionManager.removeRecentRoom(roomId);
-    setRecentRooms((prev) => {
-      const updated = prev.filter((r) => r.roomId !== roomId);
-      setActiveRoomIndex((idx) => Math.min(idx, Math.max(0, updated.length - 1)));
-      return updated;
-    });
-  }, []);
-
-  const handleRejoinRoom = useCallback((roomCode: string) => {
-    router.push(`/chat/${roomCode}`);
-  }, [router]);
-
-  const formatTimeAgo = (dateStr: string) => {
-    const diff = Date.now() - parseUTCDate(dateStr).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return 'Just now';
-    if (mins < 60) return `${mins}m ago`;
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours}h ago`;
-    const days = Math.floor(hours / 24);
-    return `${days}d ago`;
-  };
-
-  const handleCreateRoom = async () => {
-    setLoading(true);
-    const hours = parseInt(expirationHours) || 24;
-    const result = await DatabaseService.createChatRoom(hours);
-
-    if (result.room) {
-      router.push(`/chat/${result.room.id}`);
-    }
-    setLoading(false);
-  };
-
-  const scrollCardIntoView = (cardRef: React.RefObject<Animated.View | null>) => {
-    setTimeout(() => {
-      cardRef.current?.measureLayout(
-        scrollViewRef.current as any,
-        (_x, y) => {
-          scrollViewRef.current?.scrollTo({ y: y - 20, animated: true });
-        },
-        () => {
-          scrollViewRef.current?.scrollToEnd({ animated: true });
-        }
-      );
-    }, 100);
-  };
-
-  const handleJoinInputFocus = () => scrollCardIntoView(joinCardRef);
-  const handleCreateInputFocus = () => scrollCardIntoView(createCardRef);
-  const handleDmInputFocus = () => scrollCardIntoView(dmCardRef);
-
-  const handleJoinRoom = async () => {
-    if (!roomCode.trim()) {
-      return;
-    }
-
-    setLoading(true);
-    let code = roomCode.trim();
-    let keyFromUrl: string | null = null;
-
-    if (code.includes('manonym.buzz') || code.includes('/join/')) {
-      keyFromUrl = extractKeyFromUrl(code);
-      const extracted = extractRoomCodeFromUrl(code);
-      if (extracted) code = extracted;
-    }
-
-    const room = await DatabaseService.getChatRoomByCode(code);
-
-    if (room) {
-      const key = keyFromUrl || room.encryption_key || await deriveKeyFromCode(code);
-      await storeRoomKey(room.id, key);
-      router.push(`/chat/${room.id}`);
-    }
-    setLoading(false);
-  };
-
-  const handleCreateDmLink = async () => {
-    setDmLoading(true);
-    const hours = parseInt(dmExpirationHours) || 24;
-    const result = await DatabaseService.createDmLink(hours, dmName.trim() || undefined);
-
-    if (result.link) {
-      const url = `https://manonym.buzz/dm/${result.link.link_code}`;
-      setCreatedDmLink(url);
-      setHasActiveDmLink(true);
-      await Clipboard.setStringAsync(url);
-    }
-    setDmLoading(false);
-  };
-
-  const handleCopyDmLink = async () => {
-    if (createdDmLink) {
-      await Clipboard.setStringAsync(createdDmLink);
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar style="light" />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}>
-        <ScrollView
-          ref={scrollViewRef}
-          style={styles.flex}
-          contentContainerStyle={[
-            styles.scrollContent,
-            isDesktop && styles.scrollContentDesktop,
-          ]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive">
-          <View style={[
-            styles.innerContainer,
-            isDesktop && styles.innerContainerDesktop,
-          ]}>
-          <Animated.View entering={FadeInDown.duration(500).delay(100)} style={styles.header}>
-            <Image source={require('@/assets/m.png')} style={[styles.logo, isDesktop && styles.logoDesktop]} resizeMode="contain" />
-            <Text style={[styles.subtitle, isDesktop && styles.subtitleDesktop]}>
-              Chat freely without identity. Messages disappear automatically.
-            </Text>
-          </Animated.View>
-
-          {recentRooms.length > 0 && (() => {
-            const room = recentRooms[activeRoomIndex];
-            if (!room) return null;
-            return (
-              <Animated.View entering={FadeInDown.duration(500).delay(200)}>
-                <GestureDetector gesture={swipeGesture}>
-                  <Animated.View style={[swipeAnimatedStyle, { overflow: 'hidden' }]}>
-                    <TouchableOpacity
-                      style={[
-                        styles.lastRoomCard,
-                        room.isExpired && styles.lastRoomCardExpired,
-                      ]}
-                      onPress={() => handleRejoinRoom(room.roomCode)}
-                      disabled={room.isExpired}
-                      activeOpacity={0.7}>
-                      <View style={styles.lastRoomHeader}>
-                        <View style={styles.lastRoomHeaderLeft}>
-                          <Clock size={20} color={room.isExpired ? '#666' : '#4CAF50'} />
-                          <Text
-                            style={[
-                              styles.lastRoomTitle,
-                              room.isExpired && styles.lastRoomTitleExpired,
-                            ]}>
-                            Recent Room
-                          </Text>
-                          {!room.isExpired && (room.unreadCount ?? 0) > 0 && (
-                            <View style={styles.unreadBadge}>
-                              <Text style={styles.unreadBadgeText}>
-                                {room.unreadCount! > 99 ? '99+' : room.unreadCount}
-                              </Text>
-                            </View>
-                          )}
-                        </View>
-                        <View style={styles.lastRoomHeaderRight}>
-                          {!room.isExpired && room.lastActivity && (
-                            <View style={styles.liveBadge}>
-                              <View style={styles.liveDot} />
-                              <Text style={styles.liveText}>Live</Text>
-                            </View>
-                          )}
-                          {room.isExpired && (
-                            <View style={styles.expiredBadge}>
-                              <Text style={styles.expiredBadgeText}>Expired</Text>
-                            </View>
-                          )}
-                          <TouchableOpacity
-                            style={styles.dismissButton}
-                            onPress={() => handleDismissRoom(room.roomId)}
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                            <X size={16} color="#666" />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                      <Text
-                        style={[
-                          styles.lastRoomCode,
-                          room.isExpired && styles.lastRoomCodeExpired,
-                        ]}>
-                        {room.roomCode}
-                      </Text>
-                      <View style={styles.lastRoomStats}>
-                        <View style={styles.statItem}>
-                          <MessageCircle size={14} color={room.isExpired ? '#555' : '#888'} />
-                          <Text
-                            style={[
-                              styles.statText,
-                              room.isExpired && styles.statTextExpired,
-                            ]}>
-                            {room.messageCount} messages
-                          </Text>
-                        </View>
-                        {room.lastActivity && (
-                          <View style={styles.statItem}>
-                            <Clock size={14} color={room.isExpired ? '#555' : '#888'} />
-                            <Text
-                              style={[
-                                styles.statText,
-                                room.isExpired && styles.statTextExpired,
-                              ]}>
-                              {formatTimeAgo(room.lastActivity)}
-                            </Text>
-                          </View>
-                        )}
-                      </View>
-                      {!room.isExpired && (
-                        <Text style={styles.lastRoomSubtitle}>Tap to rejoin</Text>
-                      )}
-                    </TouchableOpacity>
-                  </Animated.View>
-                </GestureDetector>
-                {recentRooms.length > 1 && (
-                  <View style={styles.paginationRow}>
-                    <TouchableOpacity
-                      onPress={handleSwipeRight}
-                      disabled={activeRoomIndex === 0}
-                      style={[styles.navArrow, activeRoomIndex === 0 && styles.navArrowDisabled]}>
-                      <ChevronLeft size={18} color={activeRoomIndex === 0 ? '#333' : '#888'} />
-                    </TouchableOpacity>
-                    <View style={styles.dotContainer}>
-                      {recentRooms.map((_, i) => (
-                        <View
-                          key={i}
-                          style={[
-                            styles.dot,
-                            i === activeRoomIndex && styles.dotActive,
-                          ]}
-                        />
-                      ))}
-                    </View>
-                    <TouchableOpacity
-                      onPress={handleSwipeLeft}
-                      disabled={activeRoomIndex === recentRooms.length - 1}
-                      style={[styles.navArrow, activeRoomIndex === recentRooms.length - 1 && styles.navArrowDisabled]}>
-                      <ChevronRight size={18} color={activeRoomIndex === recentRooms.length - 1 ? '#333' : '#888'} />
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </Animated.View>
-            );
-          })()}
-
-          <Animated.View entering={FadeInDown.duration(500).delay(300)} ref={createCardRef} style={styles.card}>
-            <Text style={styles.cardTitle}>Create New Room</Text>
-            <Text style={styles.label}>Message expiration (hours)</Text>
-            <TextInput
-              style={styles.input}
-              value={expirationHours}
-              onChangeText={setExpirationHours}
-              keyboardType="numeric"
-              placeholder="24"
-              placeholderTextColor="#666"
-              onFocus={handleCreateInputFocus}
-            />
-            <TouchableOpacity
-              style={[styles.button, styles.primaryButton]}
-              onPress={handleCreateRoom}
-              disabled={loading}>
-              {loading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <>
-                  <Plus size={20} color="#fff" />
-                  <Text style={styles.buttonText}>Create Room</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.duration(400).delay(400)} style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>OR</Text>
-            <View style={styles.dividerLine} />
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.duration(500).delay(500)} ref={joinCardRef} style={styles.card}>
-            <Text style={styles.cardTitle}>Join Existing Room</Text>
-            <Text style={styles.label}>Invite link or room code</Text>
-            <TextInput
-              style={styles.input}
-              value={roomCode}
-              onChangeText={setRoomCode}
-              placeholder="Paste invite link or enter code"
-              placeholderTextColor="#666"
-              autoCapitalize="none"
-              onFocus={handleJoinInputFocus}
-            />
-            <TouchableOpacity
-              style={[styles.button, styles.secondaryButton]}
-              onPress={handleJoinRoom}
-              disabled={loading}>
-              {loading ? (
-                <ActivityIndicator color="#4CAF50" />
-              ) : (
-                <>
-                  <LogIn size={20} color="#4CAF50" />
-                  <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-                    Join Room
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.duration(400).delay(600)} style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>DM</Text>
-            <View style={styles.dividerLine} />
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.duration(500).delay(700)} ref={dmCardRef} style={styles.card}>
-            <View style={styles.dmCardHeader}>
-              <Text style={styles.cardTitle}>Create DM Link</Text>
+      <KeyboardScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.content}>
+          {Platform.OS === 'web' && (
+            <View style={styles.nav}>
+              <NavLink label="Inbox" onPress={() => router.push('/inbox')}>
+                <Inbox size={18} color={colors.textMuted} />
+              </NavLink>
+              <NavLink
+                label="Settings"
+                onPress={() => router.push('/settings')}
+              >
+                <Settings size={18} color={colors.textMuted} />
+              </NavLink>
             </View>
-            <Text style={styles.dmDescription}>
-              Share a link and let people message you anonymously
+          )}
+          <View style={styles.header}>
+            <Image
+              source={require('@/assets/m.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+            <Text style={styles.tagline}>
+              Private rooms with no accounts. Everything disappears on its own.
             </Text>
-            {Platform.OS === 'web' ? (
-              <View style={styles.downloadPrompt}>
-                <View style={styles.downloadIconContainer}>
-                  <Smartphone size={32} color="#4CAF50" />
-                </View>
-                <Text style={styles.downloadTitle}>Available on the App</Text>
-                <Text style={styles.downloadDescription}>
-                  DM link creation is only available on the Manonym mobile app. Download it to generate and manage your anonymous DM links.
-                </Text>
-                <TouchableOpacity
-                  style={[styles.button, styles.downloadButton]}
-                  onPress={() => {
-                    if (typeof window !== 'undefined') {
-                      window.open('https://manonym.buzz', '_blank');
-                    }
-                  }}
-                  activeOpacity={0.7}>
-                  <Download size={20} color="#fff" />
-                  <Text style={styles.buttonText}>Download the App</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <>
-                <Text style={styles.label}>Display name (optional)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={dmName}
-                  onChangeText={setDmName}
-                  placeholder="e.g. Ask me anything"
-                  placeholderTextColor="#666"
-                  maxLength={50}
-                  onFocus={handleDmInputFocus}
-                />
-                <Text style={styles.label}>Chat expiration (hours)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={dmExpirationHours}
-                  onChangeText={setDmExpirationHours}
-                  keyboardType="numeric"
-                  placeholder="24"
-                  placeholderTextColor="#666"
-                  onFocus={handleDmInputFocus}
-                />
-                <TouchableOpacity
-                  style={[styles.button, styles.dmButton, hasActiveDmLink && styles.dmButtonDisabled]}
-                  onPress={handleCreateDmLink}
-                  disabled={dmLoading || hasActiveDmLink}>
-                  {dmLoading ? (
-                    <ActivityIndicator color="#fff" />
-                  ) : (
-                    <>
-                      <Link size={20} color={hasActiveDmLink ? '#888' : '#fff'} />
-                      <Text style={[styles.buttonText, hasActiveDmLink && styles.buttonTextDisabled]}>
-                        {hasActiveDmLink ? 'DM Link Active' : 'Generate DM Link'}
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-                {hasActiveDmLink && !createdDmLink && (
-                  <Text style={styles.activeLinkHint}>
-                    You already have an active DM link. Check your inbox to manage it.
-                  </Text>
-                )}
-                {createdDmLink && (
-                  <TouchableOpacity
-                    style={styles.createdLinkBox}
-                    onPress={handleCopyDmLink}
-                    activeOpacity={0.7}>
-                    <Text style={styles.createdLinkText} numberOfLines={1}>
-                      {createdDmLink}
-                    </Text>
-                    <Copy size={16} color="#4CAF50" />
-                  </TouchableOpacity>
-                )}
-              </>
-            )}
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.duration(400).delay(800)}>
-            <TouchableOpacity
-              style={styles.inboxButton}
-              onPress={() => router.push('/(tabs)/inbox')}
-              activeOpacity={0.7}>
-              <Inbox size={18} color="#4CAF50" />
-              <Text style={styles.inboxButtonText}>View DM Inbox</Text>
-            </TouchableOpacity>
-          </Animated.View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <RoomList />
+          <CreateCard />
+          <JoinCard />
+          <DmLinkCard />
+        </View>
+      </KeyboardScrollView>
     </SafeAreaView>
   );
 }
 
+function NavLink({
+  label,
+  onPress,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Pressable
+      style={styles.navLink}
+      onPress={onPress}
+      accessibilityRole="link"
+    >
+      {children}
+      <Text style={styles.navText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Card({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle} accessibilityRole="header">
+        {title}
+      </Text>
+      <Text style={styles.cardBody}>{body}</Text>
+      {children}
+    </View>
+  );
+}
+
+function ErrorText({ children }: { children: string | null }) {
+  if (!children) return null;
+  return (
+    <Text style={styles.error} accessibilityRole="alert">
+      {children}
+    </Text>
+  );
+}
+
+function CreateCard() {
+  const router = useRouter();
+  const [hours, setHours] = useState(24);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const room = await createRoom(hours);
+      router.push(`/chat/${room.id}`);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card
+      title="Start a room"
+      body="You get a code and a link to invite people with."
+    >
+      <HoursPicker
+        label="Self-destructs after"
+        value={hours}
+        onChange={setHours}
+      />
+      <ErrorText>{error}</ErrorText>
+      <Button
+        label={busy ? 'Creating…' : 'Create room'}
+        icon={(color) => <Plus size={20} color={color} />}
+        onPress={create}
+        loading={busy}
+        style={styles.cardButton}
+      />
+    </Card>
+  );
+}
+
+function JoinCard() {
+  const router = useRouter();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const change = (value: string) => {
+    setError(null);
+    const code = readCode(value);
+    const isLink = value.includes('/') || value.includes('#');
+    setText(
+      code || !isLink
+        ? formatCode(code ?? normalizeCode(value).slice(0, CODE_LENGTH))
+        : value,
+    );
+  };
+
+  const join = async () => {
+    const code = readCode(text);
+    if (!code) {
+      setError(
+        `Room codes have ${CODE_LENGTH} letters and numbers, like K7PM2-QX4RT.`,
+      );
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const room = await joinRoom(code);
+      setText('');
+      router.push(`/chat/${room.id}`);
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 404
+          ? 'No room with that code. It may have self-destructed, or the code has a typo.'
+          : errorMessage(e),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card title="Join a room" body="Type the code or paste an invite link.">
+      <TextInput
+        style={[styles.input, styles.codeInput]}
+        value={text}
+        onChangeText={change}
+        placeholder="XXXXX-XXXXX"
+        placeholderTextColor={colors.textFaint}
+        accessibilityLabel="Room code or invite link"
+        autoCapitalize="characters"
+        autoCorrect={false}
+        autoComplete="off"
+        returnKeyType="go"
+        onSubmitEditing={join}
+      />
+      <ErrorText>{error}</ErrorText>
+      <Button
+        label={busy ? 'Joining…' : 'Join room'}
+        icon={(color) => <LogIn size={19} color={color} />}
+        onPress={join}
+        loading={busy}
+        disabled={!text}
+        secondary
+        style={styles.cardButton}
+      />
+    </Card>
+  );
+}
+
+function DmLinkCard() {
+  const router = useRouter();
+  const [name, setName] = useState('');
+  const [hours, setHours] = useState(24);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [link, setLink] = useState<SavedLink | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timeout);
+  }, [copied]);
+
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setLink(await createLink(name.trim(), hours));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (link) {
+    const url = dmUrl(link.code);
+    return (
+      <Card
+        title="Your link is ready"
+        body="Post it anywhere. Each person who opens it gets a private chat with you."
+      >
+        <Text style={styles.link} numberOfLines={1} selectable>
+          {url}
+        </Text>
+        <Button
+          label={copied ? 'Copied' : 'Copy link'}
+          icon={(color) =>
+            copied ? (
+              <Check size={19} color={color} />
+            ) : (
+              <Copy size={18} color={color} />
+            )
+          }
+          onPress={async () => {
+            await Clipboard.setStringAsync(url);
+            setCopied(true);
+          }}
+          style={styles.cardButton}
+        />
+        <View style={styles.pair}>
+          <Button
+            label="Open inbox"
+            onPress={() => router.push('/inbox')}
+            secondary
+            style={styles.flex}
+          />
+          <Button
+            label="New link"
+            onPress={() => {
+              setLink(null);
+              setName('');
+            }}
+            secondary
+            style={styles.flex}
+          />
+        </View>
+      </Card>
+    );
+  }
+
+  return (
+    <Card
+      title="Get anonymous messages"
+      body="Share a link, and people can write to you without saying who they are."
+    >
+      <TextInput
+        style={[styles.input, styles.nameInput]}
+        value={name}
+        onChangeText={setName}
+        placeholder="Name to show (optional)"
+        placeholderTextColor={colors.textFaint}
+        accessibilityLabel="Name to show, optional"
+        maxLength={50}
+      />
+      <HoursPicker label="Link works for" value={hours} onChange={setHours} />
+      <ErrorText>{error}</ErrorText>
+      <Button
+        label={busy ? 'Creating…' : 'Create link'}
+        icon={(color) => <Link size={18} color={color} />}
+        onPress={create}
+        loading={busy}
+        secondary
+        style={styles.cardButton}
+      />
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0a0a0a',
-  },
-  flex: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    padding: 20,
-    paddingBottom: 40,
-    justifyContent: 'center',
-  },
-  scrollContentDesktop: {
+  container: { flex: 1, backgroundColor: colors.bg },
+  flex: { flex: 1 },
+  scroll: { flexGrow: 1, alignItems: 'center', padding: 18, paddingBottom: 48 },
+  content: { width: '100%', maxWidth: 480 },
+  nav: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4 },
+  navLink: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 60,
+    gap: 7,
+    height: 44,
+    paddingHorizontal: 12,
   },
-  innerContainer: {
-    width: '100%',
-  },
-  innerContainerDesktop: {
-    maxWidth: 480,
-    width: '100%',
-  },
-  header: {
-    marginBottom: 40,
-    alignItems: 'center',
-  },
-  logo: {
-    width: 80,
-    height: 80,
-    marginBottom: 12,
-  },
-  logoDesktop: {
-    width: 100,
-    height: 100,
-  },
-  subtitle: {
+  navText: { color: colors.textMuted, fontSize: 15, fontWeight: '600' },
+  header: { alignItems: 'center', marginTop: 10, marginBottom: 26 },
+  logo: { width: 76, height: 76, marginBottom: 12 },
+  tagline: {
+    color: colors.textMuted,
     fontSize: 16,
-    color: '#888',
+    lineHeight: 23,
     textAlign: 'center',
-    lineHeight: 24,
-  },
-  subtitleDesktop: {
-    fontSize: 18,
-    lineHeight: 28,
+    maxWidth: 320,
   },
   card: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: '#333',
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    padding: 18,
+    marginBottom: 14,
   },
-  cardTitle: {
+  cardTitle: { color: colors.text, fontSize: 19, fontWeight: '700' },
+  cardBody: {
+    color: colors.textMuted,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 3,
+    marginBottom: 16,
+  },
+  cardButton: { marginTop: 14 },
+  input: {
+    height: 50,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
+    color: colors.text,
+    fontSize: 16,
+    paddingHorizontal: 14,
+  },
+  codeInput: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#fff',
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 14,
-    color: '#888',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#0a0a0a',
-    borderWidth: 1,
-    borderColor: '#333',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: '#fff',
-    marginBottom: 16,
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    borderRadius: 8,
-    gap: 8,
-  },
-  primaryButton: {
-    backgroundColor: '#4CAF50',
-  },
-  secondaryButton: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#4CAF50',
-  },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  secondaryButtonText: {
-    color: '#4CAF50',
-  },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#333',
-  },
-  dividerText: {
-    color: '#666',
-    marginHorizontal: 16,
-    fontSize: 14,
-  },
-  lastRoomCard: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 2,
-    borderColor: '#4CAF50',
-    marginBottom: 24,
-  },
-  lastRoomCardExpired: {
-    borderColor: '#333',
-    opacity: 0.7,
-  },
-  lastRoomHeaderRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  dismissButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  paginationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 12,
-    gap: 12,
-  },
-  navArrow: {
-    padding: 4,
-  },
-  navArrowDisabled: {
-    opacity: 0.3,
-  },
-  dotContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#333',
-  },
-  dotActive: {
-    backgroundColor: '#4CAF50',
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  lastRoomHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  lastRoomHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  lastRoomTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#4CAF50',
-  },
-  lastRoomTitleExpired: {
-    color: '#666',
-  },
-  liveBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(76, 175, 80, 0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#4CAF50',
-  },
-  liveText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#4CAF50',
-  },
-  expiredBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  expiredBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#666',
-  },
-  unreadBadge: {
-    backgroundColor: '#FF5252',
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    marginLeft: 4,
-  },
-  unreadBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#fff',
-  },
-  lastRoomCode: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
-    letterSpacing: 4,
-    marginBottom: 8,
-  },
-  lastRoomCodeExpired: {
-    color: '#555',
-  },
-  lastRoomStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    marginBottom: 8,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  statText: {
-    fontSize: 13,
-    color: '#888',
-  },
-  statTextExpired: {
-    color: '#555',
-  },
-  lastRoomSubtitle: {
-    fontSize: 12,
-    color: '#888',
-    marginTop: 4,
-  },
-  dmCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 4,
-  },
-  dmDescription: {
-    fontSize: 14,
-    color: '#888',
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  downloadPrompt: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  downloadIconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 16,
-    backgroundColor: 'rgba(76, 175, 80, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  downloadTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#fff',
-    marginBottom: 8,
-  },
-  downloadDescription: {
-    fontSize: 14,
-    color: '#888',
+    letterSpacing: 2,
     textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 20,
-    maxWidth: 300,
   },
-  downloadButton: {
-    backgroundColor: '#4CAF50',
-    width: '100%',
-  },
-  dmButton: {
-    backgroundColor: '#4CAF50',
-  },
-  dmButtonDisabled: {
-    backgroundColor: '#2a2a2a',
-  },
-  buttonTextDisabled: {
-    color: '#888',
-  },
-  activeLinkHint: {
-    fontSize: 13,
-    color: '#888',
-    textAlign: 'center',
-    marginTop: 10,
-    lineHeight: 18,
-  },
-  createdLinkBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(76, 175, 80, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 175, 80, 0.2)',
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 12,
-    gap: 8,
-  },
-  createdLinkText: {
-    fontSize: 13,
-    color: '#4CAF50',
-    flex: 1,
-    fontFamily: 'monospace',
-  },
-  inboxButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(76, 175, 80, 0.3)',
-    borderRadius: 12,
-    paddingVertical: 14,
-    marginTop: 8,
-  },
-  inboxButtonText: {
+  nameInput: { marginBottom: 16 },
+  error: { color: colors.danger, fontSize: 14, lineHeight: 20, marginTop: 10 },
+  link: {
+    color: '#8fe0a1',
     fontSize: 15,
-    fontWeight: '600',
-    color: '#4CAF50',
+    backgroundColor: colors.bg,
+    borderRadius: 12,
+    padding: 14,
+    overflow: 'hidden',
   },
+  pair: { flexDirection: 'row', gap: 10, marginTop: 10 },
 });

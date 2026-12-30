@@ -41,6 +41,16 @@
               "scheme": "https",
               "host": "www.manonym.buzz",
               "pathPrefix": "/join"
+            },
+            {
+              "scheme": "https",
+              "host": "manonym.buzz",
+              "pathPrefix": "/dm"
+            },
+            {
+              "scheme": "https",
+              "host": "www.manonym.buzz",
+              "pathPrefix": "/dm"
             }
           ],
           "category": [
@@ -55,10 +65,8 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.ACCESS_MEDIA_LOCATION",
         "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_AUDIO"
+        "android.permission.READ_MEDIA_VIDEO"
       ]
     },
     "web": {
@@ -83,9 +91,10 @@
         {
           "photosPermission": "Allow access to your photo library.",
           "savePhotosPermission": "Allow saving photos to your photo library.",
-          "isAccessMediaLocationEnabled": true
+          "isAccessMediaLocationEnabled": false
         }
-      ]
+      ],
+      "./plugins/withAnimatedStickers"
     ],
     "experiments": {
       "typedRoutes": true

@@ -3,20 +3,23 @@ import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import * as ScreenCapture from 'expo-screen-capture';
 
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
-import { MediaCacheService } from '@/lib/mediaCacheService';
-import { SyncManager } from '@/lib/syncManager';
-import { PermissionsService } from '@/lib/permissionsService';
+import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
+import { flush } from '@/lib/outbox';
+import { forgetExpired } from '@/lib/rooms';
 import { SplashScreen } from '@/components/SplashScreen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Toast } from '@/lib/toast';
 
 export default function RootLayout() {
   useFrameworkReady();
-  const [showSplash, setShowSplash] = useState(true);
-  const [toast, setToast] = useState<{ title: string; message?: string } | null>(null);
+  useScreenshotProtection();
+  const [showSplash, setShowSplash] = useState(Platform.OS !== 'web');
+  const [toast, setToast] = useState<{
+    title: string;
+    message?: string;
+  } | null>(null);
   const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = useCallback((title: string, message?: string) => {
@@ -26,16 +29,14 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (Platform.OS === 'web') {
-      Toast.setListener(showToast);
-      return () => Toast.setListener(null);
-    }
+    Toast.setListener(showToast);
+    return () => Toast.setListener(null);
   }, [showToast]);
 
   useEffect(() => {
-    MediaCacheService.initialize();
-    SyncManager.initialize();
-    PermissionsService.requestAllPermissions();
+    flush();
+    forgetExpired();
+    const cleanup = setInterval(forgetExpired, 60_000);
 
     if (Platform.OS === 'web') {
       const style = document.createElement('style');
@@ -51,17 +52,7 @@ export default function RootLayout() {
       document.head.appendChild(style);
     }
 
-    const preventScreenCapture = async () => {
-      if (Platform.OS !== 'web') {
-        try {
-          await ScreenCapture.preventScreenCaptureAsync();
-        } catch {
-          // optional feature
-        }
-      }
-    };
-
-    preventScreenCapture();
+    return () => clearInterval(cleanup);
   }, []);
 
   const handleSplashFinish = () => {
@@ -74,22 +65,22 @@ export default function RootLayout() {
         <View style={{ flex: 1, backgroundColor: '#0a0a0a' }}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="dm/[code]" />
             <Stack.Screen name="open" />
-            <Stack.Screen name="payment" />
-            <Stack.Screen name="activate-key" />
             <Stack.Screen name="+not-found" />
           </Stack>
 
-          {showSplash && (
-            <SplashScreen onFinish={handleSplashFinish} />
-          )}
+          {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
 
-          {Platform.OS === 'web' && toast && (
-            <View style={layoutStyles.toastContainer}>
+          {toast && (
+            <View
+              style={layoutStyles.toastContainer}
+              accessibilityLiveRegion="polite"
+            >
               <View style={layoutStyles.toastContent}>
                 <Text style={layoutStyles.toastTitle}>{toast.title}</Text>
-                {toast.message && <Text style={layoutStyles.toastMessage}>{toast.message}</Text>}
+                {toast.message && (
+                  <Text style={layoutStyles.toastMessage}>{toast.message}</Text>
+                )}
               </View>
             </View>
           )}

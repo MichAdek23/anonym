@@ -22,8 +22,15 @@ export default function NotFoundScreen() {
       <View style={styles.container}>
         {isWeb && (
           <View style={[styles.navbar, isDesktop && styles.navbarDesktop]}>
-            <TouchableOpacity onPress={() => router.replace('/')} style={styles.navLeft}>
-              <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
+            <TouchableOpacity
+              onPress={() => router.replace('/')}
+              style={styles.navLeft}
+            >
+              <Image
+                source={require('@/assets/m.png')}
+                style={styles.navLogo}
+                resizeMode="contain"
+              />
               <Text style={styles.navBrand}>Manonym</Text>
             </TouchableOpacity>
           </View>

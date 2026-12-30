@@ -1,8 +1,11 @@
-import { View, Text, TouchableOpacity, Modal, StyleSheet, Share } from 'react-native';
-import { Toast } from '@/lib/toast';
-import QRCode from 'react-native-qrcode-svg';
+import { useEffect, useState } from 'react';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { X, Copy, Share2 } from 'lucide-react-native';
+import { Check, Copy, Share2 } from 'lucide-react-native';
+import QRCode from 'react-native-qrcode-svg';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { formatCode } from '@/lib/crypto';
+import { colors } from '@/lib/theme';
 
 interface QRCodeModalProps {
   visible: boolean;
@@ -11,148 +14,133 @@ interface QRCodeModalProps {
   joinUrl: string;
 }
 
-export function QRCodeModal({ visible, onClose, roomCode, joinUrl }: QRCodeModalProps) {
-  const handleCopy = async () => {
+export function QRCodeModal({
+  visible,
+  onClose,
+  roomCode,
+  joinUrl,
+}: QRCodeModalProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timeout);
+  }, [copied]);
+
+  const copy = async () => {
     await Clipboard.setStringAsync(joinUrl);
-    Toast.show('Copied!', 'Join link copied to clipboard');
+    setCopied(true);
   };
 
-  const handleShare = async () => {
-    const shareText = `Join my anonymous chat!\n\nRoom Code: ${roomCode}\n\nLink: ${joinUrl}`;
+  const share = async () => {
     try {
-      await Share.share({ message: shareText, url: joinUrl });
-    } catch {
-      await handleCopy();
+      await Share.share({ message: `Join my anonymous chat: ${joinUrl}` });
+    } catch (error) {
+      // Browsers without a share menu; closing the menu also lands here and needs nothing.
+      if ((error as Error)?.name !== 'AbortError') await copy();
     }
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity activeOpacity={1} style={styles.card}>
-          <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-            <X size={20} color="#888" />
-          </TouchableOpacity>
-
-          <Text style={styles.title}>Invite to Room</Text>
-          <Text style={styles.subtitle}>Scan this QR code to join</Text>
-
-          <View style={styles.qrContainer}>
-            <QRCode
-              value={joinUrl}
-              size={200}
-              color="#1a1a1a"
-              backgroundColor="#ffffff"
-              logo={undefined}
-              logoSize={40}
-              logoBackgroundColor="transparent"
-            />
-          </View>
-
-          <View style={styles.codeRow}>
-            <Text style={styles.codeLabel}>Room Code</Text>
-            <Text style={styles.codeValue}>{roomCode}</Text>
-          </View>
-
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.actionBtn} onPress={handleCopy}>
-              <Copy size={18} color="#4CAF50" />
-              <Text style={styles.actionText}>Copy Link</Text>
-            </TouchableOpacity>
-            <View style={styles.divider} />
-            <TouchableOpacity style={styles.actionBtn} onPress={handleShare}>
-              <Share2 size={18} color="#4CAF50" />
-              <Text style={styles.actionText}>Share</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
-    </Modal>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      accessibilityLabel="Invite people"
+    >
+      <View style={styles.content}>
+        <Text style={styles.title}>Invite people</Text>
+        <Text style={styles.subtitle}>
+          Scan to join, or type the code in Manonym.
+        </Text>
+        <View style={styles.qr}>
+          <QRCode
+            value={joinUrl}
+            size={190}
+            color="#101410"
+            backgroundColor="#ffffff"
+          />
+        </View>
+        <Text style={styles.code} selectable>
+          {formatCode(roomCode)}
+        </Text>
+        <Text style={styles.note}>
+          Anyone with this code can read the room, so share it only with people
+          you trust.
+        </Text>
+        <View style={styles.actions}>
+          <Pressable
+            style={[styles.button, styles.primary]}
+            onPress={copy}
+            accessibilityRole="button"
+          >
+            {copied ? (
+              <Check size={18} color={colors.onPrimary} />
+            ) : (
+              <Copy size={18} color={colors.onPrimary} />
+            )}
+            <Text style={[styles.buttonText, styles.primaryText]}>
+              {copied ? 'Copied' : 'Copy link'}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={styles.button}
+            onPress={share}
+            accessibilityRole="button"
+          >
+            <Share2 size={18} color={colors.text} />
+            <Text style={styles.buttonText}>Share</Text>
+          </Pressable>
+        </View>
+      </View>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  card: {
-    backgroundColor: '#1e1e1e',
-    borderRadius: 20,
-    padding: 28,
-    width: 300,
-    alignItems: 'center',
-    position: 'relative',
-  },
-  closeBtn: {
-    position: 'absolute',
-    top: 14,
-    right: 14,
-    padding: 4,
-  },
-  title: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
+  content: { alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12 },
+  title: { color: colors.text, fontSize: 19, fontWeight: '700' },
   subtitle: {
-    color: '#888',
-    fontSize: 13,
-    marginBottom: 24,
+    color: colors.textMuted,
+    fontSize: 14,
+    marginTop: 4,
+    marginBottom: 18,
   },
-  qrContainer: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    shadowColor: '#4CAF50',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  codeRow: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  codeLabel: {
-    color: '#666',
-    fontSize: 11,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  codeValue: {
-    color: '#4CAF50',
+  qr: { backgroundColor: '#fff', borderRadius: 16, padding: 16 },
+  code: {
+    color: colors.text,
     fontSize: 26,
-    fontWeight: '800',
-    letterSpacing: 4,
+    fontWeight: '700',
+    letterSpacing: 3,
+    marginTop: 18,
+  },
+  note: {
+    color: colors.textMuted,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: 8,
+    maxWidth: 300,
   },
   actions: {
     flexDirection: 'row',
-    width: '100%',
-    backgroundColor: '#2a2a2a',
-    borderRadius: 12,
-    overflow: 'hidden',
+    justifyContent: 'center',
+    alignSelf: 'stretch',
+    gap: 10,
+    marginTop: 20,
   },
-  actionBtn: {
+  button: {
     flex: 1,
+    maxWidth: 180,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
-    gap: 6,
+    gap: 8,
+    borderRadius: 24,
+    backgroundColor: colors.surfaceRaised,
   },
-  actionText: {
-    color: '#4CAF50',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  divider: {
-    width: 1,
-    backgroundColor: '#333',
-  },
+  primary: { backgroundColor: colors.primary },
+  buttonText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  primaryText: { color: colors.onPrimary },
 });

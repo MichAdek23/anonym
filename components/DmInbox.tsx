@@ -1,525 +1,312 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
   ActivityIndicator,
-  useWindowDimensions,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { DatabaseService } from '@/lib/database';
-import { supabase } from '@/lib/supabase';
-import { LastViewedService } from '@/lib/lastViewedService';
-import { SessionManager } from '@/lib/sessionManager';
-import { DmLink, ChatRoom } from '@/types/database';
-import { parseUTCDate } from '@/lib/dateUtils';
-import { RealtimeChannel } from '@supabase/supabase-js';
-import {
-  MessageSquare,
-  Link,
-  Clock,
-  ChevronRight,
-  Copy,
-  Power,
-  PowerOff,
-} from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
+import { ChevronRight, Copy, Inbox, Pause, Play } from 'lucide-react-native';
+import { Button } from '@/components/ui/Button';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { useNow } from '@/hooks/useNow';
+import { usePolling } from '@/hooks/usePolling';
+import { errorMessage, WireRoom } from '@/lib/api';
+import { getChatIdentity } from '@/lib/chatIdentity';
+import { dmUrl } from '@/lib/config';
+import { formatTimeLeft } from '@/lib/dateUtils';
+import {
+  fetchConversations,
+  getLinks,
+  getRooms,
+  openConversation,
+  setLinkActive,
+} from '@/lib/rooms';
+import { colors } from '@/lib/theme';
 import { Toast } from '@/lib/toast';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { SavedLink } from '@/types/chat';
 
-interface DmLinkWithConversations extends DmLink {
-  conversations: ChatRoom[];
-  totalMessages: number;
+interface Conversation {
+  room: WireRoom;
+  unread: number;
+}
+
+interface InboxLink {
+  link: SavedLink;
+  conversations: Conversation[];
+}
+
+async function loadInbox(): Promise<InboxLink[]> {
+  const [links, saved] = await Promise.all([getLinks(), getRooms()]);
+  const read = new Map(saved.map((room) => [room.id, room.readCount]));
+  return Promise.all(
+    links.map(async (link) => {
+      const { rooms } = await fetchConversations(link);
+      return {
+        link,
+        // A chat someone opened without writing anything is not worth showing yet.
+        conversations: rooms
+          .filter((room) => room.count > 0)
+          .map((room) => ({
+            room,
+            unread: Math.max(0, room.count - (read.get(room.id) ?? 0)),
+          })),
+      };
+    }),
+  );
 }
 
 export function DmInbox() {
   const router = useRouter();
-  const { width: windowWidth } = useWindowDimensions();
-  const isDesktop = windowWidth >= 768;
-  const [dmLinks, setDmLinks] = useState<DmLinkWithConversations[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [unreadCounts, setUnreadCounts] = useState<Map<string, number>>(new Map());
-  const roomsChannelRef = useRef<RealtimeChannel | null>(null);
-  const messagesChannelRef = useRef<RealtimeChannel | null>(null);
-  const dmLinkIdsRef = useRef<Set<string>>(new Set());
-  const roomIdsRef = useRef<Set<string>>(new Set());
-  const sessionIdRef = useRef<string | null>(null);
+  const now = useNow(30_000);
+  const [items, setItems] = useState<InboxLink[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const loadDmLinks = useCallback(async (showLoader = true) => {
-    if (showLoader) setLoading(true);
-    const links = await DatabaseService.getMyDmLinks();
-
-    const enriched: DmLinkWithConversations[] = await Promise.all(
-      links.map(async (link) => {
-        const conversations = await DatabaseService.getDmConversations(link.id);
-
-        let totalMessages = 0;
-        for (const room of conversations) {
-          const { count } = await supabase
-            .from('messages')
-            .select('*', { count: 'exact', head: true })
-            .eq('room_id', room.id);
-          totalMessages += count ?? 0;
-        }
-
-        return { ...link, conversations, totalMessages };
-      })
-    );
-
-    dmLinkIdsRef.current = new Set(enriched.map((l) => l.id));
-    const allRoomIds = enriched.flatMap((l) => l.conversations.map((c) => c.id));
-    roomIdsRef.current = new Set(allRoomIds);
-
-    const counts = await LastViewedService.getUnreadCountsForRooms(allRoomIds);
-    setUnreadCounts(counts);
-
-    if (!sessionIdRef.current) {
-      sessionIdRef.current = await SessionManager.getSessionId();
+  const load = async () => {
+    try {
+      setItems(await loadInbox());
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e));
     }
+  };
+  usePolling(load, 10);
 
-    setDmLinks(enriched);
-    if (showLoader) setLoading(false);
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadDmLinks();
-    }, [loadDmLinks])
-  );
-
-  useEffect(() => {
-    roomsChannelRef.current = supabase
-      .channel('dm-inbox-rooms')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'chat_rooms' },
-        (payload: any) => {
-          const newRoom = payload.new;
-          if (newRoom?.room_type === 'dm' && newRoom?.dm_link_id && dmLinkIdsRef.current.has(newRoom.dm_link_id)) {
-            loadDmLinks(false);
-          }
-        }
-      )
-      .subscribe();
-
-    messagesChannelRef.current = supabase
-      .channel('dm-inbox-messages')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'messages' },
-        (payload: any) => {
-          const newMsg = payload.new;
-          if (newMsg?.room_id && roomIdsRef.current.has(newMsg.room_id)) {
-            setDmLinks((prev) =>
-              prev.map((link) => {
-                const match = link.conversations.some((c) => c.id === newMsg.room_id);
-                if (match) return { ...link, totalMessages: link.totalMessages + 1 };
-                return link;
-              })
-            );
-            if (newMsg.session_id !== sessionIdRef.current) {
-              setUnreadCounts((prev) => {
-                const next = new Map(prev);
-                next.set(newMsg.room_id, (next.get(newMsg.room_id) ?? 0) + 1);
-                return next;
-              });
-            }
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      if (roomsChannelRef.current) roomsChannelRef.current.unsubscribe();
-      if (messagesChannelRef.current) messagesChannelRef.current.unsubscribe();
-    };
-  }, [loadDmLinks]);
-
-  const getDmLinkUrl = (linkCode: string) => {
-    return `https://manonym.buzz/dm/${linkCode}`;
+  const copy = async (link: SavedLink) => {
+    await Clipboard.setStringAsync(dmUrl(link.code));
+    Toast.quick('Link copied');
   };
 
-  const handleCopyLink = async (linkCode: string) => {
-    await Clipboard.setStringAsync(getDmLinkUrl(linkCode));
-    Toast.show('Copied', 'DM link copied to clipboard');
+  const toggle = async (link: SavedLink) => {
+    const show = (active: boolean) =>
+      setItems((all) =>
+        (all ?? []).map((item) =>
+          item.link.id === link.id
+            ? { ...item, link: { ...item.link, active } }
+            : item,
+        ),
+      );
+    show(!link.active);
+    try {
+      await setLinkActive(link.id, !link.active);
+    } catch (e) {
+      show(link.active);
+      Toast.quick('Not changed', errorMessage(e));
+    }
   };
 
-  const handleToggleActive = async (linkId: string, currentlyActive: boolean) => {
-    await DatabaseService.toggleDmLink(linkId, !currentlyActive);
-    setDmLinks((prev) =>
-      prev.map((link) =>
-        link.id === linkId ? { ...link, is_active: !currentlyActive } : link
-      )
-    );
+  const open = async (link: SavedLink, room: WireRoom) => {
+    await openConversation(link, room);
+    router.push(`/chat/${room.id}`);
   };
-
-  const formatTimeRemaining = (expiresAt: string) => {
-    const diff = parseUTCDate(expiresAt).getTime() - Date.now();
-    if (diff <= 0) return 'Expired';
-    const hours = Math.floor(diff / (60 * 60 * 1000));
-    const mins = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
-    if (hours > 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
-    if (hours > 0) return `${hours}h ${mins}m`;
-    return `${mins}m`;
-  };
-
-  const isExpired = (expiresAt: string) => {
-    return parseUTCDate(expiresAt).getTime() < Date.now();
-  };
-
-  const renderDmLink = ({ item, index }: { item: DmLinkWithConversations; index: number }) => {
-    const expired = isExpired(item.link_expires_at);
-
-    return (
-      <Animated.View entering={FadeInDown.duration(400).delay(index * 80)}>
-        <View style={[styles.linkCard, expired && styles.linkCardExpired]}>
-          <View style={styles.linkHeader}>
-            <View style={styles.linkHeaderLeft}>
-              <View style={[styles.linkIcon, expired && styles.linkIconExpired]}>
-                <Link size={18} color={expired ? '#555' : '#4CAF50'} />
-              </View>
-              <View>
-                <Text style={[styles.linkName, expired && styles.textExpired]}>
-                  {item.display_name || 'Anonymous DM'}
-                </Text>
-                <Text style={styles.linkCode}>{item.link_code}</Text>
-              </View>
-            </View>
-            <View style={styles.linkActions}>
-              {!expired && (
-                <TouchableOpacity
-                  onPress={() => handleToggleActive(item.id, item.is_active)}
-                  style={styles.actionButton}
-                  activeOpacity={0.7}>
-                  {item.is_active ? (
-                    <Power size={16} color="#4CAF50" />
-                  ) : (
-                    <PowerOff size={16} color="#666" />
-                  )}
-                </TouchableOpacity>
-              )}
-              {!expired && (
-                <TouchableOpacity
-                  onPress={() => handleCopyLink(item.link_code)}
-                  style={styles.actionButton}
-                  activeOpacity={0.7}>
-                  <Copy size={16} color="#888" />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-
-          <View style={styles.linkStats}>
-            <View style={styles.statItem}>
-              <MessageSquare size={13} color={expired ? '#444' : '#666'} />
-              <Text style={[styles.statText, expired && styles.textMuted]}>
-                {item.conversations.length} chats
-              </Text>
-            </View>
-            <View style={styles.statItem}>
-              <Clock size={13} color={expired ? '#444' : '#666'} />
-              <Text style={[styles.statText, expired && styles.textMuted]}>
-                {formatTimeRemaining(item.link_expires_at)}
-              </Text>
-            </View>
-            {!item.is_active && !expired && (
-              <View style={styles.pausedBadge}>
-                <Text style={styles.pausedText}>Paused</Text>
-              </View>
-            )}
-            {expired && (
-              <View style={styles.expiredBadge}>
-                <Text style={styles.expiredBadgeText}>Expired</Text>
-              </View>
-            )}
-          </View>
-
-          {item.conversations.length > 0 && (
-            <View style={styles.conversationsList}>
-              {item.conversations.slice(0, 5).map((room) => {
-                const roomExpired = room.expires_at
-                  ? parseUTCDate(room.expires_at).getTime() < Date.now()
-                  : false;
-
-                const unread = unreadCounts.get(room.id) ?? 0;
-
-                return (
-                  <TouchableOpacity
-                    key={room.id}
-                    style={[styles.conversationRow, roomExpired && styles.conversationRowExpired]}
-                    onPress={() => router.push(`/chat/${room.room_code}`)}
-                    disabled={roomExpired}
-                    activeOpacity={0.7}>
-                    <View style={styles.conversationLeft}>
-                      <View
-                        style={[
-                          styles.conversationDot,
-                          roomExpired && styles.conversationDotExpired,
-                          unread > 0 && !roomExpired && styles.conversationDotUnread,
-                        ]}
-                      />
-                      <Text style={[styles.conversationCode, roomExpired && styles.textMuted]}>
-                        {room.room_code}
-                      </Text>
-                    </View>
-                    <View style={styles.conversationRight}>
-                      {unread > 0 && !roomExpired && (
-                        <View style={styles.unreadBadge}>
-                          <Text style={styles.unreadBadgeText}>
-                            {unread > 99 ? '99+' : unread}
-                          </Text>
-                        </View>
-                      )}
-                      {!roomExpired && <ChevronRight size={16} color="#555" />}
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-              {item.conversations.length > 5 && (
-                <Text style={styles.moreText}>
-                  +{item.conversations.length - 5} more conversations
-                </Text>
-              )}
-            </View>
-          )}
-        </View>
-      </Animated.View>
-    );
-  };
-
-  if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4CAF50" />
-      </View>
-    );
-  }
-
-  if (dmLinks.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <MessageSquare size={40} color="#333" />
-        <Text style={styles.emptyTitle}>No DM Links Yet</Text>
-        <Text style={styles.emptyText}>
-          Create a DM link from the Home tab and share it with others to receive anonymous messages.
-        </Text>
-      </View>
-    );
-  }
 
   return (
-    <FlatList
-      data={dmLinks}
-      renderItem={renderDmLink}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={[
-        styles.listContent,
-        isDesktop && styles.listContentDesktop,
-      ]}
-      showsVerticalScrollIndicator={false}
-    />
+    <ScrollView contentContainerStyle={styles.scroll}>
+      <View style={styles.content}>
+        <ScreenHeader title="Inbox" back={Platform.OS === 'web'} />
+        {error && (
+          <Text style={styles.error} accessibilityRole="alert">
+            {error}
+          </Text>
+        )}
+        {!items && !error && (
+          <ActivityIndicator
+            size="large"
+            color={colors.primary}
+            style={styles.loading}
+          />
+        )}
+
+        {items?.length === 0 && (
+          <View style={styles.empty}>
+            <Inbox size={40} color={colors.textFaint} />
+            <Text style={styles.emptyTitle}>No links yet</Text>
+            <Text style={styles.emptyText}>
+              Create a link, share it, and anonymous messages from people who
+              open it show up here.
+            </Text>
+            <Button
+              label="Create a link"
+              onPress={() => router.push('/open')}
+              style={styles.emptyButton}
+            />
+          </View>
+        )}
+
+        {items?.map(({ link, conversations }) => (
+          <View key={link.id} style={styles.card}>
+            <View style={styles.cardHeader}>
+              <View style={styles.flex}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {link.name ?? 'Anonymous link'}
+                </Text>
+                <Text style={styles.meta}>
+                  {link.active ? '' : 'Paused · '}
+                  {formatTimeLeft(link.expiresAt, now) ?? '0m'} left
+                </Text>
+              </View>
+              <IconButton
+                label={
+                  link.active ? 'Stop taking new chats' : 'Take new chats again'
+                }
+                onPress={() => toggle(link)}
+              >
+                {link.active ? (
+                  <Pause size={18} color={colors.textMuted} />
+                ) : (
+                  <Play size={18} color={colors.primary} />
+                )}
+              </IconButton>
+              <IconButton label="Copy link" onPress={() => copy(link)}>
+                <Copy size={18} color={colors.textMuted} />
+              </IconButton>
+            </View>
+
+            {conversations.length === 0 && (
+              <Text style={styles.none}>No messages yet.</Text>
+            )}
+            {conversations.map(({ room, unread }) => {
+              const visitor = getChatIdentity(room.id, room.creator);
+              return (
+                <Pressable
+                  key={room.id}
+                  style={({ pressed }) => [
+                    styles.row,
+                    pressed && styles.rowPressed,
+                  ]}
+                  onPress={() => open(link, room)}
+                  accessibilityRole="button"
+                >
+                  <View style={[styles.avatar, { borderColor: visitor.color }]}>
+                    <Text style={styles.avatarText}>{visitor.avatar}</Text>
+                  </View>
+                  <View style={styles.flex}>
+                    <Text style={styles.visitor}>{visitor.name}</Text>
+                    <Text style={styles.meta}>
+                      {room.count} {room.count === 1 ? 'message' : 'messages'}
+                    </Text>
+                  </View>
+                  {unread > 0 ? (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>
+                        {unread > 99 ? '99+' : unread}
+                      </Text>
+                    </View>
+                  ) : (
+                    <ChevronRight size={18} color={colors.textFaint} />
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+function IconButton({
+  label,
+  onPress,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Pressable
+      style={styles.iconButton}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      {children}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 32,
-  },
+  scroll: { flexGrow: 1, alignItems: 'center', padding: 18, paddingBottom: 40 },
+  content: { width: '100%', maxWidth: 560 },
+  flex: { flex: 1 },
+  loading: { marginTop: 60 },
+  error: { color: colors.danger, fontSize: 14, marginBottom: 14 },
+  empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 20 },
   emptyTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#888',
-    marginTop: 16,
-    marginBottom: 8,
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: '700',
+    marginTop: 14,
   },
   emptyText: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
+    color: colors.textMuted,
+    fontSize: 15,
     lineHeight: 22,
-    maxWidth: 300,
+    textAlign: 'center',
+    marginTop: 6,
+    maxWidth: 320,
   },
-  listContent: {
-    padding: 16,
-    paddingBottom: 40,
+  emptyButton: { marginTop: 22, paddingHorizontal: 26 },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    padding: 8,
+    marginBottom: 14,
   },
-  listContentDesktop: {
-    maxWidth: 560,
-    alignSelf: 'center',
-    width: '100%',
-  },
-  linkCard: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
-  },
-  linkCardExpired: {
-    opacity: 0.6,
-  },
-  linkHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  linkHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  linkIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(76, 175, 80, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  linkIconExpired: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-  },
-  linkName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  linkCode: {
-    fontSize: 12,
-    color: '#666',
-    fontFamily: 'monospace',
-    marginTop: 2,
-  },
-  linkActions: {
-    flexDirection: 'row',
-    gap: 4,
-  },
-  actionButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  linkStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    marginBottom: 4,
-  },
-  statItem: {
+  cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    paddingLeft: 10,
+    paddingVertical: 4,
   },
-  statText: {
-    fontSize: 13,
-    color: '#666',
-  },
-  textExpired: {
-    color: '#555',
-  },
-  textMuted: {
-    color: '#444',
-  },
-  pausedBadge: {
-    backgroundColor: 'rgba(255, 193, 7, 0.12)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  pausedText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#FFC107',
-  },
-  expiredBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  expiredBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#666',
-  },
-  conversationsList: {
-    marginTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#222',
-    paddingTop: 12,
-  },
-  conversationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-  },
-  conversationRowExpired: {
-    opacity: 0.5,
-  },
-  conversationLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  conversationRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  conversationDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#4CAF50',
-  },
-  conversationDotExpired: {
-    backgroundColor: '#444',
-  },
-  conversationDotUnread: {
-    backgroundColor: '#FF5722',
-  },
-  unreadBadge: {
-    backgroundColor: '#FF5722',
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
+  name: { color: colors.text, fontSize: 17, fontWeight: '700' },
+  meta: { color: colors.textMuted, fontSize: 13, marginTop: 2 },
+  iconButton: {
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
   },
-  unreadBadgeText: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  conversationCode: {
+  none: {
+    color: colors.textMuted,
     fontSize: 14,
-    fontWeight: '500',
-    color: '#ccc',
-    fontFamily: 'monospace',
+    paddingHorizontal: 10,
+    paddingTop: 4,
+    paddingBottom: 12,
   },
-  moreText: {
-    fontSize: 13,
-    color: '#666',
-    textAlign: 'center',
-    marginTop: 8,
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 10,
+    borderRadius: 14,
   },
+  rowPressed: { backgroundColor: colors.surfaceRaised },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bg,
+  },
+  avatarText: { fontSize: 20 },
+  visitor: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  badge: {
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 7,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
+  badgeText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
 });

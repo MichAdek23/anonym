@@ -185,7 +185,7 @@ const SEO_TAGS = `
               "name": "How do I invite someone to chat?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Create a room, then share the unique 6-digit code or QR code with anyone you want to invite. They can join instantly without signing up."
+                "text": "Create a room, then share the room code, invite link or QR code with anyone you want to invite. They can join instantly without signing up."
               }
             }
           ]
@@ -203,10 +203,7 @@ let html = fs.readFileSync(DIST_HTML, 'utf-8');
 
 html = html.replace(/<title>[^<]*<\/title>/, '');
 
-const ADSENSE_SCRIPT = `
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9427942116395472" crossorigin="anonymous"></script>`;
-
-html = html.replace('</head>', SEO_TAGS + ADSENSE_SCRIPT + '\n  </head>');
+html = html.replace('</head>', SEO_TAGS + '\n  </head>');
 
 html = html.replace('<html>', '<html lang="en">');
 

@@ -13,6 +13,12 @@ export const Toast = {
     }
   },
 
+  /** Brief, non-blocking confirmation on every platform. */
+  quick(title: string, message?: string) {
+    if (listener) listener(title, message);
+    else Alert.alert(title, message);
+  },
+
   setListener(fn: ToastListener | null) {
     listener = fn;
   },

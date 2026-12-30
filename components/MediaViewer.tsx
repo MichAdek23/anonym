@@ -3,25 +3,27 @@ import {
   Modal,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
   ActivityIndicator,
   Image as RNImage,
   Platform,
   FlatList,
   Text,
+  useWindowDimensions,
 } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Video, ResizeMode } from 'expo-av';
-import { X, Play, Pause } from 'lucide-react-native';
-import { MediaCacheService } from '@/lib/mediaCacheService';
-import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
+import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { videoStyle } from '@/components/ui/videoStyle';
+import { useMedia } from '@/hooks/useMedia';
+import { Media } from '@/types/chat';
 
 function useWebProtect(ref: React.RefObject<View | null>) {
   useEffect(() => {
     if (Platform.OS !== 'web' || !ref.current) return;
     const el = ref.current as any;
     if (!el) return;
-    const node = el instanceof HTMLElement ? el : el._nativeTag ?? el;
+    const node = el instanceof HTMLElement ? el : (el._nativeTag ?? el);
     if (!(node instanceof HTMLElement)) return;
 
     const block = (e: Event) => e.preventDefault();
@@ -40,7 +42,7 @@ function useWebProtect(ref: React.RefObject<View | null>) {
     const videos = node.querySelectorAll('video');
     videos.forEach((vid: HTMLVideoElement) => {
       vid.addEventListener('contextmenu', block);
-      vid.controlsList?.add('nodownload');
+      (vid as any).controlsList?.add('nodownload');
     });
 
     return () => {
@@ -50,55 +52,55 @@ function useWebProtect(ref: React.RefObject<View | null>) {
   });
 }
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
-
 interface MediaItem {
-  url: string;
-  type: 'image' | 'video';
+  id: string;
+  media: Media;
 }
 
 interface MediaViewerProps {
-  visible: boolean;
-  mediaUrl: string;
-  mediaType: 'image' | 'video';
-  allMedia?: MediaItem[];
-  initialIndex?: number;
+  items: MediaItem[];
+  initialIndex: number;
   onClose: () => void;
 }
 
+function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <TouchableOpacity
+      style={styles.failed}
+      onPress={onRetry}
+      accessibilityRole="button"
+    >
+      <Text style={styles.counterText}>
+        Couldn’t load this. Tap to try again.
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
 function ImageItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
+  const { width, height } = useWindowDimensions();
   const [loading, setLoading] = useState(true);
-  const [cachedUrl, setCachedUrl] = useState<string>(item.url);
+  const [near, setNear] = useState(isActive);
+  const { uri, failed, retry } = useMedia(item.media, near);
   const mediaRef = useRef<View>(null);
   useWebProtect(mediaRef);
 
   useEffect(() => {
-    let mounted = true;
-    const loadMedia = async () => {
-      try {
-        setLoading(true);
-        const cached = await MediaCacheService.getMediaUrl(item.url);
-        if (cached && mounted) setCachedUrl(cached);
-      } catch {
-        if (mounted) setCachedUrl(item.url);
-      }
-    };
-    if (isActive) loadMedia();
-    return () => { mounted = false; };
-  }, [item.url, isActive]);
+    if (isActive) setNear(true);
+  }, [isActive]);
 
   return (
-    <View ref={mediaRef} style={styles.itemContainer}>
-      {loading && (
+    <View ref={mediaRef} style={[styles.itemContainer, { width, height }]}>
+      {loading && !failed && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#4CAF50" />
         </View>
       )}
+      {failed && <LoadFailed onRetry={retry} />}
       <RNImage
-        source={{ uri: cachedUrl }}
-        style={styles.fullMedia}
+        source={uri ? { uri } : undefined}
+        style={{ width, height }}
         resizeMode="contain"
-        onLoadStart={() => setLoading(true)}
         onLoadEnd={() => setLoading(false)}
       />
     </View>
@@ -106,27 +108,18 @@ function ImageItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
 }
 
 function VideoItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
+  const { width, height } = useWindowDimensions();
   const [loading, setLoading] = useState(true);
-  const [cachedUrl, setCachedUrl] = useState<string>(item.url);
+  const [near, setNear] = useState(isActive);
+  const { uri, failed, retry } = useMedia(item.media, near);
   const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<Video>(null);
   const containerRef = useRef<View>(null);
   useWebProtect(containerRef);
 
   useEffect(() => {
-    let mounted = true;
-    const loadMedia = async () => {
-      try {
-        setLoading(true);
-        const cached = await MediaCacheService.getMediaUrl(item.url);
-        if (cached && mounted) setCachedUrl(cached);
-      } catch {
-        if (mounted) setCachedUrl(item.url);
-      }
-    };
-    if (isActive) loadMedia();
-    return () => { mounted = false; };
-  }, [item.url, isActive]);
+    if (isActive) setNear(true);
+  }, [isActive]);
 
   useEffect(() => {
     if (!isActive && videoRef.current) {
@@ -147,24 +140,25 @@ function VideoItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
   };
 
   return (
-    <View ref={containerRef} style={styles.itemContainer}>
-      {loading && (
+    <View ref={containerRef} style={[styles.itemContainer, { width, height }]}>
+      {loading && !failed && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#4CAF50" />
         </View>
       )}
+      {failed && <LoadFailed onRetry={retry} />}
       <TouchableOpacity
-        style={styles.videoTouchable}
+        style={[styles.videoTouchable, { width, height }]}
         activeOpacity={1}
         onPress={togglePlay}
       >
         <Video
           ref={videoRef}
-          source={{ uri: cachedUrl }}
-          style={styles.videoPlayer}
+          source={uri ? { uri } : undefined}
+          style={{ width, height: height * 0.7 }}
+          videoStyle={videoStyle}
           useNativeControls={false}
           resizeMode={ResizeMode.CONTAIN}
-          onLoadStart={() => setLoading(true)}
           onLoad={() => setLoading(false)}
           onPlaybackStatusUpdate={(status: any) => {
             if (status.didJustFinish) setIsPlaying(false);
@@ -174,12 +168,17 @@ function VideoItem({ item, isActive }: { item: MediaItem; isActive: boolean }) {
         {!isPlaying && !loading && (
           <View style={styles.playOverlay}>
             <View style={styles.playCircle}>
-              <Play size={32} color="#fff" fill="#fff" style={{ marginLeft: 3 }} />
+              <Play
+                size={32}
+                color="#fff"
+                fill="#fff"
+                style={{ marginLeft: 3 }}
+              />
             </View>
           </View>
         )}
         {isPlaying && (
-          <View style={styles.pauseIndicator}>
+          <View style={[styles.pauseIndicator, { bottom: height * 0.18 }]}>
             <Pause size={14} color="rgba(255,255,255,0.6)" />
           </View>
         )}
@@ -193,73 +192,84 @@ function PageDots({ total, current }: { total: number; current: number }) {
   return (
     <View style={styles.dotsRow}>
       {Array.from({ length: total }).map((_, i) => (
-        <View
-          key={i}
-          style={[styles.dot, i === current && styles.dotActive]}
-        />
+        <View key={i} style={[styles.dot, i === current && styles.dotActive]} />
       ))}
     </View>
   );
 }
 
 export function MediaViewer({
-  visible,
-  mediaUrl,
-  mediaType,
-  allMedia,
-  initialIndex = 0,
+  items,
+  initialIndex,
   onClose,
 }: MediaViewerProps) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const mediaList = allMedia || [{ url: mediaUrl, type: mediaType }];
+  const lastIndex = items.length - 1;
 
-  useScreenshotProtection();
+  const goTo = useCallback(
+    (index: number) => {
+      if (index < 0 || index > lastIndex) return;
+      flatListRef.current?.scrollToOffset({
+        offset: index * width,
+        animated: true,
+      });
+      setCurrentIndex(index);
+    },
+    [lastIndex, width],
+  );
 
   useEffect(() => {
-    if (visible && allMedia && initialIndex !== undefined) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToIndex({
-          index: initialIndex,
-          animated: false,
-        });
-        setCurrentIndex(initialIndex);
-      }, 100);
-    }
-  }, [visible, initialIndex, allMedia]);
+    if (Platform.OS !== 'web') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
+      if (e.key === 'ArrowRight') goTo(currentIndex + 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [currentIndex, goTo]);
 
-  const handleScroll = useCallback((event: any) => {
-    const offsetX = event.nativeEvent.contentOffset.x;
-    const index = Math.round(offsetX / SCREEN_W);
-    if (index >= 0 && index < mediaList.length) {
-      setCurrentIndex(index);
-    }
-  }, [mediaList.length]);
+  const handleScrollEnd = useCallback(
+    (event: any) => {
+      const index = Math.round(event.nativeEvent.contentOffset.x / width);
+      if (index >= 0 && index <= lastIndex) setCurrentIndex(index);
+    },
+    [lastIndex, width],
+  );
 
-  const renderItem = useCallback(({ item, index }: { item: MediaItem; index: number }) => {
-    const isActive = index === currentIndex;
-    if (item.type === 'video') {
-      return <VideoItem item={item} isActive={isActive} />;
-    }
-    return <ImageItem item={item} isActive={isActive} />;
-  }, [currentIndex]);
+  const renderItem = useCallback(
+    ({ item, index }: { item: MediaItem; index: number }) => {
+      const isActive = index === currentIndex;
+      if (item.media.kind === 'video') {
+        return <VideoItem item={item} isActive={isActive} />;
+      }
+      return <ImageItem item={item} isActive={isActive} />;
+    },
+    [currentIndex],
+  );
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.container}>
-        <View style={styles.toolbar}>
+        <View
+          style={[styles.toolbar, { paddingTop: Math.max(insets.top, 12) }]}
+        >
           <TouchableOpacity
             style={styles.toolbarBtn}
             onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             <X size={22} color="#fff" />
           </TouchableOpacity>
 
-          {mediaList.length > 1 && (
+          {items.length > 1 && (
             <View style={styles.counterPill}>
               <Text style={styles.counterText}>
-                {currentIndex + 1} / {mediaList.length}
+                {currentIndex + 1} / {items.length}
               </Text>
             </View>
           )}
@@ -270,31 +280,43 @@ export function MediaViewer({
         <View style={styles.galleryWrap}>
           <FlatList
             ref={flatListRef}
-            data={mediaList}
+            data={items}
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item, index) => `${item.url}-${index}`}
+            keyExtractor={(item) => item.id}
             renderItem={renderItem}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
+            onScroll={handleScrollEnd}
+            scrollEventThrottle={32}
+            initialScrollIndex={initialIndex}
             getItemLayout={(_, index) => ({
-              length: SCREEN_W,
-              offset: SCREEN_W * index,
+              length: width,
+              offset: width * index,
               index,
             })}
-            onScrollToIndexFailed={(info) => {
-              setTimeout(() => {
-                flatListRef.current?.scrollToIndex({
-                  index: info.index,
-                  animated: false,
-                });
-              }, 100);
-            }}
           />
         </View>
 
-        <PageDots total={mediaList.length} current={currentIndex} />
+        {Platform.OS === 'web' && currentIndex > 0 && (
+          <TouchableOpacity
+            style={[styles.arrow, { left: 16 }]}
+            onPress={() => goTo(currentIndex - 1)}
+            accessibilityLabel="Previous"
+          >
+            <ChevronLeft size={26} color="#fff" />
+          </TouchableOpacity>
+        )}
+        {Platform.OS === 'web' && currentIndex < lastIndex && (
+          <TouchableOpacity
+            style={[styles.arrow, { right: 16 }]}
+            onPress={() => goTo(currentIndex + 1)}
+            accessibilityLabel="Next"
+          >
+            <ChevronRight size={26} color="#fff" />
+          </TouchableOpacity>
+        )}
+
+        <PageDots total={items.length} current={currentIndex} />
       </View>
     </Modal>
   );
@@ -314,7 +336,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: Platform.OS === 'ios' ? 56 : Platform.OS === 'web' ? 20 : 44,
     paddingHorizontal: 16,
     paddingBottom: 14,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -338,18 +359,29 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  arrow: {
+    position: 'absolute',
+    top: '50%',
+    marginTop: -24,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  },
   galleryWrap: {
     flex: 1,
   },
   itemContainer: {
-    width: SCREEN_W,
-    height: SCREEN_H,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  fullMedia: {
-    width: SCREEN_W,
-    height: SCREEN_H,
+  failed: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -358,14 +390,8 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   videoTouchable: {
-    width: SCREEN_W,
-    height: SCREEN_H,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  videoPlayer: {
-    width: SCREEN_W,
-    height: SCREEN_H * 0.7,
   },
   playOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -384,7 +410,6 @@ const styles = StyleSheet.create({
   },
   pauseIndicator: {
     position: 'absolute',
-    bottom: SCREEN_H * 0.18,
     alignSelf: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
     paddingHorizontal: 12,

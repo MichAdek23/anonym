@@ -12,11 +12,14 @@ interface SEOConfig {
 }
 
 const BASE_URL = 'https://manonym.buzz';
-const DEFAULT_OG_IMAGE = 'https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png';
+const DEFAULT_OG_IMAGE =
+  'https://manonym.buzz/manonym.buzz_open(Nest_Hub_Max).png';
 
 function setMetaTag(property: string, content: string, isProperty = false) {
   const attr = isProperty ? 'property' : 'name';
-  let el = document.querySelector(`meta[${attr}="${property}"]`) as HTMLMetaElement | null;
+  let el = document.querySelector(
+    `meta[${attr}="${property}"]`,
+  ) as HTMLMetaElement | null;
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, property);
@@ -26,7 +29,9 @@ function setMetaTag(property: string, content: string, isProperty = false) {
 }
 
 function setCanonical(url: string) {
-  let el = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  let el = document.querySelector(
+    'link[rel="canonical"]',
+  ) as HTMLLinkElement | null;
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', 'canonical');
@@ -54,7 +59,10 @@ export function useSEO(config: SEOConfig) {
     if (config.noIndex) {
       setMetaTag('robots', 'noindex, nofollow');
     } else {
-      setMetaTag('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+      setMetaTag(
+        'robots',
+        'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      );
     }
     setCanonical(fullUrl);
 
@@ -67,5 +75,13 @@ export function useSEO(config: SEOConfig) {
     setMetaTag('twitter:title', fullTitle);
     setMetaTag('twitter:description', config.description);
     setMetaTag('twitter:image', ogImage);
-  }, [config.title, config.description, config.path, config.ogImage, config.ogType, config.keywords, config.noIndex]);
+  }, [
+    config.title,
+    config.description,
+    config.path,
+    config.ogImage,
+    config.ogType,
+    config.keywords,
+    config.noIndex,
+  ]);
 }

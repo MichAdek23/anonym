@@ -24,7 +24,8 @@ export default function TermsOfServiceScreen() {
       'Manonym Terms of Service. Read the terms and conditions for using our anonymous messaging platform including user responsibilities and service guidelines.',
     path: '/legal/terms',
     ogType: 'article',
-    keywords: 'manonym terms of service, anonymous chat terms, messaging app terms and conditions',
+    keywords:
+      'manonym terms of service, anonymous chat terms, messaging app terms and conditions',
   });
 
   return (
@@ -32,8 +33,15 @@ export default function TermsOfServiceScreen() {
       {isWeb ? (
         <View style={styles.navbar}>
           <View style={[styles.navInner, isDesktop && styles.navInnerDesktop]}>
-            <TouchableOpacity onPress={() => router.push('/')} style={styles.navLeft}>
-              <Image source={require('@/assets/m.png')} style={styles.navLogo} resizeMode="contain" />
+            <TouchableOpacity
+              onPress={() => router.push('/')}
+              style={styles.navLeft}
+            >
+              <Image
+                source={require('@/assets/m.png')}
+                style={styles.navLogo}
+                resizeMode="contain"
+              />
               <Text style={styles.navBrand}>Manonym</Text>
             </TouchableOpacity>
             <View style={styles.navRight}>
@@ -45,58 +53,71 @@ export default function TermsOfServiceScreen() {
         </View>
       ) : (
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
             <ArrowLeft size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Terms of Service</Text>
         </View>
       )}
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}>
-          <Text style={styles.lastUpdated}>Last Updated: February 22, 2026</Text>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={[styles.content, isWeb && isDesktop && styles.contentDesktop]}
+        >
+          <Text style={styles.lastUpdated}>
+            Last Updated: December 30, 2026
+          </Text>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Acceptance of Terms</Text>
             <Text style={styles.paragraph}>
-              By downloading, installing, or using Manonym, you agree to be bound
-              by these Terms of Service. If you do not agree to these terms, do not use
-              the application.
+              By downloading, installing, or using Manonym, you agree to be
+              bound by these Terms of Service. If you do not agree to these
+              terms, do not use the application.
             </Text>
             <Text style={styles.paragraph}>
-              These terms constitute a legally binding agreement between you and Manonym. We reserve the right to modify these terms at any time.
+              These terms constitute a legally binding agreement between you and
+              Manonym. We reserve the right to modify these terms at any time.
             </Text>
           </View>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>2. Description of Service</Text>
             <Text style={styles.paragraph}>
-              Manonym is a privacy-focused messaging application that allows users
-              to communicate anonymously. Key features include:
+              Manonym is a privacy-focused messaging application that allows
+              users to communicate anonymously. Key features include:
             </Text>
             <Text style={styles.bulletPoint}>
               • Anonymous messaging without registration or account creation
             </Text>
             <Text style={styles.bulletPoint}>
-              • Self-destructing messages that automatically expire based on room settings
+              • Self-destructing messages that automatically expire based on
+              room settings
             </Text>
             <Text style={styles.bulletPoint}>
-              • Encrypted communication via HTTPS
+              • End-to-end encrypted messages, photos and videos
             </Text>
             <Text style={styles.bulletPoint}>
               • Screenshot and screen recording prevention on iOS and Android
             </Text>
             <Text style={styles.bulletPoint}>
-              • Media sharing including images, videos, GIFs, and stickers
+              • Sharing photos, videos, GIFs and your own stickers
             </Text>
             <Text style={styles.bulletPoint}>
-              • Media editing tools including cropping, drawing, text overlays, and video trimming
+              • Cropping photos and adding captions before sending
             </Text>
             <Text style={styles.bulletPoint}>
               • Emoji reactions and message replies
             </Text>
             <Text style={styles.bulletPoint}>
-              • Room-based conversations with shareable codes and QR code invitations
+              • Room-based conversations with shareable codes and QR code
+              invitations
             </Text>
             <Text style={styles.bulletPoint}>
               • Deep link support for joining rooms via web links
@@ -104,9 +125,7 @@ export default function TermsOfServiceScreen() {
             <Text style={styles.bulletPoint}>
               • Offline message queuing and automatic sync
             </Text>
-            <Text style={styles.bulletPoint}>
-              • Real-time message delivery
-            </Text>
+            <Text style={styles.bulletPoint}>• Real-time message delivery</Text>
           </View>
 
           <View style={styles.section}>
@@ -186,12 +205,12 @@ export default function TermsOfServiceScreen() {
             <Text style={styles.sectionTitle}>5. Age Requirements</Text>
             <Text style={styles.paragraph}>
               You must be at least 13 years old to use Manonym. If you are under
-              18, you must have permission from a parent or guardian. We do not knowingly
-              collect information from children under 13.
+              18, you must have permission from a parent or guardian. We do not
+              knowingly collect information from children under 13.
             </Text>
             <Text style={styles.paragraph}>
-              By using the service, you represent and warrant that you meet these age
-              requirements.
+              By using the service, you represent and warrant that you meet
+              these age requirements.
             </Text>
           </View>
 
@@ -201,7 +220,8 @@ export default function TermsOfServiceScreen() {
               Manonym does not require account creation. Instead:
             </Text>
             <Text style={styles.bulletPoint}>
-              • Each installation generates a random anonymous session ID and device ID
+              • Each installation creates a random secret that identifies it
+              anonymously
             </Text>
             <Text style={styles.bulletPoint}>
               • You are responsible for maintaining your device security
@@ -210,98 +230,53 @@ export default function TermsOfServiceScreen() {
               • Room codes should be shared only with intended participants
             </Text>
             <Text style={styles.bulletPoint}>
-              • We cannot recover lost room codes or messages
+              • We cannot recover lost room codes or messages, because we never
+              receive the codes
             </Text>
             <Text style={styles.bulletPoint}>
-              • Reinstalling the app generates a new session, and your previous session data cannot be recovered
+              • Reinstalling the app generates a new session, and your previous
+              session data cannot be recovered
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>7. Premium Subscription</Text>
-            <Text style={styles.paragraph}>
-              Manonym offers a Premium subscription:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • One-time payment of ₦5,000 (Nigerian Naira)
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Lifetime ad-free access on the device
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Unlocks screenshot and screen recording capability on mobile devices
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Payments processed through Paystack
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Premium status is tied to your device/session
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Non-transferable between devices
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Activated immediately upon successful payment verification
-            </Text>
-            <Text style={styles.paragraph}>
-              All purchases are subject to our Refund Policy. By purchasing Premium,
-              you agree to the terms and the price displayed at the time of purchase.
-            </Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>8. Message Expiration</Text>
+            <Text style={styles.sectionTitle}>7. Message Expiration</Text>
             <Text style={styles.paragraph}>
               All messages in Manonym are temporary:
             </Text>
             <Text style={styles.bulletPoint}>
-              • Messages automatically expire based on room settings configured at room creation
+              • Messages automatically expire based on room settings configured
+              at room creation
             </Text>
             <Text style={styles.bulletPoint}>
-              • Once expired, messages, reactions, replies, and associated media are permanently deleted
+              • Once expired, messages, reactions, replies, and associated media
+              are permanently deleted
             </Text>
             <Text style={styles.bulletPoint}>
               • We cannot recover expired messages under any circumstances
             </Text>
             <Text style={styles.bulletPoint}>
-              • You are responsible for saving important information before expiration
+              • You are responsible for saving important information before
+              expiration
             </Text>
             <Text style={styles.bulletPoint}>
-              • Expired rooms and all associated data are automatically cleaned up by scheduled server processes
+              • Expired rooms and all associated data are automatically cleaned
+              up by scheduled server processes
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>9. Advertisements</Text>
+            <Text style={styles.sectionTitle}>8. Rate Limiting</Text>
             <Text style={styles.paragraph}>
-              The web version of Manonym displays advertisements:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Ads are served by Google AdSense and appear periodically within the chat interface
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • No advertisements are shown on native iOS or Android apps
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Premium subscribers enjoy an ad-free experience across all platforms
-            </Text>
-            <Text style={styles.paragraph}>
-              We reserve the right to modify ad placements and frequency at any time.
+              To maintain service quality and prevent abuse, Manonym enforces
+              rate limits on certain actions including room creation. Exceeding
+              these limits may temporarily restrict your ability to use certain
+              features. Limits reset automatically.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>10. Rate Limiting</Text>
-            <Text style={styles.paragraph}>
-              To maintain service quality and prevent abuse, Manonym enforces rate
-              limits on certain actions including room creation. Exceeding these limits
-              may temporarily restrict your ability to use certain features. Rate limits
-              are applied per session and reset automatically.
-            </Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>11. Service Availability</Text>
+            <Text style={styles.sectionTitle}>9. Service Availability</Text>
             <Text style={styles.paragraph}>
               We strive to provide reliable service, but we cannot guarantee:
             </Text>
@@ -321,47 +296,27 @@ export default function TermsOfServiceScreen() {
               • That the service will meet your specific requirements
             </Text>
             <Text style={styles.paragraph}>
-              We reserve the right to modify, suspend, or discontinue any part of the
-              service at any time without notice.
+              We reserve the right to modify, suspend, or discontinue any part
+              of the service at any time without notice.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>12. Third-Party Content</Text>
+            <Text style={styles.sectionTitle}>10. Intellectual Property</Text>
             <Text style={styles.paragraph}>
-              Manonym integrates third-party content and services:
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • GIFs and stickers are provided by GIPHY and are subject to GIPHY's terms of service
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Advertisements are served by Google AdSense and are subject to Google's policies
-            </Text>
-            <Text style={styles.bulletPoint}>
-              • Payment processing is handled by Paystack and is subject to Paystack's terms
+              All content, features, and functionality of Manonym are owned by
+              us and are protected by copyright, trademark, and other
+              intellectual property laws.
             </Text>
             <Text style={styles.paragraph}>
-              We are not responsible for the content, accuracy, or availability of
-              third-party services or content accessed through the application.
+              You retain ownership of content you share through the service. By
+              sharing content, you grant us a license to store and transmit it
+              as necessary to provide the service.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>13. Intellectual Property</Text>
-            <Text style={styles.paragraph}>
-              All content, features, and functionality of Manonym are owned by us
-              and are protected by copyright, trademark, and other intellectual property
-              laws.
-            </Text>
-            <Text style={styles.paragraph}>
-              You retain ownership of content you share through the service. By sharing
-              content, you grant us a license to store and transmit it as necessary to
-              provide the service.
-            </Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>14. Disclaimers</Text>
+            <Text style={styles.sectionTitle}>11. Disclaimers</Text>
             <Text style={styles.paragraph}>
               MANONYM IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES
               OF ANY KIND, EITHER EXPRESS OR IMPLIED.
@@ -382,14 +337,16 @@ export default function TermsOfServiceScreen() {
               • That the service will be error-free or virus-free
             </Text>
             <Text style={styles.bulletPoint}>
-              • That screenshot or screen recording prevention will be effective in all circumstances
+              • That screenshot or screen recording prevention will be effective
+              in all circumstances
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>15. Limitation of Liability</Text>
+            <Text style={styles.sectionTitle}>12. Limitation of Liability</Text>
             <Text style={styles.paragraph}>
-              TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR:
+              TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE
+              FOR:
             </Text>
             <Text style={styles.bulletPoint}>
               • Any indirect, incidental, or consequential damages
@@ -407,23 +364,22 @@ export default function TermsOfServiceScreen() {
               • Service interruptions or data loss
             </Text>
             <Text style={styles.bulletPoint}>
-              • Loss of messages due to expiration, network issues, or offline sync failures
+              • Loss of messages due to expiration, network issues, or offline
+              sync failures
             </Text>
             <Text style={styles.paragraph}>
-              Our total liability shall not exceed the amount you paid for Premium
-              subscription (if any) in the past 12 months.
+              Manonym is provided free of charge, and our total liability shall
+              not exceed the amount you paid to use it.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>16. Indemnification</Text>
+            <Text style={styles.sectionTitle}>13. Indemnification</Text>
             <Text style={styles.paragraph}>
               You agree to indemnify and hold harmless Manonym from any claims,
               damages, losses, and expenses (including legal fees) arising from:
             </Text>
-            <Text style={styles.bulletPoint}>
-              • Your use of the service
-            </Text>
+            <Text style={styles.bulletPoint}>• Your use of the service</Text>
             <Text style={styles.bulletPoint}>
               • Your violation of these terms
             </Text>
@@ -436,10 +392,8 @@ export default function TermsOfServiceScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>17. Termination</Text>
-            <Text style={styles.paragraph}>
-              We reserve the right to:
-            </Text>
+            <Text style={styles.sectionTitle}>14. Termination</Text>
+            <Text style={styles.paragraph}>We reserve the right to:</Text>
             <Text style={styles.bulletPoint}>
               • Suspend or terminate your access at any time for any reason
             </Text>
@@ -453,40 +407,42 @@ export default function TermsOfServiceScreen() {
               • Report illegal activities to law enforcement
             </Text>
             <Text style={styles.paragraph}>
-              You may stop using the service at any time by uninstalling the application.
+              You may stop using the service at any time by uninstalling the
+              application.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>18. Governing Law</Text>
+            <Text style={styles.sectionTitle}>15. Governing Law</Text>
             <Text style={styles.paragraph}>
-              These Terms of Service are governed by the laws of the Federal Republic
-              of Nigeria. Any disputes shall be resolved in Nigerian courts.
+              These Terms of Service are governed by the laws of the Federal
+              Republic of Nigeria. Any disputes shall be resolved in Nigerian
+              courts.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>19. Changes to Terms</Text>
+            <Text style={styles.sectionTitle}>16. Changes to Terms</Text>
             <Text style={styles.paragraph}>
-              We may update these Terms of Service at any time. Continued use of the
-              service after changes constitutes acceptance of the new terms. Material
-              changes will be communicated through the app.
+              We may update these Terms of Service at any time. Continued use of
+              the service after changes constitutes acceptance of the new terms.
+              Material changes will be communicated through the app.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>20. Severability</Text>
+            <Text style={styles.sectionTitle}>17. Severability</Text>
             <Text style={styles.paragraph}>
-              If any provision of these terms is found to be unenforceable, the remaining
-              provisions will continue in full force and effect.
+              If any provision of these terms is found to be unenforceable, the
+              remaining provisions will continue in full force and effect.
             </Text>
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>21. Entire Agreement</Text>
+            <Text style={styles.sectionTitle}>18. Entire Agreement</Text>
             <Text style={styles.paragraph}>
-              These Terms of Service, along with our Privacy Policy and Refund Policy,
-              constitute the entire agreement between you and Manonym.
+              These Terms of Service, along with our Privacy Policy, constitute
+              the entire agreement between you and Manonym.
             </Text>
           </View>
 

@@ -1,349 +1,456 @@
-import React, { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  View,
+  ActivityIndicator,
+  Image,
+  PanResponder,
+  Pressable,
   StyleSheet,
-  Dimensions,
-  TouchableOpacity,
   Text,
-  Modal,
-  Platform,
+  View,
 } from 'react-native';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { X, Check, ZoomIn, ZoomOut, RotateCw } from 'lucide-react-native';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { RotateCw } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors } from '@/lib/theme';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-const CROP_AREA_SIZE = SCREEN_WIDTH - 40;
+/** Crop frame in on-screen points, relative to the displayed image. */
+interface Frame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+type Handle = 'move' | 'tl' | 'tr' | 'bl' | 'br';
+
+const MIN_SIZE = 64;
+const HANDLE = 44;
+
+const RATIOS: { label: string; value: number | null }[] = [
+  { label: 'Free', value: null },
+  { label: 'Square', value: 1 },
+  { label: '4:3', value: 4 / 3 },
+  { label: '16:9', value: 16 / 9 },
+  { label: '9:16', value: 9 / 16 },
+];
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+function fitFrame(width: number, height: number, ratio: number | null): Frame {
+  if (!ratio) return { x: 0, y: 0, w: width, h: height };
+  const w = Math.min(width, height * ratio);
+  const h = w / ratio;
+  return { x: (width - w) / 2, y: (height - h) / 2, w, h };
+}
+
+function resizeFrame(
+  start: Frame,
+  handle: Handle,
+  dx: number,
+  dy: number,
+  bounds: { width: number; height: number },
+  ratio: number | null,
+): Frame {
+  if (handle === 'move') {
+    return {
+      ...start,
+      x: clamp(start.x + dx, 0, bounds.width - start.w),
+      y: clamp(start.y + dy, 0, bounds.height - start.h),
+    };
+  }
+
+  const left = handle === 'tl' || handle === 'bl';
+  const top = handle === 'tl' || handle === 'tr';
+  // The opposite corner stays put; the frame can grow only up to the image edge.
+  const anchorX = left ? start.x + start.w : start.x;
+  const anchorY = top ? start.y + start.h : start.y;
+  const maxW = left ? anchorX : bounds.width - anchorX;
+  const maxH = top ? anchorY : bounds.height - anchorY;
+
+  let w = clamp(start.w + (left ? -dx : dx), Math.min(MIN_SIZE, maxW), maxW);
+  let h = clamp(start.h + (top ? -dy : dy), Math.min(MIN_SIZE, maxH), maxH);
+  if (ratio) {
+    w = Math.min(w, maxH * ratio);
+    h = w / ratio;
+  }
+  return {
+    x: left ? anchorX - w : anchorX,
+    y: top ? anchorY - h : anchorY,
+    w,
+    h,
+  };
+}
 
 interface ImageCropEditorProps {
-  visible: boolean;
   imageUri: string;
-  onCropComplete: (croppedUri: string) => void;
+  onDone: (uri: string) => void;
   onCancel: () => void;
 }
 
 export function ImageCropEditor({
-  visible,
   imageUri,
-  onCropComplete,
+  onDone,
   onCancel,
 }: ImageCropEditorProps) {
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-  const [processing, setProcessing] = useState(false);
-  const [rotation, setRotation] = useState(0);
+  const insets = useSafeAreaInsets();
+  const [image, setImage] = useState<{
+    uri: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [stage, setStage] = useState({ width: 0, height: 0 });
+  const [ratio, setRatio] = useState<number | null>(null);
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const scale = useSharedValue(1);
-  const savedScale = useSharedValue(1);
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-  const savedTranslateX = useSharedValue(0);
-  const savedTranslateY = useSharedValue(0);
-
-  const initialScale = useRef(1);
-
-  const onImageLoad = (event: any) => {
-    const { width, height } = event.nativeEvent;
-    setImageSize({ width, height });
-
-    const imageAspect = width / height;
-    const cropAspect = 1;
-
-    let calcScale = 1;
-    if (imageAspect > cropAspect) {
-      calcScale = CROP_AREA_SIZE / height;
-    } else {
-      calcScale = CROP_AREA_SIZE / width;
-    }
-
-    initialScale.current = calcScale;
-    scale.value = calcScale;
-    savedScale.value = calcScale;
-  };
-
-  const pinchGesture = Gesture.Pinch()
-    .onUpdate((e) => {
-      scale.value = savedScale.value * e.scale;
-    })
-    .onEnd(() => {
-      savedScale.value = scale.value;
-    });
-
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      translateX.value = savedTranslateX.value + e.translationX;
-      translateY.value = savedTranslateY.value + e.translationY;
-    })
-    .onEnd(() => {
-      savedTranslateX.value = translateX.value;
-      savedTranslateY.value = translateY.value;
-    });
-
-  const composed = Gesture.Simultaneous(pinchGesture, panGesture);
-
-  const handleZoomIn = () => {
-    scale.value = withSpring(Math.min(scale.value * 1.2, 5));
-    savedScale.value = scale.value;
-  };
-
-  const handleZoomOut = () => {
-    scale.value = withSpring(Math.max(scale.value * 0.8, initialScale.current));
-    savedScale.value = scale.value;
-  };
-
-  const handleRotate = () => {
-    setRotation((prev) => (prev + 90) % 360);
-  };
-
-  const handleReset = () => {
-    scale.value = withSpring(initialScale.current);
-    savedScale.value = initialScale.current;
-    translateX.value = withSpring(0);
-    translateY.value = withSpring(0);
-    savedTranslateX.value = 0;
-    savedTranslateY.value = 0;
-    setRotation(0);
-  };
-
-  const handleCrop = async () => {
-    setProcessing(true);
-
+  const process = async (work: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
     try {
-      const cropAreaX = (SCREEN_WIDTH - CROP_AREA_SIZE) / 2;
-      const cropAreaY = (SCREEN_HEIGHT - CROP_AREA_SIZE) / 2;
-
-      const currentScale = scale.value;
-      const displayWidth = imageSize.width * currentScale;
-      const displayHeight = imageSize.height * currentScale;
-
-      const imageLeft = SCREEN_WIDTH / 2 - displayWidth / 2 + translateX.value;
-      const imageTop = SCREEN_HEIGHT / 2 - displayHeight / 2 + translateY.value;
-
-      const cropX = (cropAreaX - imageLeft) / currentScale;
-      const cropY = (cropAreaY - imageTop) / currentScale;
-      const cropWidth = CROP_AREA_SIZE / currentScale;
-      const cropHeight = CROP_AREA_SIZE / currentScale;
-
-      const actions: any[] = [];
-
-      if (rotation !== 0) {
-        actions.push({ rotate: rotation });
-      }
-
-      actions.push({
-        crop: {
-          originX: Math.max(0, cropX),
-          originY: Math.max(0, cropY),
-          width: Math.min(cropWidth, imageSize.width - Math.max(0, cropX)),
-          height: Math.min(cropHeight, imageSize.height - Math.max(0, cropY)),
-        },
-      });
-
-      actions.push({ resize: { width: 1080 } });
-
-      const result = await ImageManipulator.manipulateAsync(
-        imageUri,
-        actions,
-        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
-      );
-
-      onCropComplete(result.uri);
-    } catch (error) {
-      console.error('Error cropping image:', error);
-    } finally {
-      setProcessing(false);
+      await work();
+    } catch (e) {
+      console.error('Error editing image:', e);
+      setError('Couldn’t edit this image.');
     }
+    setBusy(false);
   };
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-      { scale: scale.value },
-      { rotate: `${rotation}deg` },
-    ],
-  }));
+  // An empty edit bakes in the camera orientation and reports the true pixel size.
+  useEffect(() => {
+    process(async () =>
+      setImage(await ImageManipulator.manipulateAsync(imageUri, [])),
+    );
+  }, [imageUri]);
+
+  const scale =
+    image && stage.width
+      ? Math.min(stage.width / image.width, stage.height / image.height)
+      : 0;
+  const shown = {
+    width: (image?.width ?? 0) * scale,
+    height: (image?.height ?? 0) * scale,
+  };
+
+  useEffect(() => {
+    if (shown.width > 0) setFrame(fitFrame(shown.width, shown.height, ratio));
+  }, [shown.width, shown.height, ratio]);
+
+  const latest = useRef({ frame, shown, ratio });
+  latest.current = { frame, shown, ratio };
+  const start = useRef<Frame | null>(null);
+
+  const responders = useRef(
+    Object.fromEntries(
+      (['move', 'tl', 'tr', 'bl', 'br'] as Handle[]).map((handle) => [
+        handle,
+        PanResponder.create({
+          onStartShouldSetPanResponder: () => true,
+          onMoveShouldSetPanResponder: () => true,
+          onPanResponderTerminationRequest: () => false,
+          onPanResponderGrant: () => {
+            start.current = latest.current.frame;
+          },
+          onPanResponderMove: (_, g) => {
+            if (!start.current) return;
+            const { shown: bounds, ratio: lock } = latest.current;
+            setFrame(
+              resizeFrame(start.current, handle, g.dx, g.dy, bounds, lock),
+            );
+          },
+        }),
+      ]),
+    ) as Record<Handle, ReturnType<typeof PanResponder.create>>,
+  ).current;
+
+  const rotate = () =>
+    process(async () => {
+      if (image)
+        setImage(
+          await ImageManipulator.manipulateAsync(image.uri, [{ rotate: 90 }]),
+        );
+    });
+
+  const apply = () =>
+    process(async () => {
+      if (!image || !frame) return;
+      const originX = clamp(Math.round(frame.x / scale), 0, image.width - 1);
+      const originY = clamp(Math.round(frame.y / scale), 0, image.height - 1);
+      const width = clamp(
+        Math.round(frame.w / scale),
+        1,
+        image.width - originX,
+      );
+      const height = clamp(
+        Math.round(frame.h / scale),
+        1,
+        image.height - originY,
+      );
+      const isWhole = width === image.width && height === image.height;
+      const result = isWhole
+        ? image
+        : await ImageManipulator.manipulateAsync(
+            image.uri,
+            [{ crop: { originX, originY, width, height } }],
+            { compress: 0.95, format: ImageManipulator.SaveFormat.JPEG },
+          );
+      onDone(result.uri);
+    });
 
   return (
-    <Modal visible={visible} animationType="fade" transparent={false}>
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onCancel} style={styles.headerButton}>
-            <X size={24} color="#fff" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Crop Image</Text>
-          <TouchableOpacity
-            onPress={handleCrop}
-            style={styles.headerButton}
-            disabled={processing}
-          >
-            <Check size={24} color={processing ? '#666' : '#25D366'} />
-          </TouchableOpacity>
-        </View>
-
-        <GestureDetector gesture={composed}>
-          <View style={styles.imageWrapper}>
-            <Animated.Image
-              source={{ uri: imageUri }}
-              style={[
-                styles.image,
-                animatedStyle,
-              ]}
-              onLoad={onImageLoad}
-              resizeMode="contain"
-            />
-          </View>
-        </GestureDetector>
-
-        <View style={styles.cropOverlay} pointerEvents="none">
-          <View style={styles.dimOverlay}>
-            <View style={styles.dimTop} />
-            <View style={styles.dimMiddle}>
-              <View style={styles.dimSide} />
-              <View style={styles.cropArea} />
-              <View style={styles.dimSide} />
-            </View>
-            <View style={styles.dimBottom} />
-          </View>
-
-          <View style={styles.cropBorder} />
-        </View>
-
-        <View style={styles.controls}>
-          <TouchableOpacity onPress={handleZoomOut} style={styles.controlButton}>
-            <ZoomOut size={24} color="#fff" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleZoomIn} style={styles.controlButton}>
-            <ZoomIn size={24} color="#fff" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleRotate} style={styles.controlButton}>
-            <RotateCw size={24} color="#fff" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleReset} style={styles.controlButton}>
-            <Text style={styles.resetText}>Reset</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.instructions}>
-          <Text style={styles.instructionsText}>
-            Drag to move • Pinch to zoom • Use buttons for controls
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: Math.max(insets.top, 12),
+          paddingBottom: Math.max(insets.bottom, 12),
+        },
+      ]}
+    >
+      <View style={styles.header}>
+        <Pressable
+          style={styles.textButton}
+          onPress={onCancel}
+          accessibilityRole="button"
+        >
+          <Text style={styles.cancel}>Cancel</Text>
+        </Pressable>
+        <Text style={styles.title}>Crop</Text>
+        <Pressable
+          style={styles.textButton}
+          onPress={apply}
+          disabled={busy || !frame}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.done, (busy || !frame) && styles.disabled]}>
+            Done
           </Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.stageOuter}>
+        <View
+          style={styles.stage}
+          onLayout={(e) => {
+            const { width, height } = e.nativeEvent.layout;
+            setStage({ width, height });
+          }}
+        >
+          {image && frame && (
+            <View style={shown}>
+              <Image source={{ uri: image.uri }} style={shown} />
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.shade,
+                  { left: 0, right: 0, top: 0, height: frame.y },
+                ]}
+              />
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.shade,
+                  { left: 0, right: 0, top: frame.y + frame.h, bottom: 0 },
+                ]}
+              />
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.shade,
+                  { left: 0, width: frame.x, top: frame.y, height: frame.h },
+                ]}
+              />
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.shade,
+                  {
+                    left: frame.x + frame.w,
+                    right: 0,
+                    top: frame.y,
+                    height: frame.h,
+                  },
+                ]}
+              />
+              <View
+                {...responders.move.panHandlers}
+                accessibilityLabel="Crop area"
+                style={[
+                  styles.frame,
+                  {
+                    left: frame.x,
+                    top: frame.y,
+                    width: frame.w,
+                    height: frame.h,
+                  },
+                ]}
+              >
+                <View
+                  pointerEvents="none"
+                  style={[styles.gridV, { left: '33.33%' }]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[styles.gridV, { left: '66.66%' }]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[styles.gridH, { top: '33.33%' }]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[styles.gridH, { top: '66.66%' }]}
+                />
+              </View>
+              {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => {
+                const isLeft = corner === 'tl' || corner === 'bl';
+                const isTop = corner === 'tl' || corner === 'tr';
+                return (
+                  <View
+                    key={corner}
+                    {...responders[corner].panHandlers}
+                    style={[
+                      styles.handle,
+                      {
+                        left:
+                          (isLeft ? frame.x : frame.x + frame.w) - HANDLE / 2,
+                        top: (isTop ? frame.y : frame.y + frame.h) - HANDLE / 2,
+                      },
+                    ]}
+                  >
+                    <View style={styles.handleDot} />
+                  </View>
+                );
+              })}
+            </View>
+          )}
+          {busy && (
+            <ActivityIndicator
+              style={StyleSheet.absoluteFill}
+              size="large"
+              color={colors.primary}
+            />
+          )}
         </View>
       </View>
-    </Modal>
+
+      {error && <Text style={styles.error}>{error}</Text>}
+
+      <View style={styles.controls}>
+        <Pressable
+          style={styles.rotate}
+          onPress={rotate}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityLabel="Rotate"
+        >
+          <RotateCw size={20} color="#fff" />
+        </Pressable>
+        {RATIOS.map(({ label, value }) => (
+          <Pressable
+            key={label}
+            style={[styles.ratio, ratio === value && styles.ratioActive]}
+            onPress={() => setRatio(value)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: ratio === value }}
+          >
+            <Text
+              style={[
+                styles.ratioText,
+                ratio === value && styles.ratioTextActive,
+              ]}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
+  container: { flex: 1, backgroundColor: '#000' },
   header: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? 50 : 20,
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    zIndex: 10,
+    paddingHorizontal: 8,
   },
-  headerButton: {
-    width: 40,
-    height: 40,
+  title: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  textButton: {
+    minWidth: 72,
+    height: 44,
+    paddingHorizontal: 10,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  imageWrapper: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  image: {
-    width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT,
-  },
-  cropOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dimOverlay: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  dimTop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-  },
-  dimMiddle: {
-    flexDirection: 'row',
-    height: CROP_AREA_SIZE,
-  },
-  dimSide: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-  },
-  dimBottom: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-  },
-  cropArea: {
-    width: CROP_AREA_SIZE,
-    height: CROP_AREA_SIZE,
-  },
-  cropBorder: {
+  cancel: { color: '#fff', fontSize: 16 },
+  done: { color: '#7fd18a', fontSize: 16, fontWeight: '700' },
+  disabled: { opacity: 0.4 },
+  // The margin keeps corner handles reachable when the frame touches the image edge.
+  stageOuter: { flex: 1, padding: 24 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  shade: { position: 'absolute', backgroundColor: 'rgba(0, 0, 0, 0.6)' },
+  frame: { position: 'absolute', borderWidth: 1.5, borderColor: '#fff' },
+  gridV: {
     position: 'absolute',
-    width: CROP_AREA_SIZE,
-    height: CROP_AREA_SIZE,
-    borderWidth: 2,
-    borderColor: '#fff',
-    borderRadius: 8,
+    top: 0,
+    bottom: 0,
+    width: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255,255,255,0.5)',
+  },
+  gridH: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255,255,255,0.5)',
+  },
+  handle: {
+    position: 'absolute',
+    width: HANDLE,
+    height: HANDLE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  handleDot: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#fff',
+  },
+  error: {
+    color: colors.danger,
+    textAlign: 'center',
+    fontSize: 14,
+    paddingBottom: 8,
   },
   controls: {
-    position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 120 : 100,
-    alignSelf: 'center',
     flexDirection: 'row',
-    gap: 16,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    borderRadius: 30,
-  },
-  controlButton: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 22,
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  resetText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+  rotate: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceRaised,
+    marginRight: 4,
   },
-  instructions: {
-    position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 50 : 30,
-    alignSelf: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    borderRadius: 20,
+  ratio: {
+    height: 38,
+    paddingHorizontal: 11,
+    borderRadius: 19,
+    justifyContent: 'center',
   },
-  instructionsText: {
-    color: '#fff',
-    fontSize: 14,
-  },
+  ratioActive: { backgroundColor: colors.surfaceRaised },
+  ratioText: { color: colors.textMuted, fontSize: 14, fontWeight: '600' },
+  ratioTextActive: { color: '#fff' },
 });

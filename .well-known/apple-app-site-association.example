@@ -4,7 +4,7 @@
     "details": [
       {
         "appID": "TEAMID.com.anonymouschat.app",
-        "paths": ["/join/*"]
+        "paths": ["/join", "/join/*", "/dm", "/dm/*"]
       }
     ]
   }

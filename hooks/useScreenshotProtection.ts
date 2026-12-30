@@ -1,31 +1,18 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import * as ScreenCapture from 'expo-screen-capture';
-import { SubscriptionService } from '@/lib/subscriptionService';
 
+/**
+ * Screenshots and screen recording are blocked in the whole app, always. Browsers offer
+ * websites no way to do this.
+ */
 export function useScreenshotProtection() {
   useEffect(() => {
     if (Platform.OS === 'web') return;
-
-    const manage = async () => {
-      try {
-        const hasPremium = await SubscriptionService.hasActiveSubscription();
-        if (hasPremium) {
-          await ScreenCapture.allowScreenCaptureAsync();
-        } else {
-          await ScreenCapture.preventScreenCaptureAsync();
-        }
-      } catch {
-        // not available on this device
-      }
-    };
-
-    manage();
-
-    return () => {
-      if (Platform.OS !== 'web') {
-        ScreenCapture.allowScreenCaptureAsync().catch(() => {});
-      }
-    };
+    const report = (error: Error) =>
+      console.warn('Screen protection unavailable:', error.message);
+    ScreenCapture.preventScreenCaptureAsync().catch(report);
+    if (Platform.OS === 'ios')
+      ScreenCapture.enableAppSwitcherProtectionAsync(1).catch(report);
   }, []);
 }

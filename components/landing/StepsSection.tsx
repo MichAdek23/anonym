@@ -21,7 +21,7 @@ const STEPS = [
   {
     number: '02',
     title: 'Share the Code',
-    description: 'Send the unique 6-digit room code to anyone you want to invite.',
+    description: 'Send the room code or invite link to anyone you want to invite.',
   },
   {
     number: '03',

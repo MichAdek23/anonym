@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+  useCallback,
+} from 'react';
 import {
   View,
   StyleSheet,
@@ -9,9 +15,15 @@ import {
   Dimensions,
   Animated,
   PanResponder,
+  Alert,
 } from 'react-native';
-import { Toast } from '@/lib/toast';
-import { CameraView, CameraType, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
+
+import {
+  CameraView,
+  CameraType,
+  useCameraPermissions,
+  useMicrophonePermissions,
+} from 'expo-camera';
 import {
   X,
   Camera as CameraIcon,
@@ -110,7 +122,7 @@ export function InlineCameraView({
         onClose();
       } catch (error) {
         console.error('Error taking picture:', error);
-        Toast.show('Error', 'Failed to take picture');
+        Alert.alert('Couldn’t take the photo', 'Please try again.');
       }
     }
   }, [onPhotoCapture, onClose]);
@@ -199,7 +211,14 @@ export function InlineCameraView({
         resetRecordingState();
       }
     }
-  }, [isRecording, micPermission, requestMicPermission, onVideoCapture, onClose, resetRecordingState]);
+  }, [
+    isRecording,
+    micPermission,
+    requestMicPermission,
+    onVideoCapture,
+    onClose,
+    resetRecordingState,
+  ]);
 
   const takePictureRef = useRef(takePicture);
   takePictureRef.current = takePicture;
@@ -288,7 +307,7 @@ export function InlineCameraView({
           }
         },
       }),
-    [slideAnim, lockOpacity]
+    [slideAnim, lockOpacity],
   );
 
   if (!permission) {
@@ -297,10 +316,20 @@ export function InlineCameraView({
 
   if (!permission.granted) {
     return (
-      <Modal visible={visible} animationType="slide" transparent={false}>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        transparent={false}
+        onRequestClose={onClose}
+      >
         <View style={styles.permissionContainer}>
-          <Text style={styles.permissionText}>Camera permission is required</Text>
-          <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+          <Text style={styles.permissionText}>
+            Camera permission is required
+          </Text>
+          <TouchableOpacity
+            style={styles.permissionButton}
+            onPress={requestPermission}
+          >
             <Text style={styles.permissionButtonText}>Grant Permission</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
@@ -315,7 +344,6 @@ export function InlineCameraView({
     setFacing((current) => (current === 'back' ? 'front' : 'back'));
   };
 
-
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -323,14 +351,27 @@ export function InlineCameraView({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent={false}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent={false}
+      onRequestClose={onClose}
+    >
       <View style={styles.container}>
-        <CameraView ref={cameraRef} style={styles.camera} facing={facing} mode={cameraMode}>
+        <CameraView
+          ref={cameraRef}
+          style={styles.camera}
+          facing={facing}
+          mode={cameraMode}
+        >
           <View style={styles.header}>
             <TouchableOpacity style={styles.headerButton} onPress={onClose}>
               <X size={28} color="#fff" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.headerButton} onPress={toggleCameraFacing}>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={toggleCameraFacing}
+            >
               <RefreshCw size={28} color="#fff" />
             </TouchableOpacity>
           </View>
@@ -338,14 +379,17 @@ export function InlineCameraView({
           {isRecording && (
             <View style={styles.recordingIndicator}>
               <View style={styles.recordingDot} />
-              <Text style={styles.recordingText}>{formatDuration(recordingDuration)}</Text>
+              <Text style={styles.recordingText}>
+                {formatDuration(recordingDuration)}
+              </Text>
             </View>
           )}
 
           <View style={styles.controls}>
             <TouchableOpacity
               style={styles.galleryButton}
-              onPress={onOpenGallery}>
+              onPress={onOpenGallery}
+            >
               <ImageIcon size={32} color="#fff" />
             </TouchableOpacity>
 
@@ -358,7 +402,8 @@ export function InlineCameraView({
                       opacity: lockOpacity,
                       transform: [{ translateX: slideAnim }],
                     },
-                  ]}>
+                  ]}
+                >
                   <ChevronRight size={24} color="#fff" />
                   <Lock size={24} color="#fff" />
                 </Animated.View>
@@ -369,13 +414,18 @@ export function InlineCameraView({
                 style={[
                   styles.captureButton,
                   isRecording && styles.captureButtonRecording,
-                  isRecording && !isLocked && {
-                    transform: [{ translateX: slideAnim }],
-                  },
-                ]}>
+                  isRecording &&
+                    !isLocked && {
+                      transform: [{ translateX: slideAnim }],
+                    },
+                ]}
+              >
                 {isRecording ? (
                   isLocked ? (
-                    <TouchableOpacity onPress={stopRecording} style={styles.stopButton}>
+                    <TouchableOpacity
+                      onPress={stopRecording}
+                      style={styles.stopButton}
+                    >
                       <StopCircle size={60} color="#ff3b30" fill="#ff3b30" />
                     </TouchableOpacity>
                   ) : (
