@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "TEAMID.com.anonymouschat.app",
+        "appID": "TEAMID.com.deliva.manonym",
         "paths": ["/join", "/join/*", "/dm", "/dm/*"]
       }
     ]

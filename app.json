@@ -10,14 +10,14 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymouschat.app",
+      "bundleIdentifier": "com.deliva.manonym",
       "associatedDomains": [
         "applinks:manonym.buzz",
         "applinks:www.manonym.buzz"
       ]
     },
     "android": {
-      "package": "com.anonymouschat.app",
+      "package": "com.deliva.manonym",
       "adaptiveIcon": {
         "foregroundImage": "./assets/m.png",
         "backgroundColor": "#0a0a0a"

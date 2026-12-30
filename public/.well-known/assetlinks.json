@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.anonymouschat.app",
+      "package_name": "com.deliva.manonym",
       "sha256_cert_fingerprints": [
-        "2C:0C:93:EB:2D:EE:7F:99:06:25:A0:25:EC:0C:D8:56:C0:29:F1:66:48:CB:09:BC:97:99:3F:36:F6:D3:E7:F9"
+        "09:81:85:2A:88:65:07:2F:3F:93:71:47:CF:B9:1B:08:F3:AF:58:62:9A:58:D9:C9:21:53:24:F7:6F:E3:1B:D8"
       ]
     }
   }
