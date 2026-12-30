@@ -310,10 +310,9 @@ export default function TermsOfServiceScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>10. Intellectual Property</Text>
             <Text style={styles.paragraph}>
-              The Manonym name, logo and software belong to us or our licensors.
-              If we publish source code under an open-source licence, that
-              licence decides how you may use that code. It does not give you
-              rights to the Manonym name or logo.
+              Manonym’s source code is available under the MIT Licence, which
+              lets you use, change and share it. The licence covers the code
+              only. The Manonym name and logo are not part of it.
             </Text>
             <Text style={styles.paragraph}>
               You keep ownership of content you share through the service. By
