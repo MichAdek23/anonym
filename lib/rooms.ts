@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SavedLink, SavedRoom } from '@/types/chat';
-import { api, WireLink, WireRoom } from './api';
+import { api, WireLink, WireRoom, ApiError } from './api';
 import {
   deriveConversationKey,
   deriveFromCode,
@@ -14,13 +14,14 @@ import {
 } from './crypto';
 import { deleteRoomMedia } from './media';
 import { removeAllStickers } from './stickers';
-import { readJson, updateJson } from './storage';
+import { readJson, updateJson, writeJson } from './storage';
 
 /** Rooms and DM links this device can open. They exist nowhere else. */
 
 const SECRET = 'device_secret';
 const ROOMS = 'rooms_v2';
 const LINKS = 'links_v2';
+const inboxKey = (linkId: string) => `inbox_v2:${linkId}`;
 export const cacheKey = (roomId: string) => `messages_v2:${roomId}`;
 
 let secret: Promise<string> | null = null;
@@ -94,6 +95,8 @@ export async function forgetRoom(id: string): Promise<void> {
 export async function forgetExpired(): Promise<void> {
   const rooms = await readJson<SavedRoom[]>(ROOMS, []);
   for (const room of rooms) if (!isLive(room)) await forgetRoom(room.id);
+  for (const link of await readJson<SavedLink[]>(LINKS, []))
+    if (!isLive(link)) await AsyncStorage.removeItem(inboxKey(link.id));
   await updateJson<SavedLink[]>(LINKS, [], (all) => all.filter(isLive));
 }
 
@@ -240,9 +243,20 @@ export async function startConversation(link: OpenedLink): Promise<SavedRoom> {
 }
 
 export async function fetchConversations(link: SavedLink) {
-  return api<{ link: WireLink; rooms: WireRoom[] }>(`/links/${link.id}/rooms`, {
-    token: await linkToken(link.id),
-  });
+  type Inbox = { link: WireLink; rooms: WireRoom[] };
+  try {
+    const inbox = await api<Inbox>(`/links/${link.id}/rooms`, {
+      token: await linkToken(link.id),
+    });
+    await writeJson(inboxKey(link.id), inbox);
+    return inbox;
+  } catch (error) {
+    // Without a connection, show the list as it was last seen.
+    const saved = await readJson<Inbox | null>(inboxKey(link.id), null);
+    if (!saved || !(error instanceof ApiError) || error.status !== 0)
+      throw error;
+    return { ...saved, rooms: saved.rooms.filter(isLive) };
+  }
 }
 
 /** Lets the link's owner open one of its conversations. */
