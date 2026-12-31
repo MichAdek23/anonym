@@ -112,7 +112,9 @@ export function SafetySheet({
               We get {message.media ? 'its text' : 'this message'}, your reason
               and the room’s ID, so we can remove the room. Nothing says who
               reported it or who wrote it.
-              {message.media ? ' The picture or video itself isn’t sent.' : ''}
+              {message.media
+                ? ' The picture, video or voice note itself isn’t sent.'
+                : ''}
             </Text>
             {error && (
               <Text style={styles.error} accessibilityRole="alert">

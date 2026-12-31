@@ -17,6 +17,7 @@ import {
 import * as Clipboard from 'expo-clipboard';
 import {
   Camera,
+  Mic,
   ClipboardPaste,
   Plus,
   SendHorizontal,
@@ -46,6 +47,10 @@ interface ComposerProps {
   onAttach: () => void;
   onExpressions: () => void;
   onCamera: () => void;
+  /** Missing where voice notes can't be recorded. */
+  onVoice?: () => void;
+  /** Out of sight while recording, so a half-written message survives. */
+  hidden?: boolean;
   onPasteImage: (uri: string) => void;
 }
 
@@ -61,6 +66,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
       onAttach,
       onExpressions,
       onCamera,
+      onVoice,
+      hidden,
       onPasteImage,
     },
     ref,
@@ -155,7 +162,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
           </View>
         )}
 
-        <View style={styles.row}>
+        <View style={[styles.row, hidden && styles.hidden]}>
           <Pressable
             style={styles.iconButton}
             onPress={onAttach}
@@ -209,7 +216,16 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
             </Pressable>
           </View>
 
-          {!canSend && CAMERA_ENABLED ? (
+          {!canSend && onVoice ? (
+            <Pressable
+              style={[styles.round, styles.camera]}
+              onPress={onVoice}
+              accessibilityRole="button"
+              accessibilityLabel="Record a voice note"
+            >
+              <Mic size={22} color={colors.text} />
+            </Pressable>
+          ) : !canSend && CAMERA_ENABLED ? (
             <Pressable
               style={[styles.round, styles.camera]}
               onPress={onCamera}
@@ -242,6 +258,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
 );
 
 const styles = StyleSheet.create({
+  hidden: { display: 'none' },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',

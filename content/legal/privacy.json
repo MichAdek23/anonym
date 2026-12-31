@@ -45,8 +45,10 @@
       ]
     },
     {
-      "title": "5. Photos, Videos and Stickers",
+      "title": "5. Photos, Videos, Voice Notes and Stickers",
       "text": [
+        "• Voice notes are changed on your device while you speak. Your real voice is not saved or sent. A changed voice does not hide your accent or what you say",
+        "• Your voice in a video is not changed",
         "• Photos are re-encoded on your device before sending, which removes hidden details such as location",
         "• GIFs, stickers and videos are sent as they are, so any details saved inside a video file go with it to the people in the room",
         "• Files are encrypted on your device before upload and deleted with the room",
@@ -97,7 +99,7 @@
       "title": "10. Blocking and Reporting",
       "text": [
         "• Blocking happens only on your device. Neither we nor the other person is told",
-        "• A report sends us the text of the message you chose, your reason and the room’s ID. It does not say who reported it or who wrote it, and pictures and videos are not included",
+        "• A report sends us the text of the message you chose, your reason and the room’s ID. It does not say who reported it or who wrote it, and pictures, videos and voice notes are not included",
         "• We use reports to remove rooms that break our Terms, and delete them after 30 days"
       ]
     },
@@ -116,7 +118,7 @@
         "Manonym may request the following device permissions:",
         "• Camera: To take photos and videos for sharing in chat",
         "• Photo Library: To select existing images and videos for sharing",
-        "• Microphone: Required for video recording",
+        "• Microphone: To record voice notes and videos",
         "All permissions are optional. If denied, the app continues to function but certain media features will be unavailable. We do not access your camera, photos, or microphone for any purpose other than the features you explicitly use."
       ]
     },

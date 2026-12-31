@@ -36,6 +36,7 @@ import { MessageActionsSheet } from '@/components/chat/MessageActionsSheet';
 import { MessageRow } from '@/components/chat/MessageRow';
 import { SafetyRequest, SafetySheet } from '@/components/chat/SafetySheet';
 import { TypingBubble } from '@/components/chat/TypingBubble';
+import { VoiceRecorder } from '@/components/chat/VoiceRecorder';
 import { ShareImageSheet } from '@/components/chat/ShareImageSheet';
 import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
@@ -56,6 +57,7 @@ import { formatDayLabel, formatTimeLeft, isSameDay } from '@/lib/dateUtils';
 import { MediaSelection, openMedia, pickFromSystem } from '@/lib/media';
 import { forgetRoom } from '@/lib/rooms';
 import { blockChat, setBlocked, withoutBlocked } from '@/lib/safety';
+import { CAN_RECORD_VOICE } from '@/lib/voice/recorder';
 import { addSticker } from '@/lib/stickers';
 import { colors, DESKTOP_BREAKPOINT } from '@/lib/theme';
 import { Toast } from '@/lib/toast';
@@ -195,6 +197,7 @@ function ChatRoomView({
   const [showAttach, setShowAttach] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
+  const [recording, setRecording] = useState(false);
   const [expressions, setExpressions] = useState<ExpressionTab | null>(null);
   const [lastTab, setLastTab] = useState<ExpressionTab>('emoji');
   const [drafts, setDrafts] = useState<MediaSelection[]>([]);
@@ -413,7 +416,9 @@ function ChatRoomView({
   const mediaItems = useMemo(
     () =>
       messages.flatMap((m) =>
-        m.media && !m.media.sticker ? [{ id: m.id, media: m.media }] : [],
+        m.media && !m.media.sticker && m.media.kind !== 'audio'
+          ? [{ id: m.id, media: m.media }]
+          : [],
       ),
     [messages],
   );
@@ -421,6 +426,11 @@ function ChatRoomView({
   const actionMessage = actions
     ? (chat.byId.get(actions.message.id) ?? null)
     : null;
+
+  const closeRecorder = useCallback((problem?: string) => {
+    setRecording(false);
+    if (problem) Toast.quick(problem);
+  }, []);
 
   const quoted = (messageId: string) => {
     const message = chat.byId.get(messageId);
@@ -692,8 +702,23 @@ function ChatRoomView({
             selection && styles.hidden,
           ]}
         >
+          {recording && (
+            <VoiceRecorder
+              onSend={(note) => chat.sendVoice(note, takeReply())}
+              onClose={closeRecorder}
+            />
+          )}
           <Composer
             ref={composerRef}
+            hidden={recording}
+            onVoice={
+              CAN_RECORD_VOICE
+                ? () => {
+                    Keyboard.dismiss();
+                    setRecording(true);
+                  }
+                : undefined
+            }
             replyingTo={replyingTo}
             replyLabel={
               replyingTo?.senderId === senderId

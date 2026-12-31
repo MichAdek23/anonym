@@ -6,6 +6,13 @@ import { EncryptedFile, Media, MediaKind } from '@/types/chat';
 import { api, ApiError, apiBytes } from './api';
 import { openBytes, sealBytes } from './crypto';
 import { imageType } from './imageType';
+import {
+  decodeVoice,
+  encodeVoice,
+  VOICE_MIME,
+  wavDuration,
+  wavPeaks,
+} from './voice/codec';
 
 const MAX_IMAGE_SIZE = 1600;
 const IMAGE_QUALITY = 0.75;
@@ -21,6 +28,8 @@ export interface MediaSelection {
   sticker?: boolean;
   width?: number;
   height?: number;
+  duration?: number;
+  peaks?: string;
 }
 
 /** What it takes to reach and read one room's files. */
@@ -105,6 +114,10 @@ export async function uploadMedia(
   let source = await readFile(item.uri);
   let image: { uri: string; width: number; height: number } | null = null;
   let mime = videoMime(item.uri, source.mime);
+  if (item.type === 'audio') {
+    source = { bytes: await encodeVoice(source.bytes), mime: VOICE_MIME };
+    mime = VOICE_MIME;
+  }
   if (item.type === 'image') {
     const type = imageType(source.bytes);
     // Stickers and GIFs go out untouched: re-encoding would stop them moving.
@@ -156,11 +169,49 @@ export async function uploadMedia(
   return {
     kind: item.type,
     sticker: item.sticker,
+    duration: item.duration,
+    peaks: item.peaks,
     width: image?.width ?? item.width,
     height: image?.height ?? item.height,
     file: { id, chunks, mime, size: bytes.length },
-    localUri: image?.uri ?? item.uri,
+    localUri:
+      item.type === 'audio'
+        ? keepWithRoom(room.id, id, item.uri)
+        : (image?.uri ?? item.uri),
   };
+}
+
+/* ---------- Voice notes ---------- */
+
+/** A finished voice note that has not been sent. */
+export interface VoiceDraft {
+  uri: string;
+  duration: number;
+  peaks: string;
+}
+
+export async function readVoiceFile(uri: string): Promise<VoiceDraft> {
+  const { bytes } = await readFile(uri);
+  return { uri, duration: wavDuration(bytes), peaks: wavPeaks(bytes) };
+}
+
+const RECORDING = /^voice-.*\.wav$/;
+
+/** Puts a sent recording with the room's other files, so that it goes when they go. */
+function keepWithRoom(roomId: string, fileId: string, uri: string): string {
+  if (isWeb) return uri;
+  const recording = new File(uri);
+  if (!RECORDING.test(recording.name)) return uri;
+  roomDirectory(roomId).create({ intermediates: true, idempotent: true });
+  recording.move(new File(roomDirectory(roomId), `${fileId}.wav`));
+  return recording.uri;
+}
+
+/** Removes recordings that were never sent because the app was closed. */
+export function clearRecordings(): void {
+  if (isWeb) return;
+  for (const entry of new Directory(Paths.cache).list())
+    if (entry instanceof File && RECORDING.test(entry.name)) entry.delete();
 }
 
 /* ---------- Opening media ---------- */
@@ -173,6 +224,7 @@ const EXTENSIONS: Record<string, string> = {
   'video/quicktime': 'mov',
   'video/webm': 'webm',
   'video/mp4': 'mp4',
+  [VOICE_MIME]: 'wav',
 };
 
 const roomDirectory = (roomId: string) =>
@@ -209,18 +261,24 @@ async function download(
     );
   }
 
-  if (!target) {
-    // Only known media types, so a crafted file can't be opened as a web page.
-    const type = EXTENSIONS[file.mime] ? file.mime : 'application/octet-stream';
-    return URL.createObjectURL(new Blob(parts as BlobPart[], { type }));
-  }
-  const whole = new Uint8Array(
-    parts.reduce((sum, part) => sum + part.length, 0),
-  );
+  let whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let offset = 0;
   for (const part of parts) {
     whole.set(part, offset);
     offset += part.length;
+  }
+  if (file.mime === VOICE_MIME)
+    whole = (await decodeVoice(whole)) as Uint8Array<ArrayBuffer>;
+
+  if (!target) {
+    // Only known media types, so a crafted file can't be opened as a web page.
+    const type =
+      file.mime === VOICE_MIME
+        ? 'audio/wav'
+        : EXTENSIONS[file.mime]
+          ? file.mime
+          : 'application/octet-stream';
+    return URL.createObjectURL(new Blob([whole], { type }));
   }
   roomDirectory(room.id).create({ intermediates: true, idempotent: true });
   target.write(whole);

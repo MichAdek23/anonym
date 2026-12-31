@@ -13,6 +13,7 @@ the first version worked, but it had premium, it had ads, and it depended on a l
 - share your own link and let people message you without you knowing who they are
 - send photos, videos, GIFs and stickers. on android you can even bring your whatsapp stickers
 - block someone or report a message, and nobody will know it was you
+- send voice notes, and your voice is changed before anybody hears it
 - in a private chat you see when the other person is typing
 - react, reply, and keep typing when your network is bad. it sends when you are back
 - export a chat as a picture, with the manonym watermark on it like tiktok does

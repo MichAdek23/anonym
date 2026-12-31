@@ -1,4 +1,4 @@
-export type MediaKind = 'image' | 'video';
+export type MediaKind = 'image' | 'video' | 'audio';
 
 /** An encrypted upload. Only people with the room key can turn it back into a picture. */
 export interface EncryptedFile {
@@ -16,6 +16,9 @@ export interface Media {
   file?: EncryptedFile;
   /** Shown small and without a bubble, with its background left see-through. */
   sticker?: boolean;
+  /** Voice notes: length in milliseconds, and loudness as digits from 0 to 9. */
+  duration?: number;
+  peaks?: string;
   /** On-device copy of something this device just sent. */
   localUri?: string;
 }

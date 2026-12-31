@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { Message } from '@/types/chat';
+import { VoiceNote } from './VoiceNote';
 import { MediaMessage } from '@/components/MediaMessage';
 import { ChatIdentity } from '@/lib/chatIdentity';
 import { formatClock } from '@/lib/dateUtils';
@@ -44,6 +45,7 @@ function renderWithLinks(text: string): ReactNode {
 
 export function describeMessage(message: Message): string {
   if (message.content) return message.content;
+  if (message.media?.kind === 'audio') return 'Voice note';
   return message.media?.kind === 'video'
     ? 'Video'
     : message.media?.sticker
@@ -95,7 +97,8 @@ export function MessageBubble({
   const [expanded, setExpanded] = useState(false);
 
   const content = message.content ?? '';
-  const hasMedia = !!message.media;
+  const voice = message.media?.kind === 'audio' ? message.media : null;
+  const hasMedia = !!message.media && !voice;
   const jumbo = hasMedia || replyTo ? 0 : countJumboEmoji(message.content);
   const isLong = !full && content.length > TRUNCATE_LIMIT;
   const isSticker = !!message.media?.sticker;
@@ -183,7 +186,16 @@ export function MessageBubble({
           </TouchableOpacity>
         )}
 
-        {message.media && (
+        {voice && (
+          <VoiceNote
+            media={voice}
+            isOwn={isOwn}
+            onLongPress={onLongPress}
+            onLoaded={onMediaLoaded}
+          />
+        )}
+
+        {message.media && hasMedia && (
           <View>
             <MediaMessage
               media={message.media}
