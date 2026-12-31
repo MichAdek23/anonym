@@ -14,13 +14,14 @@ export const VOICES = ['Masked', 'Deep', 'High'] as const;
  * notes can't be compared to find out what was changed.
  */
 export function newStyles(): VoiceStyle[] {
-  const side = chance() < 0 ? -1 : 1;
+  // Tried out on English and Nigerian Pidgin. Moving the resonances the other way, up, hides
+  // no more and costs twice as many words.
   return [
     {
       pitch: 138 * (1 + 0.12 * chance()),
       melody: 0.3 + 0.08 * chance(),
-      size: 1.005 + 0.045 * side,
-      tilt: side * (0.14 + 0.05 * chance()),
+      size: 0.96 + 0.025 * chance(),
+      tilt: -0.14 + 0.05 * chance(),
       breath: 0.12 + 0.04 * chance(),
       detail: 15,
       pace: 1 + 0.05 * chance(),
@@ -37,8 +38,8 @@ export function newStyles(): VoiceStyle[] {
     {
       pitch: 215 * (1 + 0.07 * chance()),
       melody: 0.75 + 0.1 * chance(),
-      size: 1.08 + 0.02 * chance(),
-      tilt: 0.06 * chance(),
+      size: 1.01 + 0.02 * chance(),
+      tilt: -0.1 + 0.05 * chance(),
       breath: 0.12,
       detail: 17,
       pace: 1.01 + 0.03 * chance(),
