@@ -29,6 +29,7 @@
         "Messages, captions, reactions, photos and videos are encrypted on your device before they are sent. The key comes from the room code, which is never sent to our server.",
         "• Only people who have the room code can read a room",
         "• We can see that an encrypted message exists, when it was sent, its approximate size and which anonymous member sent it, but not what it says",
+        "• In a private chat, the other person sees when you are typing. Our server passes this on for a few seconds and keeps no history of it",
         "• Everything in a room is deleted from our database when the room’s time runs out",
         "• Neither we nor anyone else can recover a room after that",
         "Anyone with the code or invite link can open the room, so share it only with people you trust."

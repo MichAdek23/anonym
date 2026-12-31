@@ -14,6 +14,7 @@ import {
 } from '@/lib/outbox';
 import { cacheKey, getRoom, markRead, roomAccess } from '@/lib/rooms';
 import { readJson, writeJson } from '@/lib/storage';
+import { useTyping } from './useTyping';
 import { Toast } from '@/lib/toast';
 
 const WAIT_SECONDS = 20;
@@ -27,7 +28,12 @@ interface Cache {
   messages: WireMessage[];
 }
 
-type Updates = { room: WireRoom; messages: WireMessage[]; seq: number };
+type Updates = {
+  room: WireRoom;
+  messages: WireMessage[];
+  seq: number;
+  typing?: boolean;
+};
 
 /** Confirmed messages in the room's order, then whatever is still on its way. */
 const inOrder = (a: Message, b: Message) =>
@@ -43,6 +49,7 @@ export function useChatRoom(id: string) {
   const [senderId, setSenderId] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [online, setOnline] = useState(true);
+  const [othersTyping, setOthersTyping] = useState(false);
   const [active, setActive] = useState(AppState.currentState !== 'background');
 
   const messagesRef = useRef<Message[]>([]);
@@ -159,10 +166,11 @@ export function useChatRoom(id: string) {
 
     const follow = async () => {
       let wait = 0; // the first answer comes at once
+      let typing = false;
       while (!controller.signal.aborted) {
         try {
-          const updates = await api<Updates>(
-            `/rooms/${room.id}/updates?since=${cursor.current}&wait=${wait}`,
+          const updates: Updates = await api<Updates>(
+            `/rooms/${room.id}/updates?since=${cursor.current}&wait=${wait}${room.kind === 'dm' ? `&typing=${typing ? 1 : 0}` : ''}`,
             {
               token: access.token,
               signal: controller.signal,
@@ -175,6 +183,8 @@ export function useChatRoom(id: string) {
           cursor.current = updates.seq;
           updates.messages.forEach((wire) => cache.current.set(wire.id, wire));
           receive(room, senderId, updates.messages);
+          typing = updates.typing ?? false;
+          setOthersTyping(typing);
           setOnline(true);
           setStatus('ready');
           markRead(room.id, updates.room.count);
@@ -194,6 +204,8 @@ export function useChatRoom(id: string) {
           }
           failures++;
           wait = 0;
+          typing = false;
+          setOthersTyping(false);
           if (failures > 1) setOnline(false);
           setStatus('ready');
           await new Promise((resolve) =>
@@ -203,7 +215,10 @@ export function useChatRoom(id: string) {
       }
     };
     follow();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      setOthersTyping(false);
+    };
   }, [room, access, senderId, active, receive]);
 
   useEffect(
@@ -219,6 +234,8 @@ export function useChatRoom(id: string) {
       }),
     [room, senderId, receive, patch],
   );
+
+  const { onType, onSent } = useTyping(access, room?.kind === 'dm');
 
   const draft = useCallback(
     (
@@ -254,10 +271,11 @@ export function useChatRoom(id: string) {
   const sendText = useCallback(
     (content: string, replyTo: Message | null) => {
       const message = draft({ content, media: null, replyToId: replyTo?.id });
+      onSent();
       setMessages((all) => [...all, message]);
       dispatch(message);
     },
-    [draft, dispatch],
+    [draft, dispatch, onSent],
   );
 
   const upload = useCallback(
@@ -406,6 +424,8 @@ export function useChatRoom(id: string) {
     messages,
     byId,
     online,
+    othersTyping,
+    onType,
     sendText,
     sendMedia,
     retry,

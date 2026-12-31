@@ -27,6 +27,7 @@ const MAX_FILES_PER_MESSAGE = 1;
 const PAGE = 500;
 const MAX_WAIT = 20_000;
 const POLL_EVERY = 800;
+const TYPING_FOR = 7000;
 const MAX_REACTORS = 200;
 
 const ID = /^[0-9a-f]{32}$/;
@@ -129,13 +130,17 @@ async function openRoom(db, roomId, who) {
  * Takes the room's next sequence number and applies the change in one transaction. Readers
  * therefore never see a number whose change is still missing, and can't skip one.
  */
-async function inOrder(db, room, change, { counts = false } = {}) {
+async function inOrder(db, room, change, { counts = false, author } = {}) {
   const session = db.client.startSession();
   try {
     return await session.withTransaction(async () => {
       const updated = await db.rooms.findOneAndUpdate(
         { _id: room._id, ...live() },
-        { $inc: { seq: 1, ...(counts && { count: 1 }) } },
+        {
+          $inc: { seq: 1, ...(counts && { count: 1 }) },
+          // Whoever just wrote is no longer typing.
+          ...(author && { $unset: { [`typing.${author}`]: '' } }),
+        },
         { session, returnDocument: 'after' },
       );
       if (!updated) throw notFound('Room');
@@ -186,7 +191,32 @@ route('GET', '/rooms/:room', async ({ db, request, params }) => {
   return json(showRoom(await openRoom(db, params.room, member(request))));
 });
 
-/** Everything that changed after `since`. With `wait`, holds the request open until something does. */
+const othersTyping = (room, who) =>
+  Object.entries(room.typing ?? {}).some(
+    ([sender, until]) => sender !== who && until > new Date(),
+  );
+
+/** Private chats only: says that the caller is writing, or has stopped. */
+route('PUT', '/rooms/:room/typing', async ({ db, request, params }) => {
+  const who = member(request);
+  await limit(db, request, 'typing', 60, 60);
+  const { typing } = await readJson(request);
+  const room = await openRoom(db, params.room, who);
+  if (room.kind !== 'dm') throw invalid('Only private chats show typing.');
+  const field = `typing.${who}`;
+  await db.rooms.updateOne(
+    { _id: room._id },
+    typing === true
+      ? { $set: { [field]: new Date(Date.now() + TYPING_FOR) } }
+      : { $unset: { [field]: '' } },
+  );
+  return json({ ok: true });
+});
+
+/**
+ * Everything that changed after `since`. With `wait`, holds the request open until something
+ * does. `typing` (1 or 0) is what the caller currently shows; a change of that counts too.
+ */
 route('GET', '/rooms/:room/updates', async ({ db, request, params, query }) => {
   const who = member(request);
   const since = Math.max(
@@ -198,10 +228,14 @@ route('GET', '/rooms/:room/updates', async ({ db, request, params, query }) => {
     Math.max(0, Number(query.get('wait')) * 1000 || 0),
   );
   const deadline = Date.now() + wait;
+  const shown = query.get('typing');
+  const typingChanged = (room) =>
+    shown !== null && othersTyping(room, who) !== (shown === '1');
 
   let room = await openRoom(db, params.room, who);
   while (
     room.seq <= since &&
+    !typingChanged(room) &&
     Date.now() < deadline &&
     !request.signal?.aborted
   ) {
@@ -211,7 +245,12 @@ route('GET', '/rooms/:room/updates', async ({ db, request, params, query }) => {
   }
 
   if (room.seq <= since)
-    return json({ room: showRoom(room), messages: [], seq: since });
+    return json({
+      room: showRoom(room),
+      messages: [],
+      seq: since,
+      typing: othersTyping(room, who),
+    });
 
   // A first load wants the newest page; catching up wants the oldest changes first.
   const first = since === 0;
@@ -226,6 +265,7 @@ route('GET', '/rooms/:room/updates', async ({ db, request, params, query }) => {
     room: showRoom(room),
     messages: messages.map(showMessage),
     seq: more ? messages.at(-1).seq : room.seq,
+    typing: othersTyping(room, who),
   });
 });
 
@@ -287,7 +327,7 @@ route('POST', '/rooms/:room/messages', async ({ db, request, params }) => {
         await db.messages.insertOne(doc, { session });
         return doc;
       },
-      { counts: true },
+      { counts: true, author: who },
     );
     return json(showMessage(message), 201);
   } catch (error) {

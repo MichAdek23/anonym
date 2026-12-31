@@ -277,6 +277,55 @@ test('a DM is visible only to the visitor and the link owner', async () => {
   assert.equal(late.status, 403);
 });
 
+test('typing shows in private chats and ends with the message', async () => {
+  const [owner, visitor, stranger] = [person(), person(), person()];
+  const link = hex();
+  const from = nextAddress();
+  await call('POST', '/links', {
+    as: owner,
+    from,
+    body: { id: link, name: null, hours: 24 },
+  });
+  const room = hex();
+  await call('POST', `/links/${link}/rooms`, {
+    as: visitor,
+    from,
+    body: { id: room },
+  });
+  const type = (as, typing, where = room) =>
+    call('PUT', `/rooms/${where}/typing`, { as, body: { typing } });
+  const look = (as, query) =>
+    call('GET', `/rooms/${room}/updates?${query}`, { as });
+
+  // Someone already waiting hears about it at once, and nobody sees their own.
+  const started = Date.now();
+  const waiting = look(owner, 'since=0&wait=10&typing=0');
+  setTimeout(() => type(visitor, true), 200);
+  assert.equal((await waiting).data.typing, true);
+  assert.ok(Date.now() - started < 4000);
+  assert.equal((await look(visitor, 'since=0')).data.typing, false);
+
+  await type(visitor, false);
+  assert.equal((await look(owner, 'since=0')).data.typing, false);
+
+  await type(visitor, true);
+  await say(room, visitor);
+  const { data } = await look(owner, 'since=0');
+  assert.equal(data.messages.length, 1);
+  assert.equal(data.typing, false);
+
+  // It runs out by itself when an app closes mid-sentence.
+  await db.rooms.updateOne(
+    { _id: room },
+    { $set: { 'typing.someone': new Date(Date.now() - 1) } },
+  );
+  assert.equal((await look(owner, 'since=0')).data.typing, false);
+
+  assert.equal((await type(stranger, true)).status, 404);
+  const group = await newRoom(owner);
+  assert.equal((await type(owner, true, group)).status, 400);
+});
+
 test('expired rooms are gone at once, and MongoDB is told to delete everything', async () => {
   const ada = person();
   const room = await newRoom(ada);

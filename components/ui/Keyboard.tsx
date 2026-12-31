@@ -39,7 +39,7 @@ function useBrowserKeyboard(): number {
 
 export function useKeyboardOpen(): boolean {
   const browserHeight = useBrowserKeyboard();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => Keyboard.isVisible());
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -72,6 +72,7 @@ interface KeyboardViewProps {
  */
 export function KeyboardView({ children, style }: KeyboardViewProps) {
   const browserHeight = useBrowserKeyboard();
+  const open = useKeyboardOpen();
   if (Platform.OS === 'web') {
     return (
       <View style={[styles.fill, style, { paddingBottom: browserHeight }]}>
@@ -81,7 +82,12 @@ export function KeyboardView({ children, style }: KeyboardViewProps) {
   }
   // Android needs this too: edge-to-edge apps are no longer resized by the system.
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.fill, style]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      // On Android it keeps a gap as tall as the status bar after the keyboard has gone.
+      enabled={Platform.OS === 'ios' || open}
+      style={[styles.fill, style]}
+    >
       {children}
     </KeyboardAvoidingView>
   );

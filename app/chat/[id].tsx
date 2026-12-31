@@ -35,6 +35,7 @@ import {
 import { MessageActionsSheet } from '@/components/chat/MessageActionsSheet';
 import { MessageRow } from '@/components/chat/MessageRow';
 import { SafetyRequest, SafetySheet } from '@/components/chat/SafetySheet';
+import { TypingBubble } from '@/components/chat/TypingBubble';
 import { ShareImageSheet } from '@/components/chat/ShareImageSheet';
 import { InlineCameraView } from '@/components/InlineCameraView';
 import { MediaEditor } from '@/components/MediaEditor';
@@ -539,8 +540,13 @@ function ChatRoomView({
             <View style={styles.subtitleRow}>
               <Lock size={12} color={colors.textMuted} />
               <Text style={styles.subtitle} numberOfLines={1}>
-                Encrypted · {timeLeft} left
-                {me && messages.length > 0 ? ` · You’re ${me.name}` : ''}
+                {chat.othersTyping ? (
+                  <Text style={styles.typing}>typing…</Text>
+                ) : (
+                  `Encrypted · ${timeLeft} left${
+                    me && messages.length > 0 ? ` · You’re ${me.name}` : ''
+                  }`
+                )}
               </Text>
             </View>
           </View>
@@ -616,6 +622,7 @@ function ChatRoomView({
             keyExtractor={(item) => item.id}
             style={styles.flex}
             contentContainerStyle={styles.listContent}
+            ListFooterComponent={chat.othersTyping ? <TypingBubble /> : null}
             onScroll={onScroll}
             scrollEventThrottle={64}
             onContentSizeChange={onContentSizeChange}
@@ -696,6 +703,7 @@ function ChatRoomView({
             sendOnEnter={isWeb && isDesktop}
             onCancelReply={() => setReplyingTo(null)}
             onSend={(text) => chat.sendText(text, takeReply())}
+            onType={chat.onType}
             onAttach={() => {
               Keyboard.dismiss();
               setShowAttach(true);
@@ -894,6 +902,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 6,
   },
+  typing: { color: colors.primary, fontWeight: '600' },
   blocked: {
     flexDirection: 'row',
     justifyContent: 'center',

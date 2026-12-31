@@ -42,6 +42,7 @@ interface ComposerProps {
   sendOnEnter: boolean;
   onCancelReply: () => void;
   onSend: (text: string) => void;
+  onType: (hasText: boolean) => void;
   onAttach: () => void;
   onExpressions: () => void;
   onCamera: () => void;
@@ -56,6 +57,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
       sendOnEnter,
       onCancelReply,
       onSend,
+      onType,
       onAttach,
       onExpressions,
       onCamera,
@@ -172,7 +174,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
                   ({ outlineStyle: 'none', resize: 'none' } as any),
               ]}
               value={text}
-              onChangeText={setText}
+              onChangeText={(value) => {
+                setText(value);
+                onType(value.trim().length > 0);
+              }}
               onSelectionChange={(e) => {
                 selection.current = e.nativeEvent.selection;
               }}
