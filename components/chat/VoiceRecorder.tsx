@@ -19,7 +19,7 @@ import { tapFeedback } from '@/lib/haptics';
 import { readVoiceFile, VoiceDraft } from '@/lib/media';
 import { colors } from '@/lib/theme';
 import { startRecording } from '@/lib/voice/recorder';
-import { RecordingSession } from '@/lib/voice/recorder.types';
+import { RecordingEvents, RecordingSession } from '@/lib/voice/recorder.types';
 import { newStyles, VOICES } from '@/lib/voice/voices';
 import { Waveform } from './Waveform';
 
@@ -56,7 +56,10 @@ export function VoiceRecorder({ onSend, onClose }: VoiceRecorderProps) {
 
   useEffect(() => {
     let current = true;
-    startRecording(newStyles(), {
+    // Inside the promise, so that whatever goes wrong ends in a message, not in a crash.
+    const begin = async (events: RecordingEvents) =>
+      startRecording(newStyles(), events);
+    begin({
       onProgress: (level, duration) => {
         if (!current) return;
         setElapsed(duration);

@@ -29,5 +29,10 @@ export function useMedia(media: Media | null, enabled = true) {
     // `media` is rebuilt on every update; these are the parts that decide what is shown.
   }, [access, enabled, localUri, fileId, attempt]);
 
-  return { uri, failed, retry: () => setAttempt((n) => n + 1) };
+  // A copy on this device can move, for example when a voice note has been sent.
+  return {
+    uri: localUri ?? uri,
+    failed,
+    retry: () => setAttempt((n) => n + 1),
+  };
 }

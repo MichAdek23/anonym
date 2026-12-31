@@ -1,4 +1,4 @@
-import { randomBytes } from '@noble/hashes/utils.js';
+import { randomBytes } from '../crypto';
 import { VoiceStyle } from './changer';
 
 /** A number from -1 to 1 that nobody can guess. */
