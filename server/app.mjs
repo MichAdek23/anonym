@@ -583,7 +583,7 @@ const REASONS = [
   'illegal',
   'spam',
 ];
-const KINDS = ['text', 'image', 'video', 'sticker'];
+const KINDS = ['text', 'image', 'video', 'audio', 'sticker'];
 const REPORT_DAYS = 30;
 
 /**

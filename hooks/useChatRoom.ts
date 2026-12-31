@@ -3,7 +3,12 @@ import { AppState } from 'react-native';
 import { Message, SavedRoom } from '@/types/chat';
 import { api, ApiError, errorMessage, WireMessage, WireRoom } from '@/lib/api';
 import { randomId } from '@/lib/crypto';
-import { MediaSelection, RoomAccess, uploadMedia } from '@/lib/media';
+import {
+  MediaSelection,
+  RoomAccess,
+  uploadMedia,
+  VoiceDraft,
+} from '@/lib/media';
 import { openMessage, sealMessage, sealReactions } from '@/lib/messages';
 import {
   discardOutgoing,
@@ -281,7 +286,7 @@ export function useChatRoom(id: string) {
   const upload = useCallback(
     async (message: Message) => {
       if (!access || !message.media?.localUri) return;
-      const { localUri, kind, sticker } = message.media;
+      const { localUri, kind } = message.media;
       patch(message.id, { pending: true, failed: false, progress: 0 });
       try {
         // A retry after the upload finished only has to send the message.
@@ -289,7 +294,7 @@ export function useChatRoom(id: string) {
           ? message.media
           : await uploadMedia(
               access,
-              { uri: localUri, type: kind, sticker },
+              { ...message.media, uri: localUri, type: kind },
               (progress) => patch(message.id, { progress }),
             );
         picks.current.set(message.id, media.localUri ?? localUri);
@@ -335,6 +340,24 @@ export function useChatRoom(id: string) {
         ...drafts.map((d) => ({ ...d, progress: 0 })),
       ]);
       for (const item of drafts) await upload(item);
+    },
+    [draft, upload],
+  );
+
+  const sendVoice = useCallback(
+    (note: VoiceDraft, replyTo: Message | null) => {
+      const message = draft({
+        content: null,
+        replyToId: replyTo?.id,
+        media: {
+          kind: 'audio',
+          duration: note.duration,
+          peaks: note.peaks,
+          localUri: note.uri,
+        },
+      });
+      setMessages((all) => [...all, { ...message, progress: 0 }]);
+      upload(message);
     },
     [draft, upload],
   );
@@ -428,6 +451,7 @@ export function useChatRoom(id: string) {
     onType,
     sendText,
     sendMedia,
+    sendVoice,
     retry,
     discard,
     toggleReaction,

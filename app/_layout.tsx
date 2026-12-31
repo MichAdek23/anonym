@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { useScreenshotProtection } from '@/hooks/useScreenshotProtection';
 import { flush } from '@/lib/outbox';
+import { clearRecordings } from '@/lib/media';
 import { forgetExpired } from '@/lib/rooms';
 import { SplashScreen } from '@/components/SplashScreen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -34,6 +35,7 @@ export default function RootLayout() {
   }, [showToast]);
 
   useEffect(() => {
+    clearRecordings();
     flush();
     forgetExpired();
     const cleanup = setInterval(forgetExpired, 60_000);

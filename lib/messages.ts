@@ -18,9 +18,13 @@ interface Payload {
     w?: number;
     h?: number;
     s?: 1;
+    d?: number;
+    p?: string;
     f?: EncryptedFile;
   };
 }
+
+const OLD_APP_TEXT = 'Voice note. Update Manonym to listen to it.';
 
 type RoomKey = Pick<SavedRoom, 'id' | 'key'>;
 
@@ -31,8 +35,10 @@ const reactionContext = (roomId: string, id: string, senderId: string) =>
 
 export function sealMessage(room: RoomKey, message: Message): string {
   const { content, replyToId, media } = message;
+  // Apps from before voice notes can't show one. They show this text, which others leave out.
+  const text = media?.kind === 'audio' ? OLD_APP_TEXT : content;
   const payload: Payload = {
-    ...(content && { t: content }),
+    ...(text && { t: text }),
     ...(replyToId && { r: replyToId }),
     ...(media && {
       m: {
@@ -40,6 +46,8 @@ export function sealMessage(room: RoomKey, message: Message): string {
         w: media.width,
         h: media.height,
         s: media.sticker ? 1 : undefined,
+        d: media.duration,
+        p: media.peaks,
         f: media.file,
       },
     }),
@@ -53,6 +61,16 @@ export function sealMessage(room: RoomKey, message: Message): string {
 
 function readMedia(m: Payload['m']): Media | null {
   if (!m?.f) return null;
+  if (m.k === 'audio') {
+    return {
+      kind: 'audio',
+      duration: Math.min(600_000, Math.max(0, Number(m.d) || 0)),
+      peaks: String(m.p ?? '')
+        .replace(/\D/g, '')
+        .slice(0, 60),
+      file: m.f,
+    };
+  }
   const kind = m.k === 'video' ? 'video' : 'image';
   return {
     kind,
@@ -96,15 +114,18 @@ export function openMessage(room: RoomKey, wire: WireMessage): Message {
         .map((emoji) => ({ senderId, emoji: String(emoji).slice(0, 16) }));
     },
   );
+  const media = readMedia(payload?.m);
   return {
     id: wire.id,
     roomId: room.id,
     place: wire.place,
     senderId: wire.sender,
-    content: payload
-      ? (payload.t ?? null)
-      : 'This message couldn’t be decrypted.',
-    media: readMedia(payload?.m),
+    content: !payload
+      ? 'This message couldn’t be decrypted.'
+      : media?.kind === 'audio'
+        ? null
+        : (payload.t ?? null),
+    media,
     replyToId: payload?.r,
     createdAt: wire.createdAt,
     reactions,

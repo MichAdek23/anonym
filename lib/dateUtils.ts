@@ -12,6 +12,12 @@ export function formatClock(timestamp: string): string {
   });
 }
 
+/** 65000 becomes 1:05. */
+export function formatDuration(milliseconds: number): string {
+  const seconds = Math.round(milliseconds / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
 export function isSameDay(a: string, b: string): boolean {
   return parseUTCDate(a).toDateString() === parseUTCDate(b).toDateString();
 }
